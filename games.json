@@ -1,6 +1,29 @@
 {
   "games": [
     {
+      "id": "empathy-helpers",
+      "title": "心情小偵探：教室同理任務",
+      "emoji": "🕵️",
+      "category": "special",
+      "sub": "情意",
+      "grade": "3–6 年級",
+      "minutes": 10,
+      "players": "單人",
+      "mechanic": "角色扮演對話",
+      "date": "2026-11-30",
+      "desc": "翻開臉、身體、話語的線索卡猜出同學的心情，再選出最溫暖的回應。從淋濕的海報到吵架調解，練習情緒辨識、同理說法與「我訊息」。",
+      "tags": [
+        "情意",
+        "情緒辨識",
+        "同理心",
+        "人際溝通",
+        "衝突調解",
+        "我訊息",
+        "成長型思維"
+      ],
+      "path": "games/special/empathy-helpers/"
+    },
+    {
       "id": "kaohsiung-harbor-pilot",
       "title": "高雄港引水人：巨輪進港",
       "emoji": "🚢",

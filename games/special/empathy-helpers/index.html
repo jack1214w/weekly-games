@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>心情小偵探：教室同理任務</title>
+<style>
+:root{
+  --bg:#fdf6ee;--card:#fff;--ink:#2b2a33;--sub:#6a6475;--line:#eadfd2;
+  --a:#e8735a;--b:#5b8def;--ok:#2f9e6e;--no:#c4473a;--hl:#fff1c9;--soft:#f6efe6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;font-size:17px;line-height:1.55;touch-action:manipulation;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;border:none;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:not-allowed}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 12px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+.top a{color:var(--a);text-decoration:none;font-weight:700;min-height:44px;display:flex;align-items:center;padding:0 4px;white-space:nowrap}
+.top .info{font-weight:700;color:var(--sub);font-size:16px;text-align:center;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iconbtn{min-width:44px;min-height:44px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-size:20px}
+.wrap{max-width:960px;margin:0 auto;padding:14px clamp(12px,3vw,24px) 40px}
+.card{background:var(--card);border-radius:20px;padding:clamp(14px,3vw,24px);box-shadow:0 4px 0 var(--line);margin-bottom:14px}
+h1{font-size:clamp(26px,6vw,40px);line-height:1.2;text-align:center}
+h2{font-size:clamp(20px,4.5vw,26px);margin-bottom:6px}
+.goal{text-align:center;color:var(--sub);margin:8px 0 14px;font-size:18px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:12px 0}
+.how div{background:var(--soft);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.how b{font-size:28px}
+.big{display:block;width:100%;min-height:56px;border-radius:16px;background:var(--a);color:#fff;font-weight:800;font-size:20px;box-shadow:0 4px 0 #b9533e;margin-top:10px}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #b9533e}
+.big.alt{background:var(--b);box-shadow:0 4px 0 #3c66b8}
+.big.ghost{background:var(--soft);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.hero{text-align:center;font-size:clamp(56px,14vw,88px);line-height:1.1;margin:6px 0}
+.scene{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:760px) and (orientation:landscape){.scene{grid-template-columns:minmax(260px,1fr) 1.4fr}}
+.who{display:flex;gap:14px;align-items:center}
+.face{flex:none;width:clamp(80px,20vw,110px);height:clamp(80px,20vw,110px);border-radius:50%;background:var(--hl);display:flex;align-items:center;justify-content:center;font-size:clamp(48px,12vw,66px);transition:transform .3s}
+.face.pop{animation:pop .45s}
+@keyframes pop{40%{transform:scale(1.18)}}
+.tag{display:inline-block;background:var(--soft);border-radius:999px;padding:2px 12px;font-size:16px;color:var(--sub);margin-bottom:4px}
+.desc{font-size:18px}
+.meter{margin-top:10px}
+.meter .bar{height:16px;border-radius:999px;background:var(--soft);overflow:hidden}
+.meter .fill{height:100%;background:linear-gradient(90deg,#f7b267,#2f9e6e);transition:width .5s}
+.meter small{color:var(--sub);font-size:16px}
+.clues{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:10px}
+.clue{min-height:96px;border-radius:16px;background:var(--b);color:#fff;padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:center;box-shadow:0 4px 0 #3c66b8;font-size:17px}
+.clue .lb{font-weight:800;font-size:18px}
+.clue.open{background:#eef3ff;color:var(--ink);box-shadow:0 4px 0 #cbd8f5}
+.emos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.emo{min-height:84px;border-radius:16px;background:var(--soft);border:3px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;font-weight:700}
+.emo span{font-size:34px;line-height:1.1}
+.emo.sel{border-color:var(--a);background:#ffe7df}
+.emo.right{border-color:var(--ok);background:#dff5ea}
+.emo.wrong{border-color:var(--no);background:#fbe2df}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.opt{min-height:56px;border-radius:16px;background:var(--soft);padding:12px 14px;text-align:left;font-size:18px;border:3px solid transparent}
+.opt.s2{border-color:var(--ok);background:#dff5ea}
+.opt.s1{border-color:#e0a52b;background:#fff4d6}
+.opt.s0{border-color:var(--no);background:#fbe2df}
+.bubble{background:#eef3ff;border-radius:16px;padding:12px 14px;margin-top:12px;font-size:18px;position:relative}
+.fb{margin-top:10px;border-radius:14px;padding:10px 14px;font-size:17px}
+.fb.g{background:#dff5ea}.fb.m{background:#fff4d6}.fb.b{background:#fbe2df}
+.step{color:var(--sub);font-weight:700;font-size:16px;margin-bottom:4px}
+.stars{font-size:clamp(34px,9vw,48px);text-align:center;letter-spacing:4px}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.list div{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border-radius:12px;padding:8px 12px;gap:8px}
+.tip{background:var(--hl);border-radius:16px;padding:12px 14px;margin-top:12px}
+.tip ol{padding-left:1.4em}
+.score{font-weight:800;color:var(--a)}
+.hint{color:var(--sub);font-size:16px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="../../../">← 遊戲目錄</a>
+  <div class="info" id="info">心情小偵探</div>
+  <button class="iconbtn" id="mute" aria-label="音效開關">🔇</button>
+</div>
+<div class="wrap" id="app"></div>
+<script>
+(function(){
+'use strict';
+var KEY='wg-empathy-helpers-';
+function load(k,d){try{var v=localStorage.getItem(KEY+k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));}catch(e){}}
+function del(k){try{localStorage.removeItem(KEY+k);}catch(e){}}
+
+/* ---------- 音效（預設靜音） ---------- */
+var muted=load('muted',true),actx=null;
+var muteBtn=document.getElementById('mute');
+function setMuteIcon(){muteBtn.textContent=muted?'🔇':'🔊';}
+setMuteIcon();
+muteBtn.addEventListener('click',function(){muted=!muted;save('muted',muted);setMuteIcon();if(!muted)beep('ok');});
+function beep(type){
+  if(muted)return;
+  try{
+    if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended')actx.resume();
+    var seq={ok:[523,659,784],mid:[440,494],no:[300,220],tap:[660],flip:[520,700],end:[523,659,784,1047]}[type]||[600];
+    seq.forEach(function(f,i){
+      var o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*0.11;
+      o.type='triangle';o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.18,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
+      o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+0.22);
+    });
+  }catch(e){}
+}
+
+/* ---------- 情緒卡 ---------- */
+var EMO={
+  '開心':'😊','難過':'😢','生氣':'😠',
+  '害怕':'😨','孤單':'🥺','丟臉':'😳',
+  '挫折':'😣','著急':'😰','委屈':'😞'
+};
+var EMO_KEYS=Object.keys(EMO);
+
+/* ---------- 關卡資料 ---------- */
+var S=[
+{
+  name:'阿哲',place:'🌧️ 放學的走廊',faces:['😭','😢','😟','🙂','😄'],mood:1,
+  desc:'阿哲花了三天畫的自然科海報，放學時被突然的大雨淋濕，顏料全都暈開了。',
+  clues:[
+    {ic:'👀',lb:'臉',tx:'嘴角往下，眼睛一直盯著海報。'},
+    {ic:'🧍',lb:'身體',tx:'肩膀垂下來，手一直摸著濕掉的地方。'},
+    {ic:'💬',lb:'話語',tx:'「我畫了好久……」'}
+  ],
+  emo:[{who:'阿哲',need:1,ok:['難過','挫折'],why:'嘴角往下、肩膀垂下，加上「畫了好久」，代表他很難過、很挫折。'}],
+  turns:[
+    {q:'你走到阿哲旁邊，你會先說什麼？',o:[
+      {t:'「畫了那麼久的海報變成這樣，你一定很難過吧。」',s:2,r:'「嗯……我真的很用心畫。」阿哲抬起頭看著你。',f:'你先說出他的感受，讓他知道「有人懂我」。'},
+      {t:'「沒關係啦，再畫一張就好了！」',s:1,r:'「說得簡單，那要再畫三天耶……」',f:'想幫忙很好，但太快跳到解決辦法，他會覺得心情沒被看見。'},
+      {t:'「誰叫你不帶傘。」',s:0,r:'阿哲把頭轉過去，不想說話了。',f:'責備會讓人更難過，也不想再跟你說話。'}
+    ]},
+    {q:'阿哲嘆了一口氣。接下來你會怎麼做？',o:[
+      {t:'「我陪你一起想辦法，要不要先把它攤平晾乾？」',s:2,r:'「好啊，說不定還救得回來！謝謝你。」',f:'先同理、再陪伴，最後一起想辦法——順序很重要！'},
+      {t:'拍拍他：「你畫得那麼認真，老師一定看得出來。」',s:1,r:'「希望是這樣……」阿哲還是看著海報發呆。',f:'鼓勵很溫暖，如果再加上實際的陪伴會更好。'},
+      {t:'「我要去打球了，掰掰！」',s:0,r:'阿哲一個人站在走廊上。',f:'他正需要有人陪，這時候離開會讓他覺得很孤單。'}
+    ]}
+  ]
+},
+{
+  name:'小芸',place:'🏫 分組時間的教室',faces:['😭','😞','😐','🙂','😄'],mood:1,
+  desc:'老師說自由分組做報告，大家很快就找好組員。小芸一個人坐在角落，低頭翻著課本。',
+  clues:[
+    {ic:'👀',lb:'臉',tx:'眼睛偷偷看著別組，又很快低下頭。'},
+    {ic:'🧍',lb:'身體',tx:'縮著肩膀，雙手緊緊抱著課本。'},
+    {ic:'💬',lb:'話語',tx:'「沒關係，我自己做就好。」'}
+  ],
+  emo:[{who:'小芸',need:2,ok:['孤單','難過','丟臉'],why:'她嘴巴說「沒關係」，眼睛卻一直看別組——嘴巴說的和心裡想的不一定一樣！她可能覺得孤單、難過，也有點丟臉。'}],
+  turns:[
+    {q:'你們這組剛好還差一個人，你會怎麼做？',o:[
+      {t:'走過去小聲說：「我們這組還缺一個人，你願意加入嗎？」',s:2,r:'小芸愣了一下，笑著說：「真的嗎？好啊！」',f:'私下、真誠的邀請，讓她有面子又有選擇。'},
+      {t:'在座位上大喊：「小芸！沒人要你的話來我們這組啦！」',s:0,r:'小芸的臉一下子紅了：「……不用了。」',f:'雖然是好意，但當眾說「沒人要你」會讓她覺得很丟臉。'},
+      {t:'她說自己做就好，那就不要打擾她。',s:1,r:'小芸繼續一個人翻著課本……',f:'尊重別人很好，但她的線索透露出：其實她很希望被邀請。'}
+    ]},
+    {q:'最後小芸加入你們這組，但她很安靜，不太敢發言。你會？',o:[
+      {t:'「你對這個主題有什麼想法？你上次分享的恐龍知識超厲害的！」',s:2,r:'小芸眼睛亮了起來：「其實我有找到一些資料……」',f:'具體說出她的優點，再邀請她分享，她就有勇氣開口了。'},
+      {t:'「你不講話的話，我們就先幫你分配好工作喔。」',s:1,r:'「……喔，好。」小芸點點頭，又安靜下來。',f:'很有效率，但少了讓她參與、被看見的機會。'},
+      {t:'繼續跟其他組員聊天，沒注意到她。',s:0,r:'小芸低著頭，在紙上畫圈圈。',f:'加入了卻被忽略，可能比一開始沒人找更難受。'}
+    ]}
+  ]
+},
+{
+  name:'宇恆',place:'📝 發考卷的時候',faces:['😫','😣','😐','🙂','😄'],mood:1,
+  desc:'數學考卷發回來了，宇恆考了 92 分。他看了一眼，就把考卷揉成一團。',
+  clues:[
+    {ic:'👀',lb:'臉',tx:'咬著嘴唇，眉頭皺得很緊。'},
+    {ic:'🧍',lb:'身體',tx:'用力揉著考卷，拳頭握緊。'},
+    {ic:'💬',lb:'話語',tx:'「只錯一題也是失敗！我好笨！」'}
+  ],
+  emo:[{who:'宇恆',need:2,ok:['挫折','生氣','難過'],why:'宇恆在生自己的氣。對自己要求很高的人，常常因為一點點錯誤就覺得很挫折、很難過。'}],
+  turns:[
+    {q:'你坐在宇恆旁邊，你會說什麼？',o:[
+      {t:'「92 分已經很高了，你在不高興什麼？」',s:0,r:'「你不懂啦！」宇恆把臉別開。',f:'說「這有什麼好難過」是在否定他的感受，他會覺得不被理解。'},
+      {t:'「你對自己要求很高，錯一題就覺得很挫折，對嗎？」',s:2,r:'「……對。我本來想考一百分的。」',f:'你說中了他的感受，他願意說出真正的想法了。'},
+      {t:'「不要難過啦，下次一定一百分！」',s:1,r:'「萬一下次又錯怎麼辦……」',f:'鼓勵很好，但又把目標放在一百分，可能讓他壓力更大。'}
+    ]},
+    {q:'宇恆慢慢把考卷攤開。接下來你會？',o:[
+      {t:'「我們一起看錯的那題，搞懂了，它就變成你學會的東西。」',s:2,r:'「原來是單位看錯了……下次我會注意！」',f:'把錯誤當成學習的機會，這就是「成長型思維」！'},
+      {t:'「錯誤很正常，連科學家也常常失敗啊。」',s:1,r:'「嗯……可是我還是覺得很不甘心。」',f:'道理沒錯，再陪他實際看看錯在哪裡，會更有幫助。'},
+      {t:'「那下次就不要錯啊。」',s:0,r:'宇恆又把考卷揉了起來。',f:'他已經很自責了，這句話會讓他更有壓力。'}
+    ]}
+  ]
+},
+{
+  name:'佳佳和阿凱',place:'🔬 科展小組討論',faces:['😤','😠','😐','🙂','😄'],mood:0,
+  desc:'科展小組在討論題目，佳佳和阿凱吵起來了，現在兩個人都不說話。你是組長。',
+  clues:[
+    {ic:'👀',lb:'佳佳的臉',tx:'眼眶紅紅的，低著頭。'},
+    {ic:'🧍',lb:'阿凱的身體',tx:'一直看時鐘，腳抖個不停。'},
+    {ic:'💬',lb:'兩人的話',tx:'佳佳：「你都不聽我說完！」阿凱：「再不決定就來不及了啦！」'}
+  ],
+  emo:[
+    {who:'佳佳',need:1,ok:['委屈','難過','生氣'],why:'佳佳覺得自己的想法沒被聽完，所以很委屈。'},
+    {who:'阿凱',need:1,ok:['著急','生氣'],why:'阿凱一直看時鐘、抖腳，他是擔心時間不夠，所以很著急。'}
+  ],
+  turns:[
+    {q:'身為組長，你會先怎麼做？',o:[
+      {t:'「好了不要吵了，我們用猜拳決定！」',s:1,r:'兩人猜了拳，但佳佳還是嘟著嘴。',f:'很快解決了，但兩人的感受還卡著，下次可能又會吵。'},
+      {t:'「先暫停一下。佳佳，你覺得想法沒被聽完很委屈；阿凱，你是擔心來不及，對嗎？」',s:2,r:'兩個人都點點頭，氣氛緩和了一點。',f:'你同時說出兩個人的感受，誰都沒有被冷落。'},
+      {t:'「阿凱說得對，時間快不夠了，佳佳不要再講了。」',s:0,r:'佳佳把頭轉開，再也不說話了。',f:'只站在其中一邊，另一個人會覺得更委屈。'}
+    ]},
+    {q:'接下來要怎麼讓討論繼續？',o:[
+      {t:'「每人兩分鐘說完想法，大家不打斷；阿凱幫忙計時，最後一起投票。」',s:2,r:'阿凱：「好，我來計時！」佳佳：「謝謝你們聽我說。」',f:'公平的規則同時照顧到兩個人的需要：被聽見，也不浪費時間。'},
+      {t:'「我自己決定題目好了，你們照做就好。」',s:1,r:'兩個人都沒說話，各做各的。',f:'解決了時間問題，但大家可能不想投入這個題目了。'},
+      {t:'「那我們乾脆都不要做了。」',s:0,r:'阿凱更急了，佳佳也開始掉眼淚。',f:'放棄沒有解決問題，大家的心情反而更糟。'}
+    ]}
+  ]
+},
+{
+  name:'你自己',place:'🎨 美勞課',faces:['😡','😠','😐','🙂','😄'],mood:0,
+  desc:'美勞課上，你很用心做的黏土作品，被隔壁同學看了一眼說：「好醜喔！」',
+  clues:[
+    {ic:'🔥',lb:'臉',tx:'臉頰突然發燙。'},
+    {ic:'✊',lb:'身體',tx:'手握成拳頭，心跳變得好快。'},
+    {ic:'💭',lb:'心裡的聲音',tx:'「他憑什麼這樣說！」'}
+  ],
+  emo:[{who:'你自己',need:2,ok:['生氣','丟臉','難過','委屈'],why:'同理別人之前，也要先看懂自己！發燙、握拳、心跳快，是身體在告訴你：「我生氣了」，心裡可能也有點丟臉或難過。'}],
+  turns:[
+    {q:'身體的警報響了！你先做什麼？',o:[
+      {t:'馬上大聲罵回去。',s:0,r:'兩個人吵了起來，老師走過來了……',f:'在最生氣的時候說話，常常會說出讓自己後悔的話。'},
+      {t:'慢慢深呼吸，在心裡數到五。',s:2,r:'心跳慢慢平靜下來，你覺得頭腦清楚多了。',f:'先讓身體冷靜，大腦才能好好思考。'},
+      {t:'假裝沒事，把作品藏起來。',s:1,r:'你不生氣了，但心裡還是悶悶的。',f:'沒有吵架很好，但把感受一直藏著，心情不會真的變好。'}
+    ]},
+    {q:'冷靜下來後，你想讓同學知道你的感受，你會說？',o:[
+      {t:'「你才醜！」',s:0,r:'同學也生氣了：「我只是說實話啊！」',f:'用攻擊的話回應，衝突只會越來越大。'},
+      {t:'「你說好醜，我覺得很難過，因為我做了很久。可以說說哪裡可以改得更好嗎？」',s:2,r:'同學愣了一下：「對不起……其實這隻鳥的翅膀很酷。」',f:'這叫「我訊息」：說出發生什麼事＋我的感受＋原因，對方比較聽得進去。'},
+      {t:'「算了，隨便你。」',s:1,r:'同學聳聳肩，轉回去做自己的作品。',f:'沒有吵架，但對方不知道他的話傷到你了。'}
+    ]}
+  ]
+}
+];
+var DELTA=[-1,1,2];
+
+/* ---------- 狀態 ---------- */
+var app=document.getElementById('app'),info=document.getElementById('info');
+var st={i:0,scores:[],phase:'start',sc:0,mood:1,ci:{},emoStep:0,picks:[],turn:0,opts:null,chosen:-1,emoDone:false};
+
+function maxOf(s){var m=4;s.emo.forEach(function(e){m+=2*e.need;});return m;}
+var MAX=S.reduce(function(a,s){return a+maxOf(s);},0);
+function starsOf(p){return p>=0.9?3:p>=0.6?2:1;}
+function starStr(n){return '⭐'.repeat(n)+'☆'.repeat(3-n);}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+function render(){
+  var h='';
+  if(st.phase==='start')h=vStart();
+  else if(st.phase==='end')h=vEnd();
+  else h=vScene();
+  app.innerHTML=h;
+  info.textContent=(st.phase==='start'||st.phase==='end')?'心情小偵探':('任務 '+(st.i+1)+' / '+S.length+'　得分 '+total());
+  window.scrollTo(0,0);
+}
+function total(){return st.scores.reduce(function(a,b){return a+b;},0)+(st.phase!=='start'&&st.phase!=='end'&&st.scores[st.i]==null?st.sc:0);}
+
+function vStart(){
+  var prog=load('prog',null),best=load('best',0);
+  var h='<div class="card"><div class="hero">🕵️💗</div><h1>心情小偵探：教室同理任務</h1>'+
+  '<p class="goal">觀察線索、猜出同學的心情，說出最能溫暖人心的話！</p>'+
+  '<div class="how">'+
+  '<div><b>🔍</b><span>翻開線索卡：看臉、看身體、聽話語</span></div>'+
+  '<div><b>🎭</b><span>從情緒卡裡選出他的心情</span></div>'+
+  '<div><b>💬</b><span>選一句回應，看看對方的反應</span></div>'+
+  '<div><b>💗</b><span>心情計越高，代表你越能溫暖他</span></div>'+
+  '<div><b>⭐</b><span>完成 5 個任務，成為同理心高手</span></div>'+
+  '</div>';
+  if(prog&&prog.i>0&&prog.i<S.length){
+    h+='<button class="big alt" data-a="resume">繼續上次（從任務 '+(prog.i+1)+' 開始）</button>';
+    h+='<button class="big ghost" data-a="new">從頭開始</button>';
+  }else h+='<button class="big" data-a="new">開始任務</button>';
+  if(best>0)h+='<p class="hint" style="text-align:center">最佳紀錄：'+best+' / '+MAX+' 分</p>';
+  h+='</div>';
+  return h;
+}
+
+function whoCard(s,showMeter){
+  var face=s.faces[Math.max(0,Math.min(4,st.mood))];
+  var h='<div class="card"><div class="who"><div class="face" id="face">'+face+'</div><div><span class="tag">'+s.place+'</span><h2>'+esc(s.name)+'</h2></div></div>'+
+  '<p class="desc" style="margin-top:10px">'+esc(s.desc)+'</p>';
+  if(showMeter){
+    h+='<div class="meter"><small>💗 心情計</small><div class="bar"><div class="fill" style="width:'+(Math.max(0,st.mood)/4*100)+'%"></div></div></div>';
+  }
+  return h+'</div>';
+}
+
+function vScene(){
+  var s=S[st.i],h='<div class="scene"><div>'+whoCard(s,st.phase==='talk'||st.phase==='sum')+'</div><div>';
+  if(st.phase==='clue'){
+    var n=Object.keys(st.ci).length;
+    h+='<div class="card"><div class="step">步驟 1　觀察線索（'+n+' / 3）</div><h2>先別急著猜，翻開線索卡看看！</h2><div class="clues">';
+    s.clues.forEach(function(c,k){
+      if(st.ci[k])h+='<button class="clue open" data-a="clue" data-k="'+k+'"><span class="lb">'+c.ic+' '+esc(c.lb)+'</span><span>'+esc(c.tx)+'</span></button>';
+      else h+='<button class="clue" data-a="clue" data-k="'+k+'"><span class="lb">'+c.ic+' '+esc(c.lb)+'</span><span>點一下翻開</span></button>';
+    });
+    h+='</div><button class="big" data-a="toEmo"'+(n<3?' disabled':'')+'>我觀察好了 →</button></div>';
+  }else if(st.phase==='emo'){
+    var e=s.emo[st.emoStep];
+    h+='<div class="card"><div class="step">步驟 2　猜猜心情</div><h2>'+esc(e.who)+'現在可能是什麼心情？</h2>'+
+      '<p class="hint">請選 '+e.need+' 張情緒卡'+(e.need>1?'（心情常常不只一種喔）':'')+'</p><div class="emos">';
+    EMO_KEYS.forEach(function(k){
+      var cls='emo';
+      if(st.emoDone){ if(e.ok.indexOf(k)>=0&&st.picks.indexOf(k)>=0)cls+=' right'; else if(st.picks.indexOf(k)>=0)cls+=' wrong'; else if(e.ok.indexOf(k)>=0)cls+=' sel';}
+      else if(st.picks.indexOf(k)>=0)cls+=' sel';
+      h+='<button class="'+cls+'" data-a="emo" data-k="'+k+'"'+(st.emoDone?' disabled style="opacity:1"':'')+'><span>'+EMO[k]+'</span>'+k+'</button>';
+    });
+    h+='</div>';
+    if(!st.emoDone)h+='<button class="big" data-a="emoOK"'+(st.picks.length!==e.need?' disabled':'')+'>確定</button>';
+    else{
+      var got=st.picks.filter(function(k){return e.ok.indexOf(k)>=0;}).length;
+      var cls=got===e.need?'g':got>0?'m':'b';
+      h+='<div class="fb '+cls+'">'+(got===e.need?'🎯 觀察入微！':got>0?'👍 猜對一部分！':'🤔 再看看線索喔！')+' <span class="score">+'+(got*2)+'</span><br>'+esc(e.why)+
+        '<br><small>可能的心情：'+e.ok.map(function(k){return EMO[k]+k;}).join('、')+'</small></div>';
+      h+='<button class="big alt" data-a="emoNext">下一步 →</button>';
+    }
+    h+='</div>';
+  }else if(st.phase==='talk'){
+    var t=s.turns[st.turn];
+    h+='<div class="card"><div class="step">步驟 3　說出溫暖的話（'+(st.turn+1)+' / 2）</div><h2>'+esc(t.q)+'</h2><div class="opts">';
+    st.opts.forEach(function(oi,k){
+      var o=t.o[oi],cls='opt';
+      if(st.chosen>=0&&st.chosen===oi)cls+=' s'+o.s;
+      h+='<button class="'+cls+'" data-a="opt" data-k="'+oi+'"'+(st.chosen>=0?' disabled style="opacity:'+(st.chosen===oi?1:.45)+'"':'')+'>'+esc(o.t)+'</button>';
+    });
+    h+='</div>';
+    if(st.chosen>=0){
+      var oc=t.o[st.chosen],c2=['b','m','g'][oc.s],lab=['💔 再想想','🙂 還不錯','💗 太棒了'][oc.s];
+      h+='<div class="bubble">💬 '+esc(oc.r)+'</div><div class="fb '+c2+'">'+lab+' <span class="score">+'+oc.s+'</span><br>'+esc(oc.f)+'</div>';
+      if(oc.s<2){
+        var best=t.o.filter(function(x){return x.s===2;})[0];
+        h+='<p class="hint">💡 更溫暖的說法：'+esc(best.t)+'</p>';
+      }
+      h+='<button class="big alt" data-a="talkNext">'+(st.turn===0?'下一步 →':'看看結果 →')+'</button>';
+    }
+    h+='</div>';
+  }else if(st.phase==='sum'){
+    var m=maxOf(s),p=st.sc/m;
+    h+='<div class="card"><div class="step">任務完成</div><div class="stars">'+starStr(starsOf(p))+'</div>'+
+      '<p style="text-align:center;font-size:20px;font-weight:800">本關得分 '+st.sc+' / '+m+'</p>'+
+      '<p style="text-align:center">'+(p>=0.9?'你真的讀懂了'+esc(s.name)+'的心！':p>=0.6?'很不錯！再多一點同理會更好。':'沒關係，同理心是可以練習的！')+'</p>'+
+      '<button class="big" data-a="next">'+(st.i+1<S.length?'前往下一個任務 →':'看總成績 🏆')+'</button></div>';
+  }
+  return h+'</div></div>';
+}
+
+function vEnd(){
+  var tot=st.scores.reduce(function(a,b){return a+b;},0),p=tot/MAX;
+  var title=p>=0.9?'🏆 同理心大師':p>=0.7?'🥇 溫暖小天使':p>=0.5?'🌱 同理心見習生':'🔍 心情觀察員';
+  var h='<div class="card"><div class="hero">'+title.split(' ')[0]+'</div><h1>'+title.split(' ')[1]+'</h1>'+
+  '<p class="goal">總分 <span class="score" style="font-size:26px">'+tot+'</span> / '+MAX+'</p><div class="list">';
+  S.forEach(function(s,k){h+='<div><span>'+s.place.split(' ')[0]+' '+esc(s.name)+'</span><span>'+starStr(starsOf((st.scores[k]||0)/maxOf(s)))+'</span></div>';});
+  h+='</div><div class="tip"><b>💗 同理三步驟</b><ol><li><b>看見</b>：觀察臉、身體和話語的線索</li><li><b>說出</b>：「你看起來很……，是因為……嗎？」</li><li><b>陪伴</b>：先陪著他，再一起想辦法</li></ol>'+
+  '<p style="margin-top:6px">🧘 自己生氣時：先深呼吸冷靜，再用「我訊息」說出感受。</p></div>'+
+  '<button class="big" data-a="new">再玩一次</button></div>';
+  return h;
+}
+
+function startScene(i){
+  st.i=i;st.sc=0;st.mood=S[i].mood;st.ci={};st.emoStep=0;st.picks=[];st.emoDone=false;st.turn=0;st.chosen=-1;st.opts=null;st.phase='clue';
+  render();
+}
+function popFace(){var f=document.getElementById('face');if(f){f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop');}}
+
+app.addEventListener('click',function(ev){
+  var b=ev.target.closest('button[data-a]');if(!b||b.disabled)return;
+  var a=b.getAttribute('data-a'),k=b.getAttribute('data-k'),s=S[st.i];
+  if(a==='new'){del('prog');st.scores=[];beep('tap');startScene(0);}
+  else if(a==='resume'){var pr=load('prog',null);st.scores=(pr&&pr.scores)||[];beep('tap');startScene(pr.i);}
+  else if(a==='clue'){if(!st.ci[k]){st.ci[k]=1;beep('flip');render();}}
+  else if(a==='toEmo'){st.phase='emo';beep('tap');render();}
+  else if(a==='emo'){
+    var e=s.emo[st.emoStep],ix=st.picks.indexOf(k);
+    if(ix>=0)st.picks.splice(ix,1);
+    else{ if(e.need===1)st.picks=[k]; else if(st.picks.length<e.need)st.picks.push(k); else{st.picks.shift();st.picks.push(k);} }
+    beep('tap');render();
+  }
+  else if(a==='emoOK'){
+    var e2=s.emo[st.emoStep],got=st.picks.filter(function(x){return e2.ok.indexOf(x)>=0;}).length;
+    st.sc+=got*2;st.emoDone=true;beep(got===e2.need?'ok':got>0?'mid':'no');render();
+  }
+  else if(a==='emoNext'){
+    if(st.emoStep+1<s.emo.length){st.emoStep++;st.picks=[];st.emoDone=false;}
+    else{st.phase='talk';st.turn=0;st.chosen=-1;st.opts=shuffle([0,1,2]);}
+    beep('tap');render();
+  }
+  else if(a==='opt'){
+    var o=s.turns[st.turn].o[+k];st.chosen=+k;st.sc+=o.s;
+    st.mood=Math.max(0,Math.min(4,st.mood+DELTA[o.s]));
+    beep(['no','mid','ok'][o.s]);render();popFace();
+  }
+  else if(a==='talkNext'){
+    if(st.turn===0){st.turn=1;st.chosen=-1;st.opts=shuffle([0,1,2]);beep('tap');render();}
+    else{
+      st.phase='sum';st.scores[st.i]=st.sc;
+      save('prog',{i:st.i+1,scores:st.scores});
+      beep(st.sc/maxOf(s)>=0.9?'end':'ok');render();
+    }
+  }
+  else if(a==='next'){
+    if(st.i+1<S.length){beep('tap');startScene(st.i+1);}
+    else{
+      st.phase='end';del('prog');
+      var tot=st.scores.reduce(function(x,y){return x+y;},0);
+      if(tot>load('best',0))save('best',tot);
+      beep('end');render();
+    }
+  }
+});
+render();
+})();
+</script>
+</body>
+</html>

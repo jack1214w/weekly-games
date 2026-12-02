@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>形聲字拼裝工坊</title>
+<style>
+:root{
+  --bg:#f3f6fb;--card:#fff;--ink:#22324a;--sub:#5d6b80;--line:#d6dfec;
+  --rad:#2f7fd1;--radbg:#e3f0fd;--snd:#d9822b;--sndbg:#fdeedd;--ok:#2e9b62;--bad:#d1453b;--gold:#e8b21c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;font-size:17px;line-height:1.5;touch-action:manipulation;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+.top a{color:var(--rad);text-decoration:none;font-weight:700;min-height:44px;display:flex;align-items:center;padding:0 4px;white-space:nowrap}
+.top .info{font-weight:700;color:var(--sub);font-size:16px;text-align:center;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.iconbtn{min-width:44px;min-height:44px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-size:20px}
+.wrap{max-width:900px;margin:0 auto;padding:12px 14px 28px}
+.screen{display:none}
+.screen.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(26px,6vw,40px);text-align:center;margin:8px 0 4px}
+.goal{text-align:center;color:var(--sub);margin-bottom:14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.how{list-style:none;display:grid;gap:8px}
+.how li{display:flex;gap:10px;align-items:flex-start}
+.how .ic{font-size:24px;line-height:1.2;flex:none;width:32px;text-align:center}
+.formula{display:flex;align-items:center;justify-content:center;gap:8px;font-size:clamp(28px,7vw,44px);font-weight:800;margin:6px 0 2px;flex-wrap:wrap}
+.formula .p{background:var(--radbg);color:var(--rad);border-radius:12px;padding:0 12px}
+.formula .q{background:var(--sndbg);color:var(--snd);border-radius:12px;padding:0 12px}
+.big{display:block;margin:14px auto 0;min-height:56px;padding:0 40px;border-radius:28px;background:var(--rad);color:#fff;font-size:21px;font-weight:800;box-shadow:0 4px 0 #1d5c9e}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #1d5c9e}
+.big.alt{background:var(--snd);box-shadow:0 4px 0 #9c5a17}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.row .big{margin:14px 0 0}
+/* stations */
+.stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.st{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;text-align:left;display:flex;gap:12px;align-items:center;min-height:84px}
+.st:active{transform:scale(.98)}
+.st .badge{flex:none;width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;background:var(--sndbg);color:var(--snd)}
+.st.r4 .badge{background:var(--radbg);color:var(--rad)}
+.st.r5 .badge{background:#fff4cc;color:#a77b00}
+.st b{display:block;font-size:18px}
+.st small{color:var(--sub);font-size:16px;display:block;line-height:1.35}
+.stars{color:var(--gold);letter-spacing:2px;font-size:18px}
+.stars .off{color:#cfd6e0}
+/* play */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}
+.dots i{width:14px;height:14px;border-radius:50%;background:#cfd6e0;display:block}
+.dots i.done{background:var(--ok)}.dots i.half{background:var(--gold)}.dots i.cur{outline:3px solid var(--rad);outline-offset:1px}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:2px 12px;font-weight:700;font-size:16px}
+.clue{font-size:clamp(20px,4.6vw,26px);text-align:center;font-weight:700;line-height:1.6;padding:16px 12px}
+.blank{display:inline-block;min-width:1.4em;border-bottom:4px solid var(--rad);color:var(--ok);margin:0 2px}
+.zy{display:block;margin-top:4px;font-size:18px;color:var(--sub);font-weight:600}
+.zy b{color:var(--snd);font-size:22px}
+.bench{display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,14px);margin:6px 0 12px}
+.parts{display:flex;align-items:center;gap:clamp(4px,1.5vw,10px)}
+.parts.tb{flex-direction:column}
+.slot{width:clamp(70px,19vw,96px);height:clamp(70px,19vw,96px);border-radius:16px;border:3px dashed var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(36px,10vw,52px);font-weight:800;line-height:1}
+.parts.tb .slot{height:clamp(56px,14vw,76px)}
+.slot small{font-size:14px;font-weight:600;color:var(--sub);margin-top:4px;line-height:1}
+.slot.r{border-color:var(--rad);color:var(--rad)}
+.slot.s{border-color:var(--snd);color:var(--snd)}
+.slot.filled{border-style:solid}
+.slot.r.filled{background:var(--radbg)}.slot.s.filled{background:var(--sndbg)}
+.slot.fixed{border-style:solid;opacity:.95}
+.op{font-size:clamp(24px,6vw,34px);font-weight:800;color:var(--sub)}
+.result{width:clamp(84px,23vw,120px);height:clamp(84px,23vw,120px);border-radius:20px;background:var(--card);border:3px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:clamp(52px,15vw,80px);font-weight:900;color:#cfd6e0}
+.result.ok{border-color:var(--ok);color:var(--ok);background:#e6f6ee;animation:pop .45s}
+.result.no{border-color:var(--bad);color:var(--bad);background:#fdeceb;animation:shake .4s}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.trayname{font-weight:800;font-size:16px;margin:4px 2px 6px;display:flex;align-items:center;gap:6px}
+.trayname.r{color:var(--rad)}.trayname.s{color:var(--snd)}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin-bottom:10px}
+.tile{min-height:72px;border-radius:14px;background:var(--card);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:32px;font-weight:800;line-height:1.1;box-shadow:0 3px 0 var(--line);padding:4px 2px}
+.tile small{font-size:14px;font-weight:600;color:var(--sub);margin-top:3px}
+.tile.r{color:var(--rad)}.tile.s{color:var(--snd)}
+.tile.sel{border-color:currentColor;background:#fffbe6}
+.tile:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.tile.gone{opacity:.25;pointer-events:none}
+.msg{min-height:30px;text-align:center;font-weight:700;margin:2px 0 8px;font-size:17px}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.tools{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.sbtn{min-height:48px;padding:0 18px;border-radius:24px;background:var(--card);border:2px solid var(--line);font-weight:700}
+.explain{border-color:var(--ok);background:#f2fbf6}
+.explain .eq{font-size:22px;font-weight:800;text-align:center;margin-bottom:4px}
+.explain p{text-align:center;color:var(--ink)}
+.explain .why{color:var(--sub);font-size:16px;margin-top:4px}
+.hidden{display:none!important}
+.res-score{font-size:44px;font-weight:900;text-align:center;color:var(--rad)}
+.res-stars{font-size:46px;text-align:center;letter-spacing:6px;color:var(--gold)}
+.collect{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
+.collect span{width:52px;height:52px;border-radius:12px;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800}
+.collect span.g{border-color:var(--ok);color:var(--ok)}
+.combo{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-size:32px;font-weight:900;color:var(--gold);text-shadow:0 2px 0 #fff,0 0 12px #fff;pointer-events:none;opacity:0;z-index:20}
+.combo.go{animation:combo 1s}
+@keyframes combo{0%{opacity:0;transform:translate(-50%,-20%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
+@media (orientation:landscape) and (min-width:900px){
+  .playgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="../../../">← 遊戲目錄</a>
+  <div class="info" id="info">形聲字拼裝工坊</div>
+  <button class="iconbtn" id="mute" aria-label="音效開關">🔇</button>
+</div>
+<div class="combo" id="combo"></div>
+
+<div class="wrap">
+  <!-- 開始 -->
+  <section class="screen on" id="sStart">
+    <h1>🧩 形聲字拼裝工坊</h1>
+    <p class="goal">把「表示意思的部件」和「表示讀音的聲旁」拼起來，造出句子需要的字！</p>
+    <div class="card">
+      <div class="formula"><span class="p">氵</span>＋<span class="q">青</span>＝<span>清</span></div>
+      <p style="text-align:center;color:var(--sub)">藍色<b style="color:var(--rad)">形旁</b>管意思（水），橙色<b style="color:var(--snd)">聲旁</b>管讀音（ㄑㄧㄥ）</p>
+    </div>
+    <div class="card">
+      <ul class="how">
+        <li><span class="ic">📖</span><span>讀句子，想想空格要填什麼字。</span></li>
+        <li><span class="ic">👆</span><span>點下方的零件，放進工作台拼成新字。</span></li>
+        <li><span class="ic">🔍</span><span>看形旁猜意思、看聲旁和注音猜讀音。</span></li>
+        <li><span class="ic">💡</span><span>卡住時按「提示」，但得分會變少。</span></li>
+        <li><span class="ic">⭐</span><span>五座工坊越來越難，一次答對可以拿連擊加分！</span></li>
+      </ul>
+    </div>
+    <button class="big" id="btnStart">開始拼字 ▶</button>
+  </section>
+
+  <!-- 工坊選擇 -->
+  <section class="screen" id="sMap">
+    <h1 style="font-size:28px">選一座工坊</h1>
+    <p class="goal">建議從第 1 座依序挑戰。總分：<b id="mapTotal">0</b></p>
+    <div class="stations" id="stations"></div>
+    <div class="row" style="margin-top:16px"><button class="sbtn" id="btnReset">清除紀錄</button></div>
+  </section>
+
+  <!-- 遊戲 -->
+  <section class="screen" id="sPlay">
+    <div class="bar">
+      <div class="dots" id="dots"></div>
+      <div class="pill">得分 <span id="score">0</span></div>
+    </div>
+    <div class="playgrid">
+      <div>
+        <div class="card clue" id="clue"></div>
+        <div class="bench">
+          <div class="parts" id="parts">
+            <div class="slot r" id="slotR"></div>
+            <span class="op">＋</span>
+            <div class="slot s" id="slotS"></div>
+          </div>
+          <span class="op">＝</span>
+          <div class="result" id="result">？</div>
+        </div>
+        <div class="msg" id="msg"></div>
+        <div class="card explain hidden" id="explain"></div>
+      </div>
+      <div>
+        <div id="trayRWrap"><div class="trayname r">🔵 形旁（管意思）</div><div class="tray" id="trayR"></div></div>
+        <div id="traySWrap"><div class="trayname s">🟠 聲旁（管讀音）</div><div class="tray" id="trayS"></div></div>
+        <div class="tools">
+          <button class="sbtn" id="btnHint">💡 提示</button>
+          <button class="sbtn" id="btnQuit">🏠 回工坊</button>
+          <button class="big hidden" id="btnNext" style="margin:0">下一題 ▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 回合結果 -->
+  <section class="screen" id="sResult">
+    <h1 id="resTitle">工坊完成！</h1>
+    <div class="res-stars" id="resStars"></div>
+    <div class="res-score" id="resScore"></div>
+    <div class="card">
+      <p style="text-align:center;font-weight:700">這一輪拼出的字（綠色＝一次就答對）</p>
+      <div class="collect" id="resChars"></div>
+      <p style="text-align:center;color:var(--sub);margin-top:10px" id="resTip"></p>
+    </div>
+    <div class="row">
+      <button class="big alt" id="btnAgain">再玩一次</button>
+      <button class="big" id="btnNextRound">下一座工坊 ▶</button>
+    </div>
+    <div class="row"><button class="sbtn" id="btnMap" style="margin-top:12px">回工坊選單</button></div>
+  </section>
+</div>
+
+<script>
+(function(){
+'use strict';
+// ===== 資料 =====
+var RAD={
+  shui:{g:'氵',m:'水',n:'三點水'}, ri:{g:'日',m:'太陽',n:'日字旁'}, mu:{g:'目',m:'眼睛',n:'目字旁'},
+  yan:{g:'言',m:'說話',n:'言字旁'}, xin:{g:'忄',m:'心',n:'豎心旁'}, mi:{g:'米',m:'米糧',n:'米字旁'},
+  chong:{g:'虫',m:'昆蟲',n:'虫字旁'}, shou:{g:'扌',m:'手',n:'提手旁'}, zu:{g:'足',m:'腳',n:'足字旁'},
+  shi:{g:'飠',m:'食物',n:'食字旁'}, huo:{g:'火',m:'火',n:'火字旁'}, yi:{g:'衤',m:'衣服',n:'衣字旁'},
+  cao:{g:'艹',m:'花草',n:'草字頭'}, si:{g:'糸',m:'絲線',n:'糸字旁'}, hu:{g:'戶',m:'門戶',n:'戶字頭'},
+  fu:{g:'阝',m:'土山',n:'左耳旁'}, ren:{g:'亻',m:'人',n:'單人旁'}
+};
+var SND={'青':'ㄑㄧㄥ','包':'ㄅㄠ','方':'ㄈㄤ','羊':'ㄧㄤˊ','由':'ㄧㄡˊ','胡':'ㄏㄨˊ','王':'ㄨㄤˊ','可':'ㄎㄜˇ','木':'ㄇㄨˋ'};
+// c字 z注音 r形旁 s聲旁 w詞 q句子 e意思說明 lay版型(lr左右 tb上下 wrap半包圍)
+var ITEMS=[
+ {c:'清',z:'ㄑㄧㄥ',r:'shui',s:'青',w:'清澈',q:'這條小溪的水好＿澈，看得到小魚。',e:'和水有關：水很乾淨、透明。'},
+ {c:'晴',z:'ㄑㄧㄥˊ',r:'ri',s:'青',w:'晴天',q:'下了一整天雨，終於放＿了。',e:'和太陽有關：雨停了、太陽出來了。'},
+ {c:'睛',z:'ㄐㄧㄥ',r:'mu',s:'青',w:'眼睛',q:'小貓的眼＿圓滾滾的。',e:'和眼睛有關：眼珠子。'},
+ {c:'請',z:'ㄑㄧㄥˇ',r:'yan',s:'青',w:'請問',q:'＿你幫我把門關上，謝謝！',e:'和說話有關：用說的來拜託別人。'},
+ {c:'情',z:'ㄑㄧㄥˊ',r:'xin',s:'青',w:'心情',q:'聽到好消息，大家的心＿都很好。',e:'和心有關：心裡的感覺。'},
+ {c:'精',z:'ㄐㄧㄥ',r:'mi',s:'青',w:'精神',q:'昨晚睡飽了，今天＿神特別好。',e:'和米有關：挑選過最好的米，引申為精華、精神。'},
+ {c:'蜻',z:'ㄑㄧㄥ',r:'chong',s:'青',w:'蜻蜓',q:'一隻＿蜓停在荷葉上。',e:'和昆蟲有關：蜻蜓是昆蟲。'},
+ {c:'抱',z:'ㄅㄠˋ',r:'shou',s:'包',w:'擁抱',q:'媽媽把小嬰兒＿在懷裡。',e:'和手有關：用雙手抱住。'},
+ {c:'跑',z:'ㄆㄠˇ',r:'zu',s:'包',w:'賽跑',q:'下課鐘一響，他就＿向操場。',e:'和腳有關：用腳快速前進。'},
+ {c:'泡',z:'ㄆㄠˋ',r:'shui',s:'包',w:'泡泡',q:'我們在公園裡吹＿＿。',e:'和水有關：水裡冒出來的泡泡。'},
+ {c:'飽',z:'ㄅㄠˇ',r:'shi',s:'包',w:'吃飽',q:'吃＿了，肚子圓滾滾的。',e:'和食物有關：吃夠了。'},
+ {c:'炮',z:'ㄆㄠˋ',r:'huo',s:'包',w:'鞭炮',q:'過年時，街上傳來鞭＿聲。',e:'和火有關：點火會爆炸。'},
+ {c:'袍',z:'ㄆㄠˊ',r:'yi',s:'包',w:'長袍',q:'古時候的讀書人常穿著長＿。',e:'和衣服有關：長長的外衣。'},
+ {c:'苞',z:'ㄅㄠ',r:'cao',s:'包',w:'花苞',q:'玫瑰的花＿慢慢打開了。',e:'和花草有關：還沒開的花。',lay:'tb'},
+ {c:'訪',z:'ㄈㄤˇ',r:'yan',s:'方',w:'採訪',q:'小記者來學校採＿校長。',e:'和說話有關：去找人談話、詢問。'},
+ {c:'紡',z:'ㄈㄤˇ',r:'si',s:'方',w:'紡紗',q:'古時候的人用＿車把棉花變成線。',e:'和絲線有關：把纖維紡成線。'},
+ {c:'芳',z:'ㄈㄤ',r:'cao',s:'方',w:'芳香',q:'花園裡飄著淡淡的＿香。',e:'和花草有關：花草的香氣。',lay:'tb'},
+ {c:'房',z:'ㄈㄤˊ',r:'hu',s:'方',w:'房間',q:'我的＿間整理得很乾淨。',e:'和門戶有關：有門的屋子。',lay:'wrap'},
+ {c:'防',z:'ㄈㄤˊ',r:'fu',s:'方',w:'預防',q:'勤洗手可以預＿感冒。',e:'左邊的阝是「阜」，代表土山、土堤；用土堤擋水，就是「防」。'},
+ {c:'仿',z:'ㄈㄤˇ',r:'ren',s:'方',w:'模仿',q:'鸚鵡會模＿人說話。',e:'和人有關：學別人的樣子。'},
+ {c:'洋',z:'ㄧㄤˊ',r:'shui',s:'羊',w:'海洋',q:'臺灣的東邊是一望無際的太平＿。',e:'和水有關：廣大的海水。'},
+ {c:'油',z:'ㄧㄡˊ',r:'shui',s:'由',w:'加油',q:'機車快沒＿了，要去加＿站。',e:'和水有關：像水一樣會流動的液體。'},
+ {c:'湖',z:'ㄏㄨˊ',r:'shui',s:'胡',w:'湖泊',q:'日月潭是臺灣有名的＿泊。',e:'和水有關：一大片被陸地圍住的水。'},
+ {c:'汪',z:'ㄨㄤ',r:'shui',s:'王',w:'汪汪',q:'小狗看到主人，「＿＿」叫個不停。',e:'本來形容水又深又廣，後來也借來寫狗叫聲。'},
+ {c:'河',z:'ㄏㄜˊ',r:'shui',s:'可',w:'河流',q:'傍晚，我們沿著高雄愛＿邊散步。',e:'和水有關：流動的水道。聲旁「可」讀ㄎㄜˇ，和「河」很接近但不完全一樣喔！'},
+ {c:'沐',z:'ㄇㄨˋ',r:'shui',s:'木',w:'沐浴',q:'用香皂＿浴，洗得香噴噴。',e:'和水有關：用水洗身體。'}
+];
+var COMBO={};ITEMS.forEach(function(it){COMBO[it.r+'|'+it.s]=it;});
+var ROUNDS=[
+ {name:'青字工坊',badge:'青',desc:'聲旁「青」固定，選對形旁',mode:'rad',fixed:'青',n:5,labels:true},
+ {name:'包字工坊',badge:'包',desc:'聲旁「包」固定，選對形旁',mode:'rad',fixed:'包',n:5,labels:true},
+ {name:'方字工坊',badge:'方',desc:'形旁不再顯示意思，自己判斷',mode:'rad',fixed:'方',n:5,labels:false},
+ {name:'三點水工坊',badge:'氵',desc:'形旁「氵」固定，聽注音選聲旁',mode:'snd',fixed:'shui',n:5,labels:true,extra:['青','包']},
+ {name:'總工程師挑戰',badge:'★',desc:'形旁、聲旁都要自己選，限時加分',mode:'both',n:6,labels:false}
+];
+// ===== 存檔 =====
+var KEY='wg-hanzi-workshop-';
+function load(k,d){try{var v=localStorage.getItem(KEY+k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));}catch(e){}}
+var best=load('best',{});   // {idx:{stars,score}}
+var muted=load('muted',true);
+// ===== 音效 =====
+var ac=null;
+function tone(f,d,type,delay,vol){
+  if(muted)return;
+  try{
+    if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    var t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();
+    o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol||.15,t);
+    g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02);
+  }catch(e){}
+}
+var sfx={
+  tap:function(){tone(660,.08,'triangle');},
+  ok:function(){tone(523,.12,'triangle');tone(659,.12,'triangle',.1);tone(784,.2,'triangle',.2);},
+  bad:function(){tone(200,.25,'sawtooth',0,.08);},
+  win:function(){[523,659,784,1047].forEach(function(f,i){tone(f,.2,'triangle',i*.12);});}
+};
+// ===== 工具 =====
+function $(id){return document.getElementById(id);}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function uniq(a){return a.filter(function(x,i){return a.indexOf(x)===i;});}
+function show(id){['sStart','sMap','sPlay','sResult'].forEach(function(s){$(s).classList.toggle('on',s===id);});window.scrollTo(0,0);}
+function starStr(n){var s='';for(var i=0;i<3;i++)s+=i<n?'★':'<span class="off">★</span>';return s;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+// ===== 狀態 =====
+var S={round:0,list:[],qi:0,score:0,streak:0,tries:0,hint:false,selR:null,selS:null,done:false,results:[],trayR:[],trayS:[],qStart:0,maxPer:0};
+
+function itemsForRound(r){
+  var R=ROUNDS[r];
+  if(R.mode==='rad')return ITEMS.filter(function(it){return it.s===R.fixed;});
+  if(R.mode==='snd')return ITEMS.filter(function(it){return it.r==='shui'&&['羊','由','胡','王','可','木'].indexOf(it.s)>=0;});
+  return ITEMS.slice();
+}
+function startRound(r){
+  S.round=r;var R=ROUNDS[r];var pool=itemsForRound(r);
+  if(R.mode==='both'){
+    // 每個聲旁家族各挑一些，避免重複形旁＋聲旁太集中
+    pool=shuffle(pool);var pick=[],usedS={};
+    pool.forEach(function(it){if(pick.length<R.n&&(usedS[it.s]||0)<2){pick.push(it);usedS[it.s]=(usedS[it.s]||0)+1;}});
+    S.list=pick;
+  }else S.list=shuffle(pool).slice(0,R.n);
+  var all=itemsForRound(r);
+  if(R.mode==='rad')S.trayR=shuffle(uniq(all.map(function(it){return it.r;})));
+  else if(R.mode==='snd')S.trayS=shuffle(uniq(all.map(function(it){return it.s;}).concat(R.extra)));
+  else{
+    var rs=uniq(S.list.map(function(it){return it.r;}));
+    var others=shuffle(Object.keys(RAD).filter(function(k){return rs.indexOf(k)<0;}));
+    S.trayR=shuffle(rs.concat(others.slice(0,Math.max(2,8-rs.length))).slice(0,Math.max(rs.length+2,8)));
+    var ss=uniq(S.list.map(function(it){return it.s;}));
+    var os=shuffle(Object.keys(SND).filter(function(k){return ss.indexOf(k)<0;}));
+    S.trayS=shuffle(ss.concat(os.slice(0,Math.max(2,6-ss.length))));
+  }
+  S.qi=0;S.score=0;S.streak=0;S.results=[];
+  $('info').textContent=R.name;
+  show('sPlay');renderQ();
+}
+function renderQ(){
+  var R=ROUNDS[S.round],it=S.list[S.qi];
+  S.tries=0;S.hint=false;S.done=false;S.qStart=Date.now();
+  S.selR=R.mode==='snd'?R.fixed:null;S.selS=R.mode==='rad'?R.fixed:null;
+  // dots
+  var d='';for(var i=0;i<S.list.length;i++){var c=S.results[i];d+='<i class="'+(c?(c.first?'done':'half'):'')+(i===S.qi?' cur':'')+'"></i>';}
+  $('dots').innerHTML=d;$('score').textContent=S.score;
+  // clue
+  var q=esc(it.q).replace(/＿/g,'<span class="blank">　</span>');
+  $('clue').innerHTML=q+'<span class="zy">空格的字讀作：<b>'+it.z+'</b></span>';
+  // layout
+  $('parts').classList.toggle('tb',it.lay==='tb'||it.lay==='wrap');
+  $('result').className='result';$('result').textContent='？';
+  $('msg').className='msg';$('msg').textContent=R.mode==='both'?'形旁、聲旁各選一個。':'點一個零件放進工作台。';
+  $('explain').classList.add('hidden');
+  $('btnNext').classList.add('hidden');$('btnHint').classList.remove('hidden');$('btnHint').disabled=false;
+  $('trayRWrap').classList.toggle('hidden',R.mode==='snd');
+  $('traySWrap').classList.toggle('hidden',R.mode==='rad');
+  renderTrays();renderSlots();
+}
+function showLabels(){var R=ROUNDS[S.round];return R.labels||S.hint;}
+function renderTrays(){
+  var R=ROUNDS[S.round];var lab=showLabels();
+  if(R.mode!=='snd'){
+    $('trayR').innerHTML=S.trayR.map(function(k){
+      var g=RAD[k];return '<button class="tile r'+(S.selR===k?' sel':'')+(S.gone&&S.gone[k]?' gone':'')+'" data-r="'+k+'" aria-label="'+g.n+'">'+g.g+'<small>'+(lab?g.m:g.n)+'</small></button>';
+    }).join('');
+  }
+  if(R.mode!=='rad'){
+    $('trayS').innerHTML=S.trayS.map(function(k){
+      return '<button class="tile s'+(S.selS===k?' sel':'')+(S.gone&&S.gone['s'+k]?' gone':'')+'" data-s="'+k+'">'+k+'<small>'+(lab?SND[k]:'　')+'</small></button>';
+    }).join('');
+  }
+}
+function renderSlots(){
+  var R=ROUNDS[S.round];
+  var r=$('slotR'),s=$('slotS');
+  if(S.selR){var g=RAD[S.selR];r.innerHTML=g.g+'<small>'+(showLabels()||S.done?g.m:'形旁')+'</small>';r.classList.add('filled');}
+  else{r.innerHTML='<small>形旁</small>';r.classList.remove('filled');}
+  if(S.selS){s.innerHTML=S.selS+'<small>'+(showLabels()||S.done||R.mode==='rad'?SND[S.selS]:'聲旁')+'</small>';s.classList.add('filled');}
+  else{s.innerHTML='<small>聲旁</small>';s.classList.remove('filled');}
+  r.classList.toggle('fixed',R.mode==='snd');s.classList.toggle('fixed',R.mode==='rad');
+}
+function pick(kind,k){
+  if(S.done)return;var R=ROUNDS[S.round];sfx.tap();
+  if(kind==='r'&&R.mode!=='snd')S.selR=(S.selR===k&&R.mode==='both')?null:k;
+  if(kind==='s'&&R.mode!=='rad')S.selS=(S.selS===k&&R.mode==='both')?null:k;
+  $('result').className='result';$('result').textContent='？';
+  renderTrays();renderSlots();
+  if(S.selR&&S.selS)check();
+}
+function check(){
+  var it=S.list[S.qi],R=ROUNDS[S.round];
+  var res=$('result');void res.offsetWidth;
+  if(S.selR===it.r&&S.selS===it.s){
+    S.done=true;var first=S.tries===0;
+    var pts=first?(S.hint?6:10):(S.tries===1?5:2);
+    if(first&&!S.hint){S.streak++;if(S.streak>=3){pts+=2;flash('連擊 ×'+S.streak+'　+2');}}else S.streak=0;
+    var tb=0;
+    if(R.mode==='both'&&first){var sec=(Date.now()-S.qStart)/1000;if(sec<15){tb=3;}else if(sec<30){tb=1;}pts+=tb;}
+    S.score+=pts;S.results[S.qi]={c:it.c,first:first&&!S.hint};
+    res.className='result ok';res.textContent=it.c;sfx.ok();
+    $('msg').className='msg ok';$('msg').textContent=(first?'太棒了！':'拼出來了！')+'　+'+pts+' 分'+(tb?'（含速度加分 '+tb+'）':'');
+    $('clue').querySelectorAll('.blank').forEach(function(b){b.textContent=it.c;});
+    var g=RAD[it.r];
+    $('explain').innerHTML='<div class="eq">'+it.c+'（'+it.z+'）＝ <span style="color:var(--rad)">'+g.g+'</span>（'+g.m+'）＋ <span style="color:var(--snd)">'+it.s+'</span>（'+SND[it.s]+'）</div>'+
+      '<p>詞語：<b>'+it.w+'</b>'+(it.lay==='tb'?'　｜上下組合':it.lay==='wrap'?'　｜半包圍組合':'')+'</p><p class="why">'+esc(it.e)+'</p>';
+    $('explain').classList.remove('hidden');
+    $('btnHint').classList.add('hidden');$('btnNext').classList.remove('hidden');
+    $('btnNext').textContent=S.qi<S.list.length-1?'下一題 ▶':'看成績 ▶';
+    $('score').textContent=S.score;renderSlots();renderTrays();
+    setTimeout(function(){$('btnNext').scrollIntoView({block:'nearest',behavior:'smooth'});},300);
+  }else{
+    S.tries++;S.streak=0;sfx.bad();
+    var made=COMBO[S.selR+'|'+S.selS];
+    res.className='result no';res.textContent=made?made.c:'✕';
+    var m;
+    if(made)m=RAD[S.selR].g+'＋'+S.selS+'＝「'+made.c+'」（'+made.w+'的'+made.c+'），不是這句要的字。';
+    else if(S.selR!==it.r&&S.selS!==it.s)m='這兩個零件拼不出常用字，形旁和聲旁都再想想。';
+    else if(S.selR!==it.r)m='讀音對了！但意思不合，換個形旁試試。';
+    else m='意思對了！但讀音不像「'+it.z+'」，換個聲旁試試。';
+    if(R.mode==='rad'&&S.selR!==it.r)m+=' 想想句子跟「什麼東西」有關？';
+    if(R.mode==='snd')m+=' 看看哪個聲旁的注音最像「'+it.z+'」？';
+    $('msg').className='msg bad';$('msg').textContent=m;
+    if(S.tries>=3&&!S.hint)doHint(true);
+  }
+}
+function doHint(auto){
+  if(S.done||S.hint)return;var it=S.list[S.qi],R=ROUNDS[S.round];
+  S.hint=true;S.gone={};
+  if(R.mode!=='snd'){var wr=shuffle(S.trayR.filter(function(k){return k!==it.r;}));wr.slice(0,Math.ceil(wr.length/2)).forEach(function(k){S.gone[k]=1;});}
+  if(R.mode!=='rad'){var ws=shuffle(S.trayS.filter(function(k){return k!==it.s;}));ws.slice(0,Math.ceil(ws.length/2)).forEach(function(k){S.gone['s'+k]=1;});}
+  if(R.mode==='both'&&S.tries>=3){S.selS=it.s;}
+  $('btnHint').disabled=true;
+  if(auto){$('msg').textContent+=' 已自動給你提示。';}
+  else{$('msg').className='msg';$('msg').textContent='💡 已經拿掉一半錯的零件'+(R.labels?'':'，也顯示了意思和讀音')+'。';}
+  renderTrays();renderSlots();
+}
+function flash(t){var c=$('combo');c.textContent=t;c.classList.remove('go');void c.offsetWidth;c.classList.add('go');}
+function next(){
+  S.gone={};
+  if(S.qi<S.list.length-1){S.qi++;renderQ();window.scrollTo(0,0);}
+  else finishRound();
+}
+function finishRound(){
+  var R=ROUNDS[S.round];
+  var maxScore=S.list.length*10+(R.mode==='both'?S.list.length*3:0);
+  var firstCount=S.results.filter(function(r){return r&&r.first;}).length;
+  var ratio=firstCount/S.list.length;
+  var stars=ratio>=.8?3:ratio>=.5?2:1;
+  var b=best[S.round]||{stars:0,score:0};
+  var nb=false;
+  if(S.score>b.score||stars>b.stars){best[S.round]={stars:Math.max(stars,b.stars),score:Math.max(S.score,b.score)};save('best',best);nb=S.score>b.score;}
+  sfx.win();
+  $('resTitle').textContent=R.name+' 完成！';
+  $('resStars').innerHTML=starStr(stars);
+  $('resScore').textContent=S.score+' 分'+(nb?' 🎉新紀錄':'');
+  $('resChars').innerHTML=S.results.map(function(r){return '<span class="'+(r.first?'g':'')+'">'+r.c+'</span>';}).join('');
+  var tips=[
+    '同一個聲旁「青」，配上不同形旁，就變成意思不同、讀音相近的字。',
+    '「包」家族有ㄅㄠ和ㄆㄠ兩種讀音，聲旁只能提示「大概」的讀音。',
+    '沒有意思提示也能判斷，代表你已經會看形旁猜字義了！',
+    '同樣是三點水，換了聲旁就換了讀音。遇到不會的字，可以先找聲旁猜讀音。',
+    '你是形聲字總工程師！下次讀到生字，試著先拆成形旁＋聲旁。'
+  ];
+  $('resTip').textContent='📝 '+tips[S.round];
+  $('btnNextRound').classList.toggle('hidden',S.round>=ROUNDS.length-1);
+  $('info').textContent='形聲字拼裝工坊';
+  show('sResult');
+}
+function renderMap(){
+  var tot=0;
+  $('stations').innerHTML=ROUNDS.map(function(R,i){
+    var b=best[i]||{stars:0,score:0};tot+=b.score;
+    return '<button class="st r'+(i+1)+'" data-i="'+i+'"><span class="badge">'+R.badge+'</span><span><b>'+(i+1)+'. '+R.name+'</b><small>'+R.desc+'</small><span class="stars">'+starStr(b.stars)+'</span>'+(b.score?' <small style="display:inline">最高 '+b.score+' 分</small>':'')+'</span></button>';
+  }).join('');
+  $('mapTotal').textContent=tot;
+  $('info').textContent='形聲字拼裝工坊';
+  show('sMap');
+}
+// ===== 事件 =====
+function onTap(el,fn){el.addEventListener('click',fn);}
+onTap($('btnStart'),function(){sfx.tap();renderMap();});
+onTap($('stations'),function(e){var b=e.target.closest('.st');if(b){sfx.tap();S.gone={};startRound(+b.dataset.i);}});
+onTap($('trayR'),function(e){var b=e.target.closest('.tile');if(b)pick('r',b.dataset.r);});
+onTap($('trayS'),function(e){var b=e.target.closest('.tile');if(b)pick('s',b.dataset.s);});
+onTap($('slotR'),function(){if(!S.done&&ROUNDS[S.round].mode==='both'&&S.selR){S.selR=null;renderTrays();renderSlots();}});
+onTap($('slotS'),function(){if(!S.done&&ROUNDS[S.round].mode==='both'&&S.selS){S.selS=null;renderTrays();renderSlots();}});
+onTap($('btnHint'),function(){doHint(false);});
+onTap($('btnNext'),function(){sfx.tap();next();});
+onTap($('btnQuit'),function(){renderMap();});
+onTap($('btnAgain'),function(){S.gone={};startRound(S.round);});
+onTap($('btnNextRound'),function(){S.gone={};startRound(Math.min(S.round+1,ROUNDS.length-1));});
+onTap($('btnMap'),renderMap);
+onTap($('btnReset'),function(){if(confirm('確定要清除所有工坊的星星和分數嗎？')){best={};save('best',best);renderMap();}});
+function setMute(){$('mute').textContent=muted?'🔇':'🔊';}
+onTap($('mute'),function(){muted=!muted;save('muted',muted);setMute();sfx.tap();});
+setMute();
+document.addEventListener('keydown',function(e){
+  if(!$('sPlay').classList.contains('on'))return;
+  if((e.key==='Enter'||e.key===' ')&&S.done){e.preventDefault();next();}
+  if(e.key==='h'||e.key==='H')doHint(false);
+});
+})();
+</script>
+</body>
+</html>

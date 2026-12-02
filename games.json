@@ -1,6 +1,29 @@
 {
   "games": [
     {
+      "id": "hanzi-workshop",
+      "title": "形聲字拼裝工坊",
+      "emoji": "🧩",
+      "category": "domain",
+      "sub": "國語",
+      "grade": "3–5 年級",
+      "minutes": 12,
+      "players": "單人",
+      "mechanic": "建造／拼裝",
+      "date": "2026-12-02",
+      "desc": "把管意思的形旁和管讀音的聲旁拼成新字，填進句子空格。從青、包、方字家族到三點水，最後兩種零件都自己選，學會拆字猜字義、讀音。",
+      "tags": [
+        "國語",
+        "形聲字",
+        "形旁",
+        "聲旁",
+        "部首",
+        "識字",
+        "注音"
+      ],
+      "path": "games/domain/hanzi-workshop/"
+    },
+    {
       "id": "empathy-helpers",
       "title": "心情小偵探：教室同理任務",
       "emoji": "🕵️",

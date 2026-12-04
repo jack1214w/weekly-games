@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>小港機長：五邊進場降落</title>
+<style>
+:root{--bg:#0a1626;--panel:#101f35;--panel2:#18304f;--ink:#f3f8fc;--mut:#a9bdd3;--acc:#3fd08f;--warn:#ffc94a;--bad:#ff6b6b;--card:#132a46}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg)}
+body{color:var(--ink);font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;font-size:17px;line-height:1.45;touch-action:manipulation;-webkit-user-select:none;user-select:none;overflow:hidden}
+button{font:inherit;color:inherit;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#top{display:flex;align-items:center;gap:6px;padding:5px 8px;background:var(--panel);flex-wrap:wrap}
+.back{color:var(--ink);text-decoration:none;background:#1d3658;border-radius:10px;padding:8px 11px;min-height:44px;display:inline-flex;align-items:center;font-size:16px}
+.chip{background:#0b1a2c;border-radius:10px;padding:4px 9px;font-size:16px;white-space:nowrap}
+#mute{background:#1d3658;border-radius:10px;min-width:44px;min-height:44px;font-size:20px;margin-left:auto}
+#main{position:relative;min-height:0;min-width:0;overflow:hidden}
+#cv{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#ctl{display:grid;grid-template-columns:76px 1fr 1.25fr;gap:8px;padding:8px;background:var(--panel);height:clamp(210px,30vh,270px)}
+.box{background:var(--panel2);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.lbl{font-size:16px;color:var(--mut);text-align:center}
+#thrTrack{position:relative;flex:1;min-height:60px;border-radius:12px;background:#0d1d31;border:2px solid #3a5680;overflow:hidden;touch-action:none;cursor:ns-resize}
+#thrFill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#ffb347,#e86a00);opacity:.6}
+#thrKnob{position:absolute;left:3px;right:3px;height:24px;margin-top:-12px;background:#eef3f8;border-radius:7px;box-shadow:0 2px 6px #0009}
+#thrVal{font-weight:800;text-align:center;font-size:17px}
+#pitchBox button{flex:1;border-radius:12px;background:#2a5a80;font-size:19px;font-weight:800;min-height:48px;line-height:1.2}
+#pitchBox button.on,#pitchBox button:active{background:#4588bd}
+#cfgBox{display:grid;grid-template-rows:repeat(4,minmax(44px,1fr));gap:6px;background:none;padding:0}
+#cfgBox button{border-radius:12px;background:#2a4f78;font-weight:700;font-size:16px;min-height:44px;min-width:44px}
+#cfgBox button.on{background:#2f8f5f}
+.flp{display:grid;grid-template-columns:1fr auto 1fr;gap:5px;align-items:center}
+#flV{min-width:52px;text-align:center;font-weight:800;background:#0b1a2c;border-radius:8px;padding:8px 2px}
+#bBrk{background:#6b5520!important}
+#bBrk.on{background:#c79a2a!important;color:#1b1300}
+#bGA{background:#a3342c!important}
+@media (orientation:landscape) and (min-width:640px){
+ #app{grid-template-columns:minmax(0,1fr) clamp(240px,29vw,320px);grid-template-rows:auto minmax(0,1fr)}
+ #top{grid-column:1/3}
+ #ctl{grid-column:2;grid-row:2;height:auto;grid-template-columns:76px 1fr;grid-template-rows:minmax(0,1fr) auto}
+ #cfgBox{grid-column:1/3;grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:minmax(46px,auto)}
+ .flp,#bGear{grid-column:1/3}
+}
+.ov{position:absolute;inset:0;background:rgba(5,12,24,.93);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:16px;z-index:5}
+.ov.hide{display:none}
+.card{background:var(--card);border-radius:18px;padding:18px;width:min(600px,100%);margin:auto 0;display:flex;flex-direction:column;gap:10px}
+.card h1{font-size:clamp(24px,5.5vw,32px);line-height:1.25}
+.card h2{font-size:21px}
+.card p,.card li{font-size:17px}
+.mut{color:var(--mut)}
+.how{list-style:none;display:flex;flex-direction:column;gap:6px}
+.how li{display:flex;gap:8px;align-items:flex-start;background:#0f2238;border-radius:10px;padding:7px 10px}
+.how li span:first-child{font-size:22px;line-height:1.2}
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.lvls button{background:#1d3e64;border-radius:12px;padding:10px;text-align:left;min-height:64px;font-size:16px}
+.lvls button b{display:block;font-size:17px}
+.go{background:var(--acc);color:#05261a;font-weight:800;font-size:20px;border-radius:14px;min-height:54px;padding:10px 16px}
+.sec{background:#2a4f78;font-weight:700;border-radius:14px;min-height:50px;padding:8px 14px;font-size:17px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.btnrow button{flex:1 1 140px}
+table{width:100%;border-collapse:collapse;font-size:17px}
+td{padding:5px 4px;border-bottom:1px solid #284566}
+td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+.stars{font-size:34px;letter-spacing:4px;text-align:center}
+.big{font-size:44px;font-weight:900;text-align:center;line-height:1.1}
+.fact{background:#0f2a22;border-left:5px solid var(--acc);border-radius:8px;padding:8px 10px}
+.kbd{font-size:16px}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="top"><a class="back" href="../../../">← 遊戲目錄</a><span class="chip" id="hFl">🛬 第 1 航班</span><span class="chip" id="hSc">⭐ 0 / 15</span><button id="mute" aria-label="音效開關">🔇</button></div>
+ <div id="main"><canvas id="cv"></canvas></div>
+ <div id="ctl">
+  <div class="box" id="thrBox"><div class="lbl">油門</div><div id="thrTrack"><div id="thrFill"></div><div id="thrKnob"></div></div><div id="thrVal">55%</div></div>
+  <div class="box" id="pitchBox"><button id="bUp">▲<br>抬頭</button><button id="bDn">▼<br>低頭</button></div>
+  <div class="box" id="cfgBox">
+   <button id="bGear">起落架：收</button>
+   <div class="flp"><button id="bFm" aria-label="襟翼收">襟翼－</button><span id="flV">1</span><button id="bFp" aria-label="襟翼放">襟翼＋</button></div>
+   <button id="bBrk">煞車（按住）</button>
+   <button id="bGA">重飛</button>
+  </div>
+ </div>
+ <div class="ov" id="ov"></div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const KEY='wg-khh-final-approach-';
+function load(k,d){try{const v=localStorage.getItem(KEY+k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));}catch(e){}}
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const KT=0.5144,FT=3.2808,D2R=Math.PI/180,TAN3=Math.tan(3*D2R);
+const RW=3150,AIM=300,PAPI_A=[2.5,2.833,3.167,3.5];
+const VSTALL=[145,128,118,113,108],VFE=[999,230,200,185,177],FLN=['0','1','2','3','FULL'];
+const LV=[
+ {name:'晴空練習',rwy:'09',x0:-6200,off:0,v0:142,fl:4,gear:true,lever:55,wind:0,gust:0,turb:0,night:false,rain:false,guide:true,inc:false,
+  cond:['☀️ 晴天、無風','✅ 起落架已放、襟翼 FULL','📏 畫面上有黃色 3° 下滑道虛線可以參考'],
+  goal:'練習用「抬頭／低頭」讓 PAPI 保持 2 白 2 紅，平穩降落在跑道 09。',
+  tip:'離地 30 呎時輕按抬頭（拉平），同時把油門拉到 0。落地後按住煞車。',
+  fact:'PAPI 是跑道旁一排 4 盞燈。飛機在 3° 下滑道上時看到 2 白 2 紅；白燈越多代表越高，紅燈越多代表越低。'},
+ {name:'降落檢查表',rwy:'09',x0:-9600,off:200,v0:185,fl:1,gear:false,lever:40,wind:0,gust:0,turb:0.1,night:false,rain:false,guide:true,inc:false,
+  cond:['☀️ 晴天、無風','⚠️ 速度 185 節太快，起落架還沒放','🎯 1000 呎以前：起落架放、襟翼 FULL、速度約 140 節'],
+  goal:'一邊下降一邊減速，在 1000 呎前完成「降落檢查表」，做到穩定進場。',
+  tip:'先收油門減速；起落架可以先放，它會增加阻力幫你減速。每段襟翼都有限速，速度降下來再放下一段。',
+  fact:'襟翼讓機翼變大又變彎，飛機可以用比較慢的速度飛而不失速；但速度太快時放襟翼會受損，所以每段都有限速。'},
+ {name:'逆風陣風',rwy:'09',x0:-8200,off:0,v0:150,fl:3,gear:true,lever:55,wind:15,gust:10,turb:0.5,night:false,rain:false,guide:true,inc:false,
+  cond:['🌬️ 逆風 15 節，陣風最大 25 節','🔄 空速會忽高忽低','✅ 起落架已放、襟翼 3（記得放到 FULL）'],
+  goal:'在陣風中把空速維持在 130–150 節，並守住下滑道。',
+  tip:'逆風讓對地速度變慢，所以下降率要比無風時小一點。陣風讓空速突然變大時別急著猛收油門，小幅修正就好。',
+  fact:'飛機會盡量「逆風」起降：逆風讓對地速度變慢，跑道就能用得比較短，也比較安全。'},
+ {name:'夜航跑道 27',rwy:'27',x0:-8200,off:350,v0:160,fl:2,gear:true,lever:45,wind:-5,gust:2,turb:0.2,night:true,rain:false,guide:false,inc:false,
+  cond:['🌙 夜間，只看得到燈光','📏 沒有下滑道虛線，只能看 PAPI','⬆️ 一開始太高（4 白），還有 5 節順風'],
+  goal:'夜間只靠 PAPI 修正高度，從東邊進場降落跑道 27。',
+  tip:'先低頭、收油門，讓 PAPI 從 4 白慢慢變回 2 白 2 紅，再恢復約 −3°。順風落地滑得比較遠，要早點按住煞車。如果 1000 呎還不穩定，可以重飛。',
+  fact:'跑道編號＝跑道方向的磁方位 ÷ 10。跑道 09 朝東（約 90°），27 朝西（約 270°）；同一條跑道的兩頭，編號剛好差 18。'},
+ {name:'雨天考驗',rwy:'09',x0:-9300,off:-150,v0:170,fl:2,gear:false,lever:48,wind:10,gust:12,turb:0.9,night:false,rain:true,guide:false,inc:true,
+  cond:['🌧️ 下雨、亂流，逆風 10 節陣風 22 節','📉 一開始略低（1 白 3 紅）','🗼 注意聽塔台的指示'],
+  goal:'在壞天氣中完成檢查表、守住下滑道，並聽從塔台指示安全落地。',
+  tip:'遇到不安全的狀況，「重飛」是好機長的決定！重飛後會重新排進場，再降落一次。',
+  fact:'「重飛」不是失敗！只要進場不穩定或跑道上有狀況，機長就會加滿油門爬升，繞一圈重新進場。'}
+];
+let best=load('best',[0,0,0,0,0]);if(!Array.isArray(best)||best.length!==5)best=[0,0,0,0,0];
+let muted=load('muted',true);
+/* ---------- 音效 ---------- */
+let AC=null,eng=null;
+function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC;}
+function beep(f,d,type,vol){if(muted)return;try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol||.12,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d+.02);}catch(e){}}
+function engineUpdate(){try{if(!AC)return;if(muted||!S||paused||S.phase==='done'||S.phase==='crash'){if(eng)eng.g.gain.value=0;return;}if(!eng){const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';f.type='lowpass';f.frequency.value=380;g.gain.value=0;o.connect(f);f.connect(g);g.connect(AC.destination);o.start();eng={o,g};}eng.o.frequency.value=48+S.thr*0.9;eng.g.gain.value=0.012+S.thr*0.00035;}catch(e){}}
+function setMute(){$('mute').textContent=muted?'🔇':'🔊';}
+$('mute').onclick=()=>{muted=!muted;save('muted',muted);setMute();if(!muted)beep(660,.12);};
+setMute();
+/* ---------- 狀態 ---------- */
+let S=null,cur=0,paused=true;
+const keys={},hold={};
+const cam={span:3000,top:500};
+function newFlight(i){
+ cur=i;const L=LV[i];
+ S={L,phase:'air',t:0,att:1,bonus:0,ovs:0,inc:L.inc,incOn:false,incT:0,msg:null,call:null,tb:0,warnT:0,shown:false,endT:0,overrun:false,td:null,gaNote:[]};
+ resetApproach(L.x0,L.off,L.v0,L.fl,L.gear,L.lever);
+ cam.span=clamp(S.alt*10+600,700,4500);cam.top=clamp(S.alt*2.2+25,40,700);
+ $('hFl').textContent='🛬 第 '+(i+1)+' 航班';
+}
+function resetApproach(x0,offFt,v0,fl,gear,lever){
+ const L=S.L,W0=L.wind*KT;
+ Object.assign(S,{phase:'air',x:x0,alt:(AIM-x0)*TAN3+offFt/FT,V:v0*KT,gam:-3,gamC:-3,thr:lever,lever:lever,fl:fl,gear:gear,brake:false,
+  W:W0,windT:0,vs:-v0*KT*TAN3,gs:v0*KT-W0,w:2,tTot:0,tOk:0,tNear:0,sTot:0,sOk:0,cfg:null,unstable:false,called:{},stallT:0,prevAltFt:1e9});
+ S.prevAltFt=S.alt*FT;
+ updButtons(true);
+}
+function setLever(v){if(!S)return;S.lever=clamp(v,0,100);}
+function msg(t,c,d){S.msg={t,c:c||'#fff',until:S.t+(d||3)};}
+function papi(){const dx=AIM-S.x;if(dx<=40)return -1;const th=Math.atan2(S.alt,dx)/D2R;let w=0;for(const a of PAPI_A)if(th>a)w++;return w;}
+/* ---------- 模擬 ---------- */
+function step(dt){
+ const L=S.L;S.t+=dt;
+ if(S.phase==='air'){
+  if(keys.up||hold.up)S.gamC+=2.5*dt;
+  if(keys.dn||hold.dn)S.gamC-=2.5*dt;
+  S.gamC=clamp(S.gamC,-7,5);
+  if(keys.tu)setLever(S.lever+40*dt);
+  if(keys.td)setLever(S.lever-40*dt);
+  S.gam+=(S.gamC-S.gam)*Math.min(1,dt*3);
+  S.thr+=(S.lever-S.thr)*Math.min(1,dt*0.7);
+  S.windT+=dt;const tt=S.windT;
+  const Wn=(L.wind+L.gust*(0.5*Math.sin(tt*0.53)+0.3*Math.sin(tt*1.37+1.1)+0.2*Math.sin(tt*3.1+2)))*KT;
+  S.V+=(Wn-S.W)*0.6;S.W=Wn;
+  const Vk=S.V/KT,vs0=VSTALL[S.fl];
+  const D=0.795*Math.pow(S.V/70,2)*(0.9+0.35*S.fl+(S.gear?0.4:0));
+  const a=(S.thr/100*3.2-D-9.81*Math.sin(S.gam*D2R))*0.7;
+  S.V=Math.max(30,S.V+a*dt);
+  S.tb+=((Math.random()*2-1)*L.turb*3-S.tb)*Math.min(1,dt*1.5);
+  let vs=S.V*Math.sin(S.gam*D2R)+S.tb;
+  if(Vk<vs0+6)vs-=(vs0+6-Vk)*0.25;
+  if(S.alt<12&&vs<0)vs*=0.7+0.3*S.alt/12;
+  S.vs=vs;S.gs=S.V-S.W;S.x+=S.gs*dt;S.alt+=vs*dt;
+  const altFt=S.alt*FT;S.w=papi();
+  if(altFt<1500&&S.x<AIM){S.tTot+=dt;if(S.w===2)S.tOk+=dt;else if(S.w===1||S.w===3)S.tNear+=dt;}
+  if(altFt<1000){S.sTot+=dt;if(Vk>=130&&Vk<=150)S.sOk+=dt;}
+  for(const c of [1000,500,100,50,40,30,20,10])if(altFt<c&&S.prevAltFt>=c&&!S.called[c]){S.called[c]=1;callout(c);}
+  S.prevAltFt=altFt;
+  if(Vk<vs0&&altFt>15){S.stallT+=dt;if(S.stallT>2.2)return crash('失速了！速度低於失速速度，機翼產生的升力不夠。','保持空速 130–150 節：太慢就加油門、稍微低頭。');}
+  else S.stallT=Math.max(0,S.stallT-dt);
+  if(S.fl>0&&Vk>VFE[S.fl])S.ovs+=dt;
+  if(S.inc&&!S.incOn&&altFt<450&&S.x<0){S.incOn=true;S.incT=0;msg('🗼 塔台：跑道上有車輛闖入！立刻重飛！','#ff6b6b',7);beep(880,.25,'square',.15);setTimeout(()=>beep(880,.25,'square',.15),350);}
+  if(S.incOn){S.incT+=dt;if(S.incT>7)return crash('沒有依照塔台指示重飛，跑道上的車輛非常危險！','聽到塔台說「重飛」，就要立刻按下重飛鈕。');}
+  S.warnT-=dt;
+  if(S.warnT<=0){
+   if(Vk<vs0+5){beep(420,.18,'square',.1);S.warnT=.5;}
+   else if(!S.gear&&altFt<800){beep(300,.3,'triangle',.12);S.warnT=1;}
+   else if(S.fl>0&&Vk>VFE[S.fl]){beep(520,.15,'square',.08);S.warnT=.8;}
+  }
+  if(S.x>RW-200&&S.alt>15){S.gaNote.push('飛過頭');return goAround(true);}
+  if(S.alt<=0)touchdown();
+ }else if(S.phase==='roll'){
+  if(keys.td)setLever(S.lever-40*dt);if(keys.tu)setLever(S.lever+40*dt);
+  S.thr+=(S.lever-S.thr)*Math.min(1,dt*0.7);
+  const dec=0.6+(S.brake||keys.br?2.6:0)-S.thr/100*1.6;
+  S.Vg=Math.max(0,S.Vg-dec*dt);S.V=S.Vg;S.x+=S.Vg*dt;S.gs=S.Vg;S.vs=0;
+  if(S.Vg<3){S.phase='done';S.endT=S.t;msg('✅ 停妥！準備滑行到停機坪','#3fd08f',3);}
+  else if(S.x>RW){S.overrun=true;S.phase='done';S.endT=S.t;msg('⚠️ 衝出跑道了！','#ff6b6b',3);beep(150,.5,'sawtooth',.15);}
+ }else if(S.phase==='ga'){
+  S.gaT+=dt;S.alt+=9*dt;S.x+=S.gs*dt;S.gam=4;S.thr+=(100-S.thr)*Math.min(1,dt*1.5);
+  if(S.gaT>2.6){const keepF=Math.max(S.fl,2);resetApproach(-6600,0,145,keepF,S.gear,55);msg('🔁 第 '+S.att+' 次進場：重新對準跑道 '+S.L.rwy,'#ffc94a',3);}
+ }else if(S.phase==='done'){
+  if(!S.shown&&S.t-S.endT>1.4){S.shown=true;finish();}
+ }else if(S.phase==='crash'){
+  if(!S.shown&&S.t-S.endT>1.4){S.shown=true;showFail();}
+ }
+}
+function callout(c){
+ if(c===1000){
+  const Vk=S.V/KT,fpm=-S.vs*196.85;
+  S.cfg=(S.gear?5:0)+(S.fl===4?10:S.fl===3?6:0);
+  const ok=S.gear&&S.fl>=3&&Vk>=128&&Vk<=160&&fpm<1300&&S.w>=1&&S.w<=3;
+  if(ok){msg('1000 呎：穩定進場 ✅','#3fd08f',3);beep(700,.15);}
+  else{S.unstable=true;const why=[];if(!S.gear)why.push('起落架');if(S.fl<3)why.push('襟翼');if(Vk<128||Vk>160)why.push('速度');if(fpm>=1300||S.w<1||S.w>3)why.push('下滑道');msg('1000 呎：不穩定（'+why.join('、')+'）⚠️ 建議重飛','#ffc94a',5);beep(440,.3,'square',.12);}
+  return;
+ }
+ S.call={t:String(c),until:S.t+1.1};beep(c<=50?900:760,.08,'sine',.1);
+ if(c===20)S.call.t='20 收油門';
+}
+function touchdown(){
+ const fpm=-S.vs*196.85;S.alt=0;
+ if(S.incOn)return crash('塔台已經要求重飛，卻還是落地了！','聽到塔台說「重飛」，就要立刻按下重飛鈕。');
+ if(S.x<0)return crash('還沒到跑道就落地了（落在跑道頭前面）！','PAPI 出現 3 紅、4 紅代表太低，要抬頭並加一點油門。');
+ if(S.x>RW-300)return crash('接地太晚，剩下的跑道不夠停下來！','拉平不要拖太久，接地點應在跑道頭後 150–1000 公尺。');
+ if(!S.gear)return crash('忘了放起落架，飛機機腹著地！','1000 呎以前一定要放下起落架。');
+ if(fpm>900)return crash('落地太重（每分鐘下降 '+Math.round(fpm)+' 呎），起落架受損！','接近 30 呎時輕輕抬頭「拉平」，讓下降率變小。');
+ S.phase='roll';S.td={x:S.x,fpm:fpm,lev:S.lever};S.Vg=Math.max(5,S.V-S.W);S.gam=0;S.gamC=0;
+ beep(110,.35,'square',.14);
+ msg(fpm<=240?'🪶 好輕的落地！按住煞車':fpm<=600?'✈️ 落地！按住煞車':'💥 有點重…按住煞車','#fff',2.5);
+}
+function goAround(auto){
+ if(S.phase!=='air')return;
+ if(S.incOn){S.bonus+=10;S.inc=false;S.incOn=false;S.gaNote.push('依塔台指示重飛');}
+ else if(S.unstable){S.bonus+=10;S.gaNote.push('不穩定進場時重飛');}
+ S.att++;
+ if(S.att>3)return crash('重飛太多次，油料不足，只好轉降臺南機場。','試著在 1000 呎前就把速度、起落架、襟翼和下滑道都準備好。');
+ S.phase='ga';S.gaT=0;S.lever=95;
+ msg(auto?'🔁 飛過跑道了，自動重飛':(S.gaNote.length&&S.bonus?'✅ 重飛！安全第一，好決定':'🔁 重飛！加油門爬升'),'#ffc94a',2.6);
+ beep(500,.2);
+}
+function crash(why,tip){S.phase='crash';S.endT=S.t;S.why=why;S.ctip=tip;beep(90,.7,'sawtooth',.2);}
+/* ---------- 計分與畫面 ---------- */
+function totalStars(){return best.reduce((a,b)=>a+b,0);}
+function updTop(){$('hSc').textContent='⭐ '+totalStars()+' / 15';}
+function finish(){
+ const glide=S.tTot>2?Math.round(25*(S.tOk+0.5*S.tNear)/S.tTot):20;
+ const spd=S.sTot>2?Math.round(15*S.sOk/S.sTot):10;
+ const cfg=S.cfg==null?0:S.cfg;
+ const f=S.td.fpm,sink=f<=240?25:f<=400?20:f<=600?12:5;
+ const tx=S.td.x,pt=(tx>=150&&tx<=1000)?10:(tx<=1500?5:0);
+ const roll=S.overrun?0:(S.td.lev<=15?10:6);
+ const pen=Math.min(10,Math.round(S.ovs*2));
+ const total=clamp(glide+spd+cfg+sink+pt+roll-pen+S.bonus,0,100);
+ const st=total>=85?3:total>=65?2:total>=40?1:0;
+ if(st>best[cur]){best[cur]=st;save('best',best);}
+ updTop();
+ const r={glide,spd,cfg,sink,pt,roll,pen};
+ const rows=[['👀 守住下滑道（PAPI）',glide+' / 25'],['⛽ 速度控制',spd+' / 15'],['📋 1000 呎檢查表',cfg+' / 15'],
+  ['🪶 接地輕柔度（'+Math.round(f)+' 呎/分）',sink+' / 25'],['🎯 接地點（跑道頭後 '+Math.round(tx)+' 公尺）',pt+' / 10'],['🛑 收油門與煞停',roll+' / 10']];
+ if(pen)rows.push(['⚠️ 襟翼超速','−'+pen]);
+ if(S.bonus)rows.push(['✅ 安全重飛（'+S.gaNote.filter(n=>n!=='飛過頭').join('、')+'）','+'+S.bonus]);
+ const tips=[];
+ if(glide<18)tips.push('👀 看 PAPI：白燈多＝太高→低頭；紅燈多＝太低→抬頭、加一點油門。');
+ if(spd<10)tips.push('⛽ 油門管速度：太快就收油門，太慢就加油門，目標 140 節。');
+ if(cfg<15)tips.push('📋 1000 呎以前要完成：起落架「放」、襟翼「FULL」。');
+ if(sink<20)tips.push('🪶 30 呎左右輕按抬頭「拉平」，同時把油門收到 0，落地會更輕。');
+ if(pt<10)tips.push(tx<150?'🎯 太早著地了，接地點應在跑道頭後 150–1000 公尺。':'🎯 拉平太久，飛機會「飄」過頭；接地點應在 150–1000 公尺。');
+ if(roll<10)tips.push(S.overrun?'🛑 落地後要一直按住煞車，順風時滑行距離更長。':'🛑 接地時油門要收到 0（說「20 收油門」時就收）。');
+ if(pen)tips.push('⚠️ 襟翼有速度上限：先減速，再一段一段放。');
+ if(!tips.length)tips.push('🏆 完美！你像真正的機長一樣穩定進場、輕柔落地。');
+ const last=cur>=LV.length-1;
+ showOv(`<div class="card">
+  <h1>${st?'🛬 降落成功！':'🛬 平安落地，但還能更好'}</h1>
+  <p class="mut">第 ${cur+1} 航班：${LV[cur].name}（跑道 ${LV[cur].rwy}）</p>
+  <div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
+  <div class="big">${total} 分</div>
+  <table>${rows.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</table>
+  <h2>機長講評</h2><ul class="how">${tips.map(t=>`<li><span>💬</span><span>${t}</span></li>`).join('')}</ul>
+  <div class="fact">✈️ 飛行小知識：${LV[cur].fact}</div>
+  ${last&&st?`<p>🎉 五個航班都飛完了！總共 ${totalStars()} / 15 顆星。</p>`:''}
+  <div class="btnrow"><button class="sec" id="rAgain">🔁 再玩一次</button>${last?'':'<button class="go" id="rNext">下一航班 ➜</button>'}<button class="sec" id="rMenu">航班選單</button></div>
+ </div>`);
+ $('rAgain').onclick=()=>brief(cur);$('rMenu').onclick=startScreen;if(!last)$('rNext').onclick=()=>brief(cur+1);
+}
+function showFail(){
+ showOv(`<div class="card">
+  <h1>⚠️ 這次沒有成功</h1>
+  <p class="mut">第 ${cur+1} 航班：${LV[cur].name}</p>
+  <p style="font-size:19px">${S.why}</p>
+  <ul class="how"><li><span>💡</span><span>${S.ctip}</span></li></ul>
+  <div class="fact">✈️ 飛行小知識：${LV[cur].fact}</div>
+  <div class="btnrow"><button class="go" id="rAgain">🔁 再玩一次</button><button class="sec" id="rMenu">航班選單</button></div>
+ </div>`);
+ $('rAgain').onclick=()=>brief(cur);$('rMenu').onclick=startScreen;
+}
+function showOv(h){paused=true;const o=$('ov');o.innerHTML=h;o.classList.remove('hide');o.scrollTop=0;}
+function hideOv(){$('ov').classList.add('hide');}
+function startScreen(){
+ newFlight(cur);
+ const first=Math.max(0,best.findIndex(b=>b<1));
+ showOv(`<div class="card">
+  <h1>🛬 小港機長：五邊進場降落</h1>
+  <p>目標：駕駛客機沿著 3° 下滑道，平穩降落在高雄國際機場（小港機場）的跑道上。</p>
+  <ul class="how">
+   <li><span>🎚️</span><span>上下拖動「油門」控制速度，目標 140 節。</span></li>
+   <li><span>⬆️</span><span>按住「抬頭／低頭」改變下降角度，平常約 −3°。</span></li>
+   <li><span>🚦</span><span>看 PAPI 四盞燈：2 白 2 紅＝剛好；白多太高、紅多太低。</span></li>
+   <li><span>📋</span><span>1000 呎以前：起落架放下、襟翼 FULL。</span></li>
+   <li><span>🪶</span><span>30 呎輕按抬頭拉平、收油門；落地後按住煞車。</span></li>
+  </ul>
+  <p class="kbd mut">鍵盤：↑↓ 抬頭／低頭、W／S 油門、G 起落架、F／V 襟翼放／收、空白鍵 煞車、R 重飛</p>
+  <button class="go" id="sGo">開始第 ${first<0?1:first+1} 航班 ✈️</button>
+  <h2>或選擇航班</h2>
+  <div class="lvls">${LV.map((l,i)=>`<button data-i="${i}"><b>${i+1}. ${l.name}</b>跑道 ${l.rwy}　${'★'.repeat(best[i])}${'☆'.repeat(3-best[i])}</button>`).join('')}</div>
+ </div>`);
+ document.querySelectorAll('.lvls button').forEach(b=>b.onclick=()=>brief(+b.dataset.i));
+ $('sGo').onclick=()=>brief(first<0?0:first);
+ updTop();
+}
+function brief(i){
+ newFlight(i);const L=LV[i];
+ showOv(`<div class="card">
+  <h1>第 ${i+1} 航班：${L.name}</h1>
+  <p class="mut">高雄國際機場・跑道 ${L.rwy}（長 3150 公尺）</p>
+  <p>🎯 ${L.goal}</p>
+  <ul class="how">${L.cond.map(c=>`<li><span>${c.slice(0,2)}</span><span>${c.slice(2).trim()}</span></li>`).join('')}</ul>
+  <div class="fact">💡 機長提示：${L.tip}</div>
+  <button class="go" id="bGo">開始進場 🛬</button>
+ </div>`);
+ $('bGo').onclick=()=>{hideOv();paused=false;if(!muted)beep(600,.1);};
+}
+/* ---------- 控制 ---------- */
+let lastBtn='';
+function updButtons(force){
+ if(!S)return;
+ const k=S.gear+'|'+S.fl+'|'+Math.round(S.lever)+'|'+(S.brake||keys.br)+'|'+(hold.up||keys.up)+'|'+(hold.dn||keys.dn);
+ if(k===lastBtn&&!force)return;lastBtn=k;
+ $('bGear').textContent='起落架：'+(S.gear?'放 ⬇':'收 ⬆');$('bGear').classList.toggle('on',S.gear);
+ $('flV').textContent=FLN[S.fl];
+ const p=Math.round(S.lever);$('thrVal').textContent=p+'%';
+ $('thrFill').style.height=p+'%';$('thrKnob').style.top=(100-p)+'%';
+ $('bBrk').classList.toggle('on',!!(S.brake||keys.br));
+ $('bUp').classList.toggle('on',!!(hold.up||keys.up));$('bDn').classList.toggle('on',!!(hold.dn||keys.dn));
+}
+function holdBtn(id,set){const b=$(id);
+ b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}set(true);});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>set(false)));
+}
+holdBtn('bUp',v=>hold.up=v);holdBtn('bDn',v=>hold.dn=v);
+holdBtn('bBrk',v=>{if(S)S.brake=v;});
+const tr=$('thrTrack');let thrDrag=false;
+function thrAt(e){const r=tr.getBoundingClientRect();setLever((1-(e.clientY-r.top)/r.height)*100);}
+tr.addEventListener('pointerdown',e=>{e.preventDefault();thrDrag=true;try{tr.setPointerCapture(e.pointerId);}catch(_){}thrAt(e);});
+tr.addEventListener('pointermove',e=>{if(thrDrag)thrAt(e);});
+['pointerup','pointercancel'].forEach(ev=>tr.addEventListener(ev,()=>thrDrag=false));
+function toggleGear(){if(!S||S.phase!=='air')return;S.gear=!S.gear;beep(S.gear?330:260,.25,'triangle',.1);msg(S.gear?'起落架放下 ⬇（阻力變大）':'起落架收起 ⬆','#fff',1.5);}
+function flap(d){if(!S||(S.phase!=='air'&&S.phase!=='ga'))return;const n=clamp(S.fl+d,0,4);if(n===S.fl)return;S.fl=n;beep(400+n*60,.12);
+ const v=S.V/KT;if(n>0&&v>VFE[n])msg('⚠️ 襟翼 '+FLN[n]+' 限速 '+VFE[n]+' 節，現在太快了！','#ffc94a',2.5);else msg('襟翼 '+FLN[n]+(n>0?'（限速 '+VFE[n]+' 節）':''),'#fff',1.5);}
+$('bGear').onclick=toggleGear;$('bFp').onclick=()=>flap(1);$('bFm').onclick=()=>flap(-1);
+$('bGA').onclick=()=>{if(S)goAround(false);};
+const KM={ArrowUp:'up',ArrowDown:'dn',w:'tu',W:'tu',s:'td',S:'td',' ':'br',b:'br',B:'br'};
+addEventListener('keydown',e=>{if(paused)return;const k=KM[e.key];if(k){keys[k]=true;e.preventDefault();return;}
+ if(e.repeat)return;const c=e.key.toLowerCase();if(c==='g')toggleGear();else if(c==='f')flap(1);else if(c==='v')flap(-1);else if(c==='r')goAround(false);});
+addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=false;});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;hold.up=hold.dn=false;});
+/* ---------- 繪圖 ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let W=1,H=1;
+function resize(){const r=$('main').getBoundingClientRect();const d=Math.min(2,window.devicePixelRatio||1);W=Math.max(1,r.width);H=Math.max(1,r.height);cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0);}
+addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe($('main'));resize();
+function hash(k){const s=Math.sin(k*12.9898)*43758.5453;return s-Math.floor(s);}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();}
+function updCam(dt){
+ let ts,tt;if(S.phase==='roll'||S.phase==='done'){ts=1100;tt=45;}else{ts=clamp(S.alt*10+600,700,4500);tt=clamp(S.alt*2.2+25,40,700);}
+ const k=Math.min(1,dt*2);cam.span+=(ts-cam.span)*k;cam.top+=(tt-cam.top)*k;
+}
+function draw(){
+ const L=S.L,night=L.night,rain=L.rain;
+ const gy=H*0.8,px=W*0.3,ky=(gy-H*0.1)/cam.top,kx=W/cam.span;
+ const sx=wx=>px+(wx-S.x)*kx,sy=wy=>gy-wy*ky;
+ let g=cx.createLinearGradient(0,0,0,gy);
+ if(night){g.addColorStop(0,'#030713');g.addColorStop(1,'#16223f');}
+ else if(rain){g.addColorStop(0,'#4f5c6e');g.addColorStop(1,'#98a4b1');}
+ else{g.addColorStop(0,'#4f9be8');g.addColorStop(1,'#cfe7ff');}
+ cx.fillStyle=g;cx.fillRect(0,0,W,gy);
+ if(night){cx.fillStyle='#fff';for(let i=0;i<40;i++){const a=hash(i+3),b=hash(i+77);cx.globalAlpha=.3+.5*hash(i+9);cx.fillRect(a*W,b*gy*.7,1.5,1.5);}cx.globalAlpha=1;}
+ else{cx.fillStyle=rain?'rgba(200,205,212,.55)':'rgba(255,255,255,.75)';
+  for(let i=0;i<6;i++){const span=W+260;let x=((i*span/6-S.x*0.04)%span+span)%span-130,y=gy*(0.12+0.5*hash(i+1));const s=30+40*hash(i+5);
+   cx.beginPath();cx.arc(x,y,s*.5,0,7);cx.arc(x+s*.5,y-s*.2,s*.6,0,7);cx.arc(x+s,y,s*.45,0,7);cx.fill();}}
+ // 地面與海
+ cx.fillStyle=night?'#070b10':rain?'#4d5a48':'#6e9a5a';cx.fillRect(0,gy,W,H-gy);
+ if(L.rwy==='09'){const sea=sx(-2600);if(sea>0){cx.fillStyle=night?'#081326':rain?'#46617a':'#3b7fb8';cx.fillRect(0,gy,Math.min(W,sea),H-gy);}}
+ // 建築
+ const x0=S.x-cam.span*0.32,x1=S.x+cam.span*0.72;
+ for(let k=Math.floor(x0/70);k<=Math.ceil(x1/70);k++){
+  const wx=k*70;if(wx>-260&&wx<RW+260)continue;if(L.rwy==='09'&&wx<-2600)continue;
+  const h=8+hash(k)*(wx<0&&wx>-1000?14:34),bw=40;const X=sx(wx),Y=sy(h),Xw=bw*kx;
+  if(X+Xw<0||X>W)continue;
+  cx.fillStyle=night?'#111a26':rain?'#69717a':['#d9d2c4','#bfc9cf','#e8e1d4','#a8b3bb'][k&3];cx.fillRect(X,Y,Xw,gy-Y);
+  if(night&&Xw>3){cx.fillStyle='#ffd77a';for(let j=0;j<4;j++)if(hash(k*7+j)>.45)cx.fillRect(X+Xw*(.2+.2*j),Y+(gy-Y)*(.2+.15*j),Math.max(1.5,Xw*.1),Math.max(1.5,(gy-Y)*.06));}
+ }
+ // 跑道
+ const rx0=sx(0),rx1=sx(RW),rh=Math.max(5,Math.min(14,H*0.018));
+ cx.fillStyle=night?'#22262c':'#4a4f56';cx.fillRect(rx0,gy-1,rx1-rx0,rh);
+ cx.fillStyle=night?'#9aa':'#fff';
+ cx.fillRect(rx0,gy+1,Math.max(2,30*kx),rh-4);
+ cx.fillRect(sx(AIM),gy+1,Math.max(3,60*kx),rh-4);
+ for(let d=500;d<RW-100;d+=120)cx.fillRect(sx(d),gy+rh/2-1,Math.max(1,30*kx),2);
+ cx.fillRect(sx(RW-30),gy+1,Math.max(2,30*kx),rh-4);
+ // 進場燈
+ for(let d=-900;d<0;d+=30){const X=sx(d);if(X<-5||X>W+5)continue;cx.fillStyle=night?'#fff':'#ddd';cx.fillRect(X-1,gy-4,2,4);if(night){cx.fillStyle='rgba(255,255,230,.9)';cx.beginPath();cx.arc(X,gy-5,2.4,0,7);cx.fill();}}
+ if(night){for(let d=0;d<=RW;d+=60){const X=sx(d);if(X<-5||X>W+5)continue;cx.fillStyle=d===0?'#3f3':d>=RW-60?'#f33':'#fff8d0';cx.beginPath();cx.arc(X,gy-2,2.2,0,7);cx.fill();}}
+ // PAPI 燈組
+ {const X=sx(AIM-20);if(X>-40&&X<W+40){const w=S.w;for(let i=0;i<4;i++){cx.fillStyle=(w<0?'#555':i<w?'#fff':'#ff3b30');cx.beginPath();cx.arc(X+i*6,gy-6,2.6,0,7);cx.fill();}}}
+ // 跑道標示
+ cx.fillStyle=night?'#cde':'#fff';cx.font='bold 16px system-ui,sans-serif';cx.textAlign='left';
+ if(rx0>-60&&rx0<W)cx.fillText('跑道 '+L.rwy,rx0+4,gy+rh+18);
+ // 下滑道
+ if(L.guide&&S.phase!=='roll'&&S.phase!=='done'){const xa=S.x-cam.span*0.35;cx.strokeStyle='rgba(255,214,0,.85)';cx.lineWidth=2;cx.setLineDash([10,8]);cx.beginPath();cx.moveTo(sx(xa),sy((AIM-xa)*TAN3));cx.lineTo(sx(AIM),gy);cx.stroke();cx.setLineDash([]);
+  const lx=S.x+cam.span*0.25;if(lx<AIM-100){cx.fillStyle='#ffd600';cx.fillText('3° 下滑道',sx(lx),sy((AIM-lx)*TAN3)-10);}}
+ // 闖入車輛
+ if(S.incOn){const X=sx(1000);cx.fillStyle='#f39c12';cx.fillRect(X,gy-14,26,13);cx.fillStyle=(S.t*4|0)%2?'#ffeb3b':'#7a6a00';cx.fillRect(X+10,gy-19,7,5);}
+ // 飛機
+ drawPlane(px,sy(Math.max(0,S.alt)),kx,ky);
+ // 雨
+ if(rain){cx.strokeStyle='rgba(220,230,255,.45)';cx.lineWidth=1.2;cx.beginPath();for(let i=0;i<70;i++){const a=hash(i+11),b=hash(i+31);const x=((a*W-S.t*60-S.x*0.3)%W+W)%W,y=((b*H+S.t*700)%H);cx.moveTo(x,y);cx.lineTo(x-6,y+16);}cx.stroke();}
+ if(S.phase==='crash'){cx.fillStyle='rgba(255,40,40,'+(0.25+0.15*Math.sin(S.t*12))+')';cx.fillRect(0,0,W,H);}
+ drawHUD(gy);
+}
+function drawPlane(x,y,kx,ky){
+ const s=clamp(Math.min(W,H)*0.16,60,130);
+ let track=Math.atan2(S.vs,Math.max(1,S.gs));
+ if(S.phase==='roll'||S.phase==='done')track=0;
+ const ex=ky/kx;let ang=Math.atan(Math.tan(track)*ex);ang=clamp(ang,-0.45,0.45);
+ const aoa=S.phase==='air'?clamp(2+(140-S.V/KT)*0.12+(S.gam+3)*0.4,0,10)*D2R:0;
+ cx.save();cx.translate(x,y-s*0.2);cx.rotate(-(ang+aoa));
+ const L=s,hgt=s*0.15;
+ // 起落架
+ if(S.gear){cx.strokeStyle='#333';cx.lineWidth=Math.max(2,s*0.03);cx.beginPath();cx.moveTo(L*0.08,hgt*0.3);cx.lineTo(L*0.08,s*0.2);cx.moveTo(-L*0.3,hgt*0.3);cx.lineTo(-L*0.3,s*0.2);cx.stroke();
+  cx.fillStyle='#111';cx.beginPath();cx.arc(L*0.08,s*0.2,s*0.035,0,7);cx.arc(-L*0.3,s*0.2,s*0.04,0,7);cx.fill();}
+ // 尾翼
+ cx.fillStyle='#1f5fa8';cx.beginPath();cx.moveTo(-L*0.36,-hgt*0.4);cx.lineTo(-L*0.52,-hgt*2.3);cx.lineTo(-L*0.6,-hgt*2.3);cx.lineTo(-L*0.55,-hgt*0.2);cx.closePath();cx.fill();
+ // 機身
+ cx.fillStyle='#f4f6f9';cx.beginPath();cx.moveTo(L*0.5,hgt*0.15);cx.quadraticCurveTo(L*0.48,-hgt*0.6,L*0.32,-hgt*0.55);cx.lineTo(-L*0.42,-hgt*0.5);cx.lineTo(-L*0.58,-hgt*0.9);cx.lineTo(-L*0.6,hgt*0.1);cx.lineTo(-L*0.4,hgt*0.5);cx.lineTo(L*0.38,hgt*0.5);cx.quadraticCurveTo(L*0.5,hgt*0.45,L*0.5,hgt*0.15);cx.fill();
+ cx.fillStyle='#1f5fa8';cx.fillRect(-L*0.42,hgt*0.12,L*0.8,hgt*0.14);
+ cx.fillStyle='#223';for(let i=0;i<10;i++)cx.fillRect(-L*0.3+i*L*0.06,-hgt*0.25,L*0.025,hgt*0.2);
+ cx.beginPath();cx.moveTo(L*0.43,-hgt*0.3);cx.lineTo(L*0.37,-hgt*0.4);cx.lineTo(L*0.37,-hgt*0.15);cx.closePath();cx.fill();
+ // 機翼與發動機
+ cx.fillStyle='#9aa7b6';cx.beginPath();cx.moveTo(L*0.1,hgt*0.2);cx.lineTo(-L*0.1,hgt*0.2);cx.lineTo(-L*0.16,hgt*0.55);cx.lineTo(L*0.02,hgt*0.55);cx.fill();
+ const fa=S.fl*7*D2R;cx.save();cx.translate(-L*0.13,hgt*0.45);cx.rotate(fa);cx.fillStyle='#7d8a99';cx.fillRect(-L*0.07,-hgt*0.08,L*0.07,hgt*0.16);cx.restore();
+ cx.fillStyle='#cfd6de';rr(-L*0.02,hgt*0.55,L*0.16,hgt*0.55,hgt*0.25);cx.fill();
+ if(S.L.night){cx.fillStyle=(S.t*1.5|0)%2?'#f33':'#600';cx.beginPath();cx.arc(-L*0.05,-hgt*0.55,3,0,7);cx.fill();cx.fillStyle='rgba(255,255,220,.35)';cx.beginPath();cx.moveTo(L*0.5,hgt*0.2);cx.lineTo(L*1.6,hgt*1.2);cx.lineTo(L*1.6,-hgt*0.6);cx.closePath();cx.fill();}
+ cx.restore();
+}
+function drawHUD(gy){
+ const f=clamp(Math.round(W*0.034),16,22),pad=8;const Vk=S.V/KT,vs0=VSTALL[S.fl];
+ const air=S.phase==='air'||S.phase==='ga';
+ const lines=[];
+ const vc=Vk<vs0+5?'#ff6b6b':(S.fl>0&&Vk>VFE[S.fl])?'#ff6b6b':(Vk>=130&&Vk<=150)?'#3fd08f':'#ffc94a';
+ lines.push([(air?'空速 ':'地速 ')+Math.round(Vk)+' 節',vc,1]);
+ if(air){
+  lines.push(['目標 130–150 節','#a9bdd3',0]);
+  lines.push(['高度 '+Math.max(0,Math.round(S.alt*FT))+' 呎','#fff',1]);
+  const fpm=Math.round(S.vs*196.85/10)*10;lines.push(['升降 '+(fpm>0?'+':'')+fpm+' 呎/分',fpm<-1000?'#ffc94a':'#fff',0]);
+  lines.push(['角度 '+S.gamC.toFixed(1)+'°','#fff',0]);
+  const d=(0-S.x)/1000;lines.push([d>0?'距跑道 '+d.toFixed(1)+' 公里':'跑道上空','#fff',0]);
+ }else{lines.push(['已滑行 '+Math.max(0,Math.round(S.x))+' 公尺','#fff',0]);lines.push(['剩餘 '+Math.max(0,Math.round(RW-S.x))+' 公尺',RW-S.x<800?'#ffc94a':'#fff',0]);}
+ const wk=S.W/KT;if(Math.abs(S.L.wind)>0)lines.push([(wk>=0?'逆風 ':'順風 ')+Math.abs(Math.round(wk))+' 節','#9fd3ff',0]);
+ cx.font='bold '+f+'px system-ui,sans-serif';
+ let bw=0;for(const l of lines){cx.font=(l[2]?'bold ':'')+(l[2]?f+2:f)+'px system-ui,sans-serif';bw=Math.max(bw,cx.measureText(l[0]).width);}
+ const lh=f*1.32,bh=lines.length*lh+pad*1.5;
+ cx.fillStyle='rgba(4,12,24,.62)';rr(pad,pad,bw+pad*2,bh,10);cx.fill();
+ cx.textAlign='left';cx.textBaseline='middle';
+ lines.forEach((l,i)=>{cx.font=(l[2]?'bold ':'')+(l[2]?f+2:f)+'px system-ui,sans-serif';cx.fillStyle=l[1];cx.fillText(l[0],pad*2,pad+lh*(i+0.5)+pad*0.4);});
+ // PAPI 面板
+ if(air){
+  const r=f*0.55,pw=r*2*4+r*1.2*3+pad*2,ph=f*3.6,X=W-pw-pad,Y=pad;
+  cx.fillStyle='rgba(4,12,24,.62)';rr(X,Y,pw,ph,10);cx.fill();
+  cx.fillStyle='#a9bdd3';cx.font=f*0.85+'px system-ui,sans-serif';cx.textAlign='center';cx.fillText('PAPI',X+pw/2,Y+f*0.6);
+  const w=S.w;
+  for(let i=0;i<4;i++){const cxp=X+pad+r+i*(r*3.2);cx.fillStyle=w<0?'#444':i<w?'#ffffff':'#ff3b30';cx.beginPath();cx.arc(cxp,Y+f*1.7,r,0,7);cx.fill();}
+  const txt=w<0?'—':['太低！','略低','剛好 ✓','略高','太高！'][w];
+  cx.fillStyle=w===2?'#3fd08f':(w===1||w===3)?'#ffc94a':'#ff6b6b';cx.font='bold '+f+'px system-ui,sans-serif';cx.fillText(txt,X+pw/2,Y+f*2.85);
+ }
+ // 警告
+ const warns=[];
+ if(air){if(Vk<vs0+5)warns.push('失速警告！加油門');if(S.fl>0&&Vk>VFE[S.fl])warns.push('襟翼超速！');if(!S.gear&&S.alt*FT<800)warns.push('起落架！');}
+ if(S.phase==='roll'&&!(S.brake||keys.br))warns.push('按住煞車');
+ if(S.phase==='ga')warns.push('重飛中…');
+ cx.textAlign='center';
+ if(warns.length&&(S.t*3|0)%2===0){cx.font='bold '+(f+4)+'px system-ui,sans-serif';const t=warns.join('　');const tw=cx.measureText(t).width;const Y=H*0.4;
+  cx.fillStyle='rgba(120,0,0,.75)';rr(W/2-tw/2-10,Y-f,tw+20,f*2,10);cx.fill();cx.fillStyle='#fff';cx.fillText(t,W/2,Y);}
+ if(S.call&&S.t<S.call.until){cx.font='900 '+(f*2)+'px system-ui,sans-serif';cx.fillStyle='rgba(0,0,0,.4)';cx.fillText(S.call.t,W/2+2,H*0.28+2);cx.fillStyle='#ffe066';cx.fillText(S.call.t,W/2,H*0.28);}
+ if(S.msg&&S.t<S.msg.until){cx.font='bold '+f+'px system-ui,sans-serif';const ls=[];let t='';for(const ch of S.msg.t){if(cx.measureText(t+ch).width>W-48){ls.push(t);t='';}t+=ch;}ls.push(t);
+  const tw=Math.max(...ls.map(l=>cx.measureText(l).width)),lh=f*1.3,bh=ls.length*lh+f*0.5,Y0=Math.min(gy+(H-gy)/2-bh/2,H-bh-6);cx.fillStyle='rgba(4,12,24,.85)';rr(W/2-tw/2-12,Y0,tw+24,bh,10);cx.fill();cx.fillStyle=S.msg.c;ls.forEach((l,i)=>cx.fillText(l,W/2,Y0+f*0.25+lh*(i+0.5)));}
+}
+/* ---------- 主迴圈 ---------- */
+let last=0;
+function loop(ts){
+ const dt=Math.min(0.05,Math.max(0,(ts-last)/1000));last=ts;
+ if(S){if(!paused){step(dt/2);step(dt/2);updCam(dt);}draw();updButtons(false);}
+ engineUpdate();requestAnimationFrame(loop);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in keys)keys[k]=false;hold.up=hold.dn=false;}});
+startScreen();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

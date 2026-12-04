@@ -1,6 +1,32 @@
 {
   "games": [
     {
+      "id": "khh-final-approach",
+      "title": "小港機長：五邊進場降落",
+      "emoji": "🛬",
+      "category": "drive",
+      "sub": "航空",
+      "grade": "3–6 年級",
+      "minutes": 12,
+      "players": "單人",
+      "mechanic": "飛行進場模擬＋燈號判讀",
+      "date": "2026-12-04",
+      "desc": "駕駛客機沿 3° 下滑道降落小港機場，看 PAPI 燈修正高度、用油門控速、完成降落檢查表，挑戰逆風、夜航與雨天重飛，學會穩定進場的觀念。",
+      "tags": [
+        "高雄國際機場",
+        "小港機場",
+        "航空",
+        "PAPI",
+        "下滑道",
+        "襟翼",
+        "起落架",
+        "逆風",
+        "重飛",
+        "跑道編號"
+      ],
+      "path": "games/drive/khh-final-approach/"
+    },
+    {
       "id": "hanzi-workshop",
       "title": "形聲字拼裝工坊",
       "emoji": "🧩",

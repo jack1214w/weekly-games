@@ -1,6 +1,29 @@
 {
   "games": [
     {
+      "id": "evidence-card-judge",
+      "title": "謠言判官：證據卡牌對決",
+      "emoji": "🃏",
+      "category": "special",
+      "sub": "思考",
+      "grade": "3–6 年級",
+      "minutes": 12,
+      "players": "單人",
+      "mechanic": "卡牌",
+      "date": "2026-12-07",
+      "desc": "從手牌挑出 3 張最可靠的證據卡，判斷傳言可信、不可信或證據不足。分辨研究、專家、數據與廣告、從眾、聳動標題，看穿「一起變化不等於因果」。",
+      "tags": [
+        "思考",
+        "批判思考",
+        "證據判斷",
+        "媒體素養",
+        "資料判讀",
+        "因果與相關",
+        "謠言"
+      ],
+      "path": "games/special/evidence-card-judge/"
+    },
+    {
       "id": "khh-final-approach",
       "title": "小港機長：五邊進場降落",
       "emoji": "🛬",

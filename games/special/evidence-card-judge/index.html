@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>謠言判官：證據卡牌對決</title>
+<style>
+:root{
+  --bg:#f3f0fa;--card:#fff;--ink:#27243a;--sub:#645f7a;--line:#ddd6ee;
+  --a:#6a4fd8;--a2:#4d35ad;--gold:#f2b632;--ok:#23966a;--no:#cc4a3c;--mid:#3b82c4;--soft:#ece7f8;--paper:#fffaf0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;font-size:17px;line-height:1.55;touch-action:manipulation;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;border:none;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:not-allowed}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 12px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+.top a{color:var(--a);text-decoration:none;font-weight:700;min-height:44px;display:flex;align-items:center;padding:0 4px;white-space:nowrap}
+.top .info{font-weight:700;color:var(--sub);font-size:16px;text-align:center;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iconbtn{min-width:44px;min-height:44px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-size:20px}
+.wrap{max-width:980px;margin:0 auto;padding:14px clamp(12px,3vw,24px) 40px}
+.panel{background:var(--card);border-radius:20px;padding:clamp(14px,3vw,24px);box-shadow:0 4px 0 var(--line);margin-bottom:14px}
+h1{font-size:clamp(26px,6vw,40px);line-height:1.2;text-align:center}
+h2{font-size:clamp(19px,4.5vw,25px);margin-bottom:6px}
+.goal{text-align:center;color:var(--sub);margin:8px 0 14px;font-size:18px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin:12px 0}
+.how div{background:var(--soft);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.how b{font-size:28px}
+.big{display:block;width:100%;min-height:56px;border-radius:16px;background:var(--a);color:#fff;font-weight:800;font-size:20px;box-shadow:0 4px 0 var(--a2);margin-top:10px}
+.big:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--a2)}
+.big.ghost{background:var(--card);color:var(--a);border:2px solid var(--a);box-shadow:none}
+.hidden{display:none!important}
+.case-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.tag{display:inline-block;background:var(--soft);color:var(--a2);border-radius:999px;padding:2px 12px;font-weight:700;font-size:16px}
+.claim{background:var(--paper);border:3px dashed var(--gold);border-radius:16px;padding:12px 14px;font-size:clamp(19px,4.6vw,24px);font-weight:800;text-align:center;margin:6px 0}
+.claim small{display:block;font-size:16px;font-weight:600;color:var(--sub);margin-top:4px}
+.step{font-weight:800;color:var(--a2);margin:10px 0 6px;font-size:17px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot{min-height:84px;border:3px dashed var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:16px;text-align:center;padding:6px;background:#faf9fd}
+.slot.filled{border-style:solid;border-color:var(--a);background:#f6f2ff;color:var(--ink);cursor:pointer}
+.slot .ic{font-size:22px;display:block}
+.slot .tx{font-size:16px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px}
+.ecard{position:relative;text-align:left;background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px 12px 10px;min-height:120px;box-shadow:0 3px 0 var(--line);transition:transform .15s,border-color .15s,opacity .15s;display:flex;flex-direction:column;gap:4px}
+.ecard .src{font-size:16px;font-weight:800;color:var(--a2);display:flex;gap:6px;align-items:center}
+.ecard .src span{font-size:24px}
+.ecard .body{font-size:16px;line-height:1.45}
+.ecard.sel{border-color:var(--a);transform:translateY(-4px);box-shadow:0 7px 0 #cfc3f3;background:#f6f2ff}
+.ecard.sel::after{content:"✔";position:absolute;top:6px;right:10px;color:var(--a);font-weight:900;font-size:20px}
+.ecard.dim{opacity:.55}
+.ecard.hint{border-color:var(--no);border-style:dashed}
+.ecard.hint::before{content:"🚫 小心這張";position:absolute;top:-12px;right:10px;background:var(--no);color:#fff;border-radius:999px;font-size:14px;padding:0 8px;font-weight:700}
+.verdicts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.vbtn{min-height:60px;border-radius:14px;background:var(--card);border:3px solid var(--line);font-weight:800;font-size:17px;line-height:1.25;padding:6px}
+.vbtn small{display:block;font-weight:600;font-size:14px;color:var(--sub)}
+.vbtn.on.v0{border-color:var(--ok);background:#e3f6ee}
+.vbtn.on.v1{border-color:var(--no);background:#fbe7e4}
+.vbtn.on.v2{border-color:var(--mid);background:#e4f0fb}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.row>*{flex:1 1 160px}
+.smallbtn{min-height:48px;border-radius:14px;background:var(--soft);font-weight:700;padding:6px 12px}
+.reveal{display:flex;flex-direction:column;gap:10px}
+.rcard{border-radius:16px;padding:10px 12px;border:3px solid var(--line);background:var(--card);animation:flip .45s ease both}
+.rcard.good{border-color:var(--ok);background:#eefaf4}
+.rcard.meh{border-color:var(--gold);background:#fff8e6}
+.rcard.bad{border-color:var(--no);background:#fdeeec}
+.rcard .rh{display:flex;justify-content:space-between;gap:8px;font-weight:800;align-items:center;flex-wrap:wrap}
+.rcard .pts{font-size:20px;font-weight:900}
+.rcard .why{font-size:16px;color:var(--ink);margin-top:4px}
+.rcard .kind{font-size:15px;background:#fff;border-radius:999px;padding:1px 10px;border:1px solid var(--line)}
+@keyframes flip{from{transform:rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
+.sumline{display:flex;justify-content:space-between;font-weight:800;font-size:18px;padding:6px 2px;border-bottom:1px dashed var(--line)}
+.stars{font-size:34px;text-align:center;letter-spacing:4px;margin:6px 0}
+.missed{margin-top:8px;background:var(--soft);border-radius:14px;padding:10px 12px;font-size:16px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin-top:10px}
+.tips div{background:var(--soft);border-radius:12px;padding:8px 10px;font-size:16px}
+.progress{display:flex;gap:6px;justify-content:center;margin:4px 0 0}
+.progress i{width:14px;height:14px;border-radius:50%;background:var(--line);display:block}
+.progress i.done{background:var(--a)}
+.progress i.cur{background:var(--gold)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;z-index:20;max-width:92vw;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.rank{text-align:center;font-size:clamp(22px,5vw,30px);font-weight:900;color:var(--a2)}
+@media (max-width:420px){.vbtn{font-size:16px}.slot{min-height:72px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="../../../">← 遊戲目錄</a>
+  <div class="info" id="info">謠言判官</div>
+  <button class="iconbtn" id="mute" aria-label="音效開關">🔇</button>
+</div>
+
+<div class="wrap">
+  <!-- 開始畫面 -->
+  <section id="scrStart">
+    <div class="panel">
+      <div style="text-align:center;font-size:56px">🃏⚖️</div>
+      <h1>謠言判官：證據卡牌對決</h1>
+      <p class="goal">挑出最有力的 3 張證據卡，判斷傳言到底可不可信！</p>
+      <div class="how">
+        <div><b>📢</b><span>每一案會出現一則傳言</span></div>
+        <div><b>🃏</b><span>從手牌中選 3 張「最可靠」的證據放上證據台</span></div>
+        <div><b>⚖️</b><span>下判決：可信、不可信，還是證據不足</span></div>
+        <div><b>🔍</b><span>翻牌看分數：研究、專家、數據加分；廣告、謠言扣分</span></div>
+        <div><b>⭐</b><span>共 5 案，越後面陷阱越狡猾，挑戰滿分判官！</span></div>
+      </div>
+      <button class="big" id="btnStart">開始審案</button>
+      <button class="big ghost hidden" id="btnResume">繼續上次的進度</button>
+    </div>
+    <div class="panel">
+      <h2>🏅 最佳紀錄</h2>
+      <p id="bestTxt" style="color:var(--sub)">還沒有紀錄，來當第一位判官吧！</p>
+    </div>
+  </section>
+
+  <!-- 審案畫面 -->
+  <section id="scrPlay" class="hidden">
+    <div class="panel">
+      <div class="case-head">
+        <span class="tag" id="caseTag">第 1 案</span>
+        <div class="progress" id="prog"></div>
+        <span class="tag" id="scoreTag">⭐ 0 分</span>
+      </div>
+      <div class="claim" id="claim"></div>
+      <div class="step">① 證據台（點手牌放上來，點證據台可拿下）</div>
+      <div class="slots" id="slots"></div>
+    </div>
+    <div class="panel">
+      <div class="step">② 你的手牌：哪 3 張最可靠？</div>
+      <div class="hand" id="hand"></div>
+      <div class="row">
+        <button class="smallbtn" id="btnHint">💡 提示（剩 <span id="hintLeft">2</span> 次）</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="step">③ 下判決</div>
+      <div class="verdicts" id="verdicts">
+        <button class="vbtn v0" data-v="0">✅ 可信<small>證據支持它</small></button>
+        <button class="vbtn v1" data-v="1">❌ 不可信<small>證據反駁它</small></button>
+        <button class="vbtn v2" data-v="2">❓ 證據不足<small>還不能確定</small></button>
+      </div>
+      <button class="big" id="btnSubmit" disabled>敲槌宣判！</button>
+    </div>
+  </section>
+
+  <!-- 翻牌結果 -->
+  <section id="scrReveal" class="hidden">
+    <div class="panel">
+      <div class="case-head"><span class="tag" id="rTag">第 1 案結果</span><span class="tag" id="rScore"></span></div>
+      <div class="claim" id="rClaim"></div>
+      <div class="stars" id="rStars"></div>
+      <div class="reveal" id="reveal"></div>
+      <div id="rSum" style="margin-top:10px"></div>
+      <div class="missed" id="rMissed"></div>
+      <button class="big" id="btnNext">下一案 →</button>
+    </div>
+  </section>
+
+  <!-- 結束畫面 -->
+  <section id="scrEnd" class="hidden">
+    <div class="panel">
+      <div style="text-align:center;font-size:56px" id="endIcon">🏆</div>
+      <h1>審判結束！</h1>
+      <p class="rank" id="endRank"></p>
+      <div class="stars" id="endStars"></div>
+      <p class="goal" id="endScore"></p>
+      <div id="endTable"></div>
+      <h2 style="margin-top:14px">🧠 判官小撇步</h2>
+      <div class="tips">
+        <div>🔬 <b>研究與實驗</b>：有比較、有重複，最有說服力</div>
+        <div>👩‍⚕️ <b>專家說法</b>：要找該領域的專家，而且不賣東西</div>
+        <div>📊 <b>數據</b>：人數要夠多、要問對的人</div>
+        <div>🗣️ <b>個人經驗</b>：一個人的故事可能只是巧合</div>
+        <div>💰 <b>利益關係</b>：賣東西的人說的話要打折扣</div>
+        <div>👥 <b>大家都說</b>：人多不代表正確</div>
+        <div>🔗 <b>一起變化≠誰造成誰</b>：找找看背後的第三個原因</div>
+        <div>⏳ <b>沒找到≠不存在</b>：證據不夠時，先說「還不確定」</div>
+      </div>
+      <button class="big" id="btnAgain">再玩一次</button>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="wg-evidence-card-judge-";
+function load(k,d){try{var v=localStorage.getItem(KEY+k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));}catch(e){}}
+function del(k){try{localStorage.removeItem(KEY+k);}catch(e){}}
+
+// 卡片類型：分數與說明
+var KIND={
+  study:{n:"🔬 研究／實驗",p:3},
+  expert:{n:"👩‍⚕️ 專家知識",p:3},
+  data:{n:"📊 可靠數據",p:3},
+  sim:{n:"🧪 模擬實驗",p:2},
+  fact:{n:"📘 可查證事實",p:2},
+  weak:{n:"🔎 有點弱的證據",p:1},
+  story:{n:"🗣️ 個人經驗",p:0},
+  ad:{n:"💰 利益關係",p:-2},
+  crowd:{n:"👥 從眾說法",p:-2},
+  fiction:{n:"🎬 虛構故事",p:-2},
+  hype:{n:"📰 聳動標題",p:-2},
+  rumor:{n:"📱 二手傳聞",p:-2},
+  irrel:{n:"🙅 無關資訊",p:-2},
+  old:{n:"⏳ 過時／不相關",p:-2}
+};
+var VNAME=["✅ 可信","❌ 不可信","❓ 證據不足"];
+
+var CASES=[
+ {t:"吞下西瓜籽，肚子裡會長出西瓜！",from:"下課時，阿哲一臉緊張地說",v:1,
+  vwhy:"種子發芽需要水分、空氣和適當溫度，種在土裡才能長大；胃裡又酸又暗，籽會隨糞便排出，所以這個傳言不可信。",
+  cards:[
+   {i:"📗",s:"自然課本",b:"種子發芽需要水分、空氣和適當的溫度，長大還需要陽光與養分。",k:"fact",w:"課本的知識經過審查，可以查證。"},
+   {i:"👨‍⚕️",s:"小兒科醫師的衛教文章",b:"不小心吞下的西瓜籽，大多會隨著糞便排出體外。",k:"expert",w:"醫師是人體方面的專家，說法直接相關。"},
+   {i:"🧪",s:"同學的小實驗",b:"把西瓜籽泡在醋裡一星期，沒有任何一顆發芽。",k:"sim",w:"用醋模擬酸酸的環境，有參考價值，但醋和胃不完全一樣。"},
+   {i:"📺",s:"卡通影片",b:"主角吞了籽，肚子真的長出一顆大西瓜。",k:"fiction",w:"卡通是虛構故事，不能當證據。"},
+   {i:"👥",s:"好多同學",b:"「大家都這樣說啊，應該是真的吧！」",k:"crowd",w:"很多人說不代表正確。"},
+   {i:"🗣️",s:"阿哲的表哥",b:"表哥說他吞過籽，結果肚子痛了一天。",k:"story",w:"只是一個人的經驗，肚子痛也可能有別的原因，而且和「長西瓜」無關。"}
+  ]},
+ {t:"我們班最喜歡的點心是布丁！",from:"班長要辦慶生會，想訂點心",v:0,
+  vwhy:"全班每個人都投了票，布丁得票最多，這份數據問對了人、人數也夠，所以傳言可信。",
+  cards:[
+   {i:"🗳️",s:"全班投票統計",b:"全班 28 人都投票，布丁 12 票、雞蛋糕 9 票、果凍 7 票。",k:"data",w:"問到全班每個人，是最直接的數據。"},
+   {i:"📝",s:"上星期的點心紀錄",b:"上次慶生會的布丁最先被拿完，雞蛋糕剩下 5 個。",k:"weak",w:"有一點參考價值，但可能只是布丁準備得比較少。"},
+   {i:"🍮",s:"布丁公司廣告",b:"「全台灣小朋友最愛的點心，就是 ○○布丁！」",k:"ad",w:"廣告是要賣東西，說法對自己有利，而且說的不是我們班。"},
+   {i:"🗣️",s:"小安問了旁邊同學",b:"小安問了坐旁邊的 3 個人，3 個都說喜歡布丁。",k:"story",w:"只問 3 個人太少，而且都是坐附近的朋友，可能口味相近。"},
+   {i:"👑",s:"班長自己說",b:"「我超愛布丁，大家一定也一樣！」",k:"irrel",w:"一個人的喜好不能代表全班。"},
+   {i:"🌐",s:"網路排行榜",b:"某網站「最受歡迎點心」第一名是珍珠奶茶。",k:"irrel",w:"排行榜調查的不是我們班，和這個問題無關。"}
+  ]},
+ {t:"喝「超腦能量飲」，考試就能考 100 分！",from:"網路影片裡，網紅大聲推薦",v:1,
+  vwhy:"公平比較兩組後沒有差別，飲料的主要成分也只是糖和水；推薦它的人有利益關係，所以不可信。",
+  cards:[
+   {i:"🔬",s:"學校做的比較實驗",b:"兩組各 50 位學生，一組喝飲料、一組喝白開水，考試平均分數幾乎一樣。",k:"study",w:"有對照組、人數多，是公平的比較。"},
+   {i:"🏷️",s:"飲料瓶上的成分表",b:"主要成分：水、砂糖、香料、色素。",k:"fact",w:"可以自己查看的原始資料。"},
+   {i:"👩‍⚕️",s:"營養師的建議",b:"睡飽、吃均衡的早餐和好好複習，比喝任何飲料都重要。",k:"expert",w:"營養師是飲食方面的專家，而且沒有在賣產品。"},
+   {i:"💰",s:"飲料公司官網",b:"「九成使用者都說喝了變聰明！」",k:"ad",w:"公司自己說的，有利益關係，而且「說覺得變聰明」不等於真的進步。"},
+   {i:"🔥",s:"影片點閱率",b:"這支推薦影片已經有 100 萬次觀看！",k:"crowd",w:"看的人多不代表內容正確。"},
+   {i:"🗣️",s:"小華的經驗",b:"小華考前喝了一瓶，結果考了 100 分！",k:"story",w:"可能是小華本來就有認真讀書，一次經驗可能只是巧合。"},
+   {i:"📰",s:"轉傳的新聞標題",b:"「驚！神奇飲料讓學霸成績翻倍」",k:"hype",w:"聳動標題常常誇大，要看內容和來源。"}
+  ]},
+ {t:"冰淇淋賣得越多，溺水的人就越多，所以吃冰淇淋會害人溺水！",from:"一篇網路文章的結論",v:1,
+  vwhy:"兩件事一起增加，是因為背後有第三個原因「天氣熱」：吃冰的人多，去玩水的人也多。一起變化不代表誰造成誰，所以不可信。",
+  cards:[
+   {i:"☀️",s:"氣象與統計資料",b:"夏天天氣熱，買冰淇淋的人變多，去游泳、玩水的人也變多。",k:"data",w:"找出背後的第三個原因「氣溫」，才是關鍵。"},
+   {i:"🛟",s:"救生員的說明",b:"溺水常見原因是不熟水性、到危險水域、沒有大人陪伴。",k:"expert",w:"救生員是水上安全的專家，說法直接相關。"},
+   {i:"❄️",s:"冬天的數據",b:"冬天冰淇淋賣得少，去玩水的人也少，溺水事件也比較少。",k:"weak",w:"支持「季節」是共同原因，但單獨看還不夠完整。"},
+   {i:"📈",s:"文章裡的折線圖",b:"圖上冰淇淋銷量和溺水人數真的一起上升。",k:"story",w:"數字是真的，但只證明「一起變化」，不能證明冰淇淋造成溺水，這是陷阱卡！"},
+   {i:"📰",s:"新聞標題",b:"「冰淇淋竟是溺水殺手？！」",k:"hype",w:"聳動標題，沒有說明原因。"},
+   {i:"🗣️",s:"網友留言",b:"「我吃完冰去游泳，腳就抽筋了！」",k:"rumor",w:"網路上一個人的說法，無法查證，也不能代表大家。"},
+   {i:"🍦",s:"冰店老闆",b:"「我們的冰淇淋是全高雄最好吃的！」",k:"irrel",w:"好不好吃和溺水毫無關係。"}
+  ]},
+ {t:"學校後山有台灣黑熊出沒！",from:"家長群組裡傳來一則訊息",v:2,
+  vwhy:"台灣黑熊主要生活在中高海拔山區，調查也還沒找到腳印或排遺；但「沒找到」不等於「一定沒有」，目前只能說證據不足，要等更多調查。",
+  cards:[
+   {i:"🐻",s:"保育單位的資料",b:"台灣黑熊主要生活在海拔約 1000 到 3500 公尺的山區森林。",k:"expert",w:"可靠的專業資料，讓我們知道低海拔出現的機會不高。"},
+   {i:"🔍",s:"巡山人員的調查",b:"巡查了兩天，還沒找到熊的腳印、排遺或抓痕。",k:"study",w:"實地調查是重要證據，但調查時間不長，還不能完全排除。"},
+   {i:"📷",s:"一張模糊照片",b:"照片裡有一團黑黑的影子，看不清楚是什麼動物。",k:"weak",w:"可能是熊，也可能是狗或樹影，證據力很弱。"},
+   {i:"👂",s:"附近居民",b:"「昨天晚上好像聽到很低沉的叫聲。」",k:"weak",w:"聲音很難判斷是哪種動物，只能當參考。"},
+   {i:"📱",s:"群組轉傳",b:"「我朋友的朋友說他親眼看到了，快分享！」",k:"rumor",w:"二手、三手傳聞，找不到原始來源。"},
+   {i:"🗞️",s:"一則舊新聞",b:"五年前，別的縣市山區曾經有人看到黑熊。",k:"old",w:"時間和地點都不同，不能證明我們的後山有熊。"},
+   {i:"🎮",s:"手機遊戲",b:"遊戲地圖上的「後山」會跳出黑熊怪物。",k:"fiction",w:"遊戲內容是虛構的。"}
+  ]}
+];
+
+// ---------- 音效 ----------
+var muted=load("muted",true),actx=null;
+function beep(f,d,type,vol,delay){
+  if(muted)return;
+  try{
+    if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==="suspended")actx.resume();
+    var t=actx.currentTime+(delay||0),o=actx.createOscillator(),g=actx.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(vol||0.15,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);
+    o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+0.02);
+  }catch(e){}
+}
+var SFX={
+  pick:function(){beep(660,.08,"triangle");},
+  drop:function(){beep(420,.08,"triangle");},
+  gavel:function(){beep(140,.18,"square",.2);beep(110,.2,"square",.15,.12);},
+  good:function(){beep(660,.1,"sine",.15);beep(880,.14,"sine",.15,.09);},
+  bad:function(){beep(220,.22,"sawtooth",.1);},
+  win:function(){[523,659,784,1046].forEach(function(f,i){beep(f,.18,"triangle",.15,i*.12);});}
+};
+var $=function(id){return document.getElementById(id);};
+function updMute(){$("mute").textContent=muted?"🔇":"🔊";}
+$("mute").addEventListener("click",function(){muted=!muted;save("muted",muted);updMute();if(!muted)SFX.pick();});
+updMute();
+
+var toastT=0;
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show");},1800);}
+
+// ---------- 狀態 ----------
+var S=null; // {ci, total, results:[], hints, order:[[...]]}
+var sel=[],verdict=-1,hinted=[];
+
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function show(id){["scrStart","scrPlay","scrReveal","scrEnd"].forEach(function(s){$(s).classList.toggle("hidden",s!==id);});window.scrollTo(0,0);}
+function caseMax(c){var ps=c.cards.map(function(x){return KIND[x.k].p;}).sort(function(a,b){return b-a;});return ps[0]+ps[1]+ps[2]+4+(ps[2]>0?2:0);}
+
+function newGame(){
+  S={ci:0,total:0,results:[],hints:2,order:CASES.map(function(c){return shuffle(c.cards.map(function(_,i){return i;}));})};
+  save("prog",S);startCase();
+}
+function startCase(){
+  sel=[];verdict=-1;hinted=[];
+  var c=CASES[S.ci];
+  $("caseTag").textContent="第 "+(S.ci+1)+" 案 / 5";
+  $("scoreTag").textContent="⭐ "+S.total+" 分";
+  $("info").textContent="謠言判官｜第 "+(S.ci+1)+" 案";
+  $("claim").innerHTML="📢「"+c.t+"」<small>"+c.from+"</small>";
+  var pg="";for(var i=0;i<CASES.length;i++)pg+='<i class="'+(i<S.ci?"done":i===S.ci?"cur":"")+'"></i>';
+  $("prog").innerHTML=pg;
+  $("hintLeft").textContent=S.hints;
+  Array.prototype.forEach.call(document.querySelectorAll(".vbtn"),function(b){b.classList.remove("on");});
+  renderHand();show("scrPlay");
+}
+function renderHand(){
+  var c=CASES[S.ci],h="";
+  S.order[S.ci].forEach(function(idx){
+    var cd=c.cards[idx],on=sel.indexOf(idx)>=0;
+    h+='<button class="ecard'+(on?" sel":"")+(sel.length>=3&&!on?" dim":"")+(hinted.indexOf(idx)>=0?" hint":"")+'" data-i="'+idx+'"><div class="src"><span>'+cd.i+'</span>'+cd.s+'</div><div class="body">'+cd.b+'</div></button>';
+  });
+  $("hand").innerHTML=h;
+  var sl="";
+  for(var k=0;k<3;k++){
+    if(sel[k]!==undefined){var cd2=c.cards[sel[k]];sl+='<button class="slot filled" data-k="'+k+'"><div><span class="ic">'+cd2.i+'</span><span class="tx">'+cd2.s+'</span></div></button>';}
+    else sl+='<div class="slot">證據 '+(k+1)+'<br>（空）</div>';
+  }
+  $("slots").innerHTML=sl;
+  $("btnSubmit").disabled=!(sel.length===3&&verdict>=0);
+  $("btnSubmit").textContent=sel.length<3?"還要選 "+(3-sel.length)+" 張證據":verdict<0?"請選擇判決":"敲槌宣判！";
+  $("btnHint").disabled=S.hints<=0;
+}
+$("hand").addEventListener("click",function(e){
+  var b=e.target.closest(".ecard");if(!b)return;
+  var i=+b.getAttribute("data-i"),p=sel.indexOf(i);
+  if(p>=0){sel.splice(p,1);SFX.drop();}
+  else if(sel.length>=3){toast("證據台只能放 3 張，先拿下一張吧！");return;}
+  else{sel.push(i);SFX.pick();}
+  renderHand();
+});
+$("slots").addEventListener("click",function(e){
+  var b=e.target.closest(".slot.filled");if(!b)return;
+  sel.splice(+b.getAttribute("data-k"),1);SFX.drop();renderHand();
+});
+$("verdicts").addEventListener("click",function(e){
+  var b=e.target.closest(".vbtn");if(!b)return;
+  verdict=+b.getAttribute("data-v");
+  Array.prototype.forEach.call(document.querySelectorAll(".vbtn"),function(x){x.classList.toggle("on",x===b);});
+  SFX.pick();renderHand();
+});
+$("btnHint").addEventListener("click",function(){
+  if(S.hints<=0)return;
+  var c=CASES[S.ci];
+  var cand=S.order[S.ci].filter(function(i){return KIND[c.cards[i].k].p<0&&hinted.indexOf(i)<0;});
+  if(!cand.length){toast("已經沒有需要小心的卡片了！");return;}
+  var pick=cand[Math.floor(Math.random()*cand.length)];
+  hinted.push(pick);S.hints--;save("prog",S);
+  var p=sel.indexOf(pick);if(p>=0)sel.splice(p,1);
+  toast("💡 這張卡不太可靠喔！");renderHand();
+});
+
+$("btnSubmit").addEventListener("click",function(){
+  if(sel.length!==3||verdict<0)return;
+  SFX.gavel();
+  var c=CASES[S.ci],cardPts=0,kinds={},allPos=true,html="";
+  sel.forEach(function(idx,n){
+    var cd=c.cards[idx],kd=KIND[cd.k],p=kd.p;cardPts+=p;
+    kinds[cd.k.replace("sim","study")]=1;
+    if(p<=0)allPos=false;
+    var cls=p>=2?"good":p>=0?"meh":"bad";
+    html+='<div class="rcard '+cls+'" style="animation-delay:'+(n*0.35)+'s"><div class="rh"><span>'+cd.i+" "+cd.s+'</span><span class="pts">'+(p>0?"+":"")+p+'</span></div><span class="kind">'+kd.n+'</span><div class="why">'+cd.w+'</div></div>';
+  });
+  var vOk=verdict===c.v,vPts=vOk?4:0;
+  var diverse=allPos&&Object.keys(kinds).length===3,dPts=diverse?2:0;
+  var got=Math.max(0,cardPts+vPts+dPts),max=caseMax(c);
+  var ratio=got/max,stars=ratio>=0.9?3:ratio>=0.6?2:ratio>=0.3?1:0;
+  S.total+=got;
+  S.results.push({got:got,max:max,stars:stars,vOk:vOk});
+  S.ci++;save("prog",S);
+
+  $("rTag").textContent="第 "+S.ci+" 案結果";
+  $("rScore").textContent="本案 "+got+" / "+max+" 分";
+  $("rClaim").innerHTML="📢「"+c.t+"」";
+  $("rStars").textContent="★".repeat(stars)+"☆".repeat(3-stars);
+  $("reveal").innerHTML=html;
+  var sum='<div class="sumline"><span>🃏 證據卡分數</span><span>'+(cardPts>0?"+":"")+cardPts+'</span></div>';
+  sum+='<div class="sumline"><span>⚖️ 判決：'+VNAME[verdict]+(vOk?" 正確！":"（正解："+VNAME[c.v]+"）")+'</span><span>+'+vPts+'</span></div>';
+  sum+='<div class="sumline"><span>🌈 多元來源加分'+(diverse?"（3 種不同類型的好證據）":"")+'</span><span>+'+dPts+'</span></div>';
+  sum+='<p style="margin-top:8px;font-size:16px"><b>判決理由：</b>'+c.vwhy+'</p>';
+  $("rSum").innerHTML=sum;
+  // 錯過的好卡
+  var best=S.order[S.ci-1].filter(function(i){return KIND[c.cards[i].k].p>=2&&sel.indexOf(i)<0;});
+  $("rMissed").innerHTML=best.length?"👀 <b>你錯過的好證據：</b>"+best.map(function(i){return c.cards[i].i+" "+c.cards[i].s+"（"+KIND[c.cards[i].k].n+"）";}).join("、"):"🎯 你把最好的證據都找出來了！";
+  $("btnNext").textContent=S.ci>=CASES.length?"看最終判決書 →":"下一案 →";
+  show("scrReveal");
+  setTimeout(function(){(stars>=2?SFX.good:SFX.bad)();},1100);
+});
+$("btnNext").addEventListener("click",function(){
+  if(S.ci>=CASES.length)endGame();else startCase();
+});
+
+function endGame(){
+  var max=CASES.reduce(function(a,c){return a+caseMax(c);},0);
+  var stars=S.results.reduce(function(a,r){return a+r.stars;},0);
+  var vok=S.results.filter(function(r){return r.vOk;}).length;
+  var ratio=S.total/max;
+  var rank=ratio>=0.9?"🏆 傳奇大判官":ratio>=0.75?"🥇 明察秋毫判官":ratio>=0.55?"🥈 認真見習判官":"🥉 新手判官";
+  $("endIcon").textContent=ratio>=0.75?"🏆":"⚖️";
+  $("endRank").textContent=rank;
+  $("endStars").textContent="⭐ × "+stars+" / 15";
+  $("endScore").textContent="總分 "+S.total+" / "+max+" 分，判決正確 "+vok+" / 5 案";
+  var t="";
+  S.results.forEach(function(r,i){t+='<div class="sumline"><span>第 '+(i+1)+" 案："+CASES[i].t.slice(0,12)+(CASES[i].t.length>12?"…":"")+'</span><span>'+"★".repeat(r.stars)+"☆".repeat(3-r.stars)+'</span></div>';});
+  $("endTable").innerHTML=t;
+  var best=load("best",null);
+  if(!best||S.total>best.score){save("best",{score:S.total,max:max,stars:stars});toast("🎉 新的最佳紀錄！");}
+  del("prog");S=null;
+  $("info").textContent="謠言判官｜審判結束";
+  show("scrEnd");SFX.win();
+}
+function refreshStart(){
+  var best=load("best",null);
+  if(best)$("bestTxt").textContent="最高 "+best.score+" / "+best.max+" 分，⭐ × "+best.stars;
+  var p=load("prog",null);
+  var ok=p&&typeof p.ci==="number"&&p.ci>0&&p.ci<CASES.length&&p.order&&p.order.length===CASES.length;
+  $("btnResume").classList.toggle("hidden",!ok);
+  if(ok)$("btnResume").textContent="繼續上次的進度（第 "+(p.ci+1)+" 案）";
+}
+$("btnStart").addEventListener("click",function(){SFX.pick();newGame();});
+$("btnResume").addEventListener("click",function(){var p=load("prog",null);if(!p){newGame();return;}S=p;SFX.pick();startCase();});
+$("btnAgain").addEventListener("click",function(){refreshStart();newGame();});
+refreshStart();
+})();
+</script>
+</body>
+</html>

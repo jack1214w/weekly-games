@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>生態缸小管家：池塘食物鏈</title>
+<style>
+:root{--bg:#e8f6f3;--card:#fff;--ink:#17323a;--sub:#4b6870;--pri:#0f8a7a;--pri2:#0b6b5f;--warn:#d9822b;--bad:#c94545;--good:#2f9e55;--line:#cfe5e0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;touch-action:manipulation;-webkit-user-select:none;user-select:none;overflow:hidden}
+button{font:inherit;color:inherit;border:none;cursor:pointer;touch-action:manipulation}
+#app{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#0f8a7a;color:#fff;min-height:52px;flex:none}
+header a{color:#fff;text-decoration:none;font-weight:700;padding:10px 8px;min-height:44px;display:flex;align-items:center;white-space:nowrap}
+header h1{font-size:clamp(16px,4vw,20px);flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{min-width:44px;min-height:44px;border-radius:12px;background:rgba(255,255,255,.18);font-size:20px}
+main{flex:1;min-height:0;display:grid;grid-template-rows:minmax(150px,31%) 1fr;gap:8px;padding:8px}
+@media (min-aspect-ratio:1/1) and (min-width:700px){main{grid-template-rows:1fr;grid-template-columns:1.15fr 1fr}}
+@media (max-aspect-ratio:1/1){#webNote{display:none}.card{padding:8px 10px}}
+#tankWrap{position:relative;border-radius:18px;overflow:hidden;background:#7cc7d6;box-shadow:0 2px 8px rgba(0,0,0,.12);min-height:0}
+#tank{width:100%;height:100%;display:block}
+#dayTag{position:absolute;left:10px;top:8px;background:rgba(255,255,255,.88);border-radius:10px;padding:4px 10px;font-weight:700}
+#goalTag{position:absolute;left:10px;right:10px;bottom:8px;background:rgba(255,255,255,.9);border-radius:10px;padding:6px 10px;font-size:16px;line-height:1.35}
+#panel{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;padding-bottom:4px}
+.card{background:var(--card);border-radius:16px;padding:10px 12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.bars{display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:center}
+.bar{height:14px;background:#e3eeec;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px;transition:width .5s}
+.num{font-variant-numeric:tabular-nums;min-width:3em;text-align:right;font-weight:700}
+#web{display:flex;align-items:stretch;gap:4px;flex-wrap:wrap;justify-content:center}
+.node{flex:1 1 70px;min-width:70px;text-align:center;border:2px solid var(--line);border-radius:12px;padding:4px 2px;transition:background .3s,border-color .3s}
+.node b{display:block;font-size:24px;line-height:1.2}
+.node small{display:block;font-size:13px;color:var(--sub)}
+.node span{font-weight:700}
+.node.alert{border-color:var(--bad);background:#fdecec}
+.arrow{align-self:center;color:var(--sub);font-weight:700}
+#webNote{font-size:14px;color:var(--sub);text-align:center;margin-top:4px}
+#acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.act{min-height:52px;border-radius:12px;background:#e6f4f1;border:2px solid #bfe0d9;padding:4px 6px;line-height:1.2;text-align:center}
+.act b{font-size:20px;display:block}
+.act:disabled{opacity:.4;cursor:default}
+.act.on{background:#ffe9a8;border-color:#e3b53c}
+#apRow{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700}
+#ap span{font-size:20px;letter-spacing:2px}
+#nextBtn{min-height:56px;border-radius:14px;background:var(--pri);color:#fff;font-size:19px;font-weight:700;width:100%}
+#nextBtn:active{background:var(--pri2)}
+#diary{font-size:16px;line-height:1.5;min-height:3em}
+#diary p{margin:2px 0}
+.overlay{position:fixed;inset:0;background:rgba(10,40,45,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
+.overlay.hide{display:none}
+.modal{background:#fff;border-radius:20px;max-width:560px;width:100%;max-height:calc(100dvh - 28px);overflow-y:auto;padding:18px 18px 16px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.modal h2{font-size:clamp(21px,5vw,26px);text-align:center;margin-bottom:6px}
+.modal .lead{text-align:center;color:var(--sub);margin-bottom:10px;line-height:1.5}
+.how{list-style:none;display:grid;gap:8px;margin:10px 0 14px}
+.how li{display:flex;gap:10px;align-items:center;background:#f1f8f7;border-radius:12px;padding:8px 10px;line-height:1.4}
+.how li b{font-size:26px;flex:none}
+.big{display:block;width:100%;min-height:54px;border-radius:14px;background:var(--pri);color:#fff;font-size:19px;font-weight:700;margin-top:8px}
+.big.sec{background:#e6f4f1;color:var(--ink);border:2px solid #bfe0d9}
+.stars{font-size:38px;text-align:center;letter-spacing:4px;margin:6px 0}
+.know{background:#fff7dc;border-left:6px solid #e3b53c;border-radius:10px;padding:10px 12px;margin:10px 0;line-height:1.55}
+.chk{list-style:none;margin:8px 0;display:grid;gap:4px}
+.chk li{line-height:1.45}
+#lvlList{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}
+#lvlList button{min-height:48px;border-radius:12px;background:#f1f8f7;border:2px solid var(--line);padding:4px}
+#lvlList button:disabled{opacity:.45}
+.toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(23,50,58,.9);color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <a href="../../../">← 遊戲目錄</a>
+  <h1>🐟 生態缸小管家</h1>
+  <button class="iconbtn" id="muteBtn" aria-label="音效開關">🔇</button>
+</header>
+<main>
+  <div id="tankWrap">
+    <canvas id="tank"></canvas>
+    <div id="dayTag">第 1 天</div>
+    <div id="goalTag"></div>
+    <div class="toast" id="toast"></div>
+  </div>
+  <div id="panel">
+    <div class="card bars" id="bars">
+      <span>💨 氧氣</span><div class="bar"><i id="bO"></i></div><span class="num" id="nO"></span>
+      <span>💧 水質</span><div class="bar"><i id="bD"></i></div><span class="num" id="nD"></span>
+      <span>🍂 養分</span><div class="bar"><i id="bN"></i></div><span class="num" id="nN"></span>
+    </div>
+    <div class="card">
+      <div id="web">
+        <div class="node" id="wP"><b>🌿</b><small>生產者</small>水草藻類<br><span id="cP"></span></div>
+        <div class="arrow">→</div>
+        <div class="node" id="wZ"><b>🦐</b><small>初級消費者</small>水蚤<br><span id="cZ"></span></div>
+        <div class="arrow">→</div>
+        <div class="node" id="wF"><b>🐟</b><small>次級消費者</small>青鱂魚<br><span id="cF"></span></div>
+        <div class="node" id="wB"><b>🦠</b><small>分解者</small>細菌真菌<br><span id="cB"></span></div>
+      </div>
+      <div id="webNote">箭頭表示「被誰吃掉」，能量就這樣一路往下傳。</div>
+    </div>
+    <div class="card" id="diary"><p>📔 生態日記：每天最多做 2 件事，再按「過一天」看看池塘怎麼變化。</p></div>
+    <div class="card">
+      <div id="apRow"><span>今天還能做：<span id="ap"></span></span><span id="lightLbl"></span></div>
+      <div id="acts"></div>
+    </div>
+    <button id="nextBtn">🌙 過一天 ▶</button>
+  </div>
+</main>
+</div>
+
+<div class="overlay" id="startOv">
+  <div class="modal">
+    <h2>🐟 生態缸小管家</h2>
+    <p class="lead">照顧一缸小池塘，讓生產者、消費者、分解者都活得好好的！</p>
+    <ul class="how">
+      <li><b>🌿</b>水草藻類靠陽光行光合作用，製造氧氣和食物。</li>
+      <li><b>🦐</b>水蚤吃藻類，青鱂魚再吃水蚤，這就是食物鏈。</li>
+      <li><b>🦠</b>分解者把排泄物、枯葉分解成養分，讓水保持乾淨。</li>
+      <li><b>👆</b>每天最多做 2 件事，按「過一天」看結果，看生態日記找原因。</li>
+      <li><b>⭐</b>5 關挑戰，每關最多 3 顆星。進度會自動存檔。</li>
+    </ul>
+    <button class="big" id="startBtn">開始照顧池塘</button>
+    <button class="big sec" id="contBtn" style="display:none">繼續上次的進度</button>
+    <div id="lvlList"></div>
+  </div>
+</div>
+
+<div class="overlay hide" id="introOv">
+  <div class="modal">
+    <h2 id="iTitle"></h2>
+    <p class="lead" id="iStory"></p>
+    <div class="know" id="iGoal"></div>
+    <ul class="chk" id="iStars"></ul>
+    <button class="big" id="iGo">出發！</button>
+  </div>
+</div>
+
+<div class="overlay hide" id="resOv">
+  <div class="modal">
+    <h2 id="rTitle"></h2>
+    <div class="stars" id="rStars"></div>
+    <ul class="chk" id="rChk"></ul>
+    <div class="know" id="rKnow"></div>
+    <button class="big" id="rNext">下一關 ▶</button>
+    <button class="big sec" id="rRetry">再玩這一關</button>
+  </div>
+</div>
+
+<div class="overlay hide" id="endOv">
+  <div class="modal">
+    <h2>🏆 池塘管家結業！</h2>
+    <div class="stars" id="eStars"></div>
+    <p class="lead" id="eMsg"></p>
+    <div class="know">🔁 重點回顧：<br>1. 生產者靠陽光製造養分與氧氣，是食物鏈的起點。<br>2. 消費者要靠吃別的生物生活，數量要和食物取得平衡。<br>3. 分解者把死掉的生物和排泄物變回養分，讓物質不斷循環。<br>4. 一種生物出問題，整條食物鏈都會受影響。</div>
+    <button class="big" id="eAgain">再玩一次</button>
+    <button class="big sec" id="eMenu">回到關卡選單</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='wg-pond-ecosystem-keeper-save';
+var $=function(id){return document.getElementById(id)};
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+
+/* ---------- 關卡設定 ---------- */
+var LEVELS=[
+ {title:'第 1 關｜陽光的魔法',days:5,
+  start:{P:3,Z:0,F:0,B:1,D:0,N:10,O:30,L:2},
+  acts:['plant','light'],
+  story:'新的生態缸剛裝好水，水裡氧氣很少。過幾天要放魚進來，先讓水草把氧氣變多吧！',
+  goal:'第 5 天結束時，氧氣達到 70 以上。',
+  hint:'提示：水草越多、陽光越強，光合作用製造的氧氣就越多。',
+  check:function(s){return s.O>=70},
+  stars:[['達成目標：氧氣 ≥ 70',function(s){return s.O>=70}],['氧氣衝到 90 以上',function(s){return s.O>=90}],['第 3 天就讓氧氣超過 60',function(s){return s.hist.length>=3&&s.hist[2].O>60}]],
+  know:'綠色植物有葉綠素，照到陽光就能行「光合作用」：把二氧化碳和水變成養分，同時放出氧氣。生產者是整個池塘能量的起點。'},
+ {title:'第 2 關｜誰吃誰？',days:7,
+  start:{P:6,Z:0,F:2,B:1,D:0,N:10,O:60,L:2},
+  acts:['plant','zoo','light'],
+  story:'兩隻青鱂魚搬進來了！可是牠們不吃水草，肚子餓了怎麼辦？',
+  goal:'撐過 7 天，2 隻青鱂魚都活著。',
+  hint:'提示：青鱂魚吃小小的水蚤，水蚤吃藻類。少了中間那一環，魚就會挨餓。',
+  check:function(s){return s.F>=2},
+  stars:[['達成目標：2 隻魚都活著',function(s){return s.F>=2}],['水蚤第 7 天還有 150 隻以上',function(s){return s.Z>=15}],['氧氣從來沒低於 40',function(s){return s.minO>=40}]],
+  know:'食物鏈：水草藻類 → 水蚤 → 青鱂魚。只會吃別的生物的叫「消費者」；直接吃生產者的是初級消費者，吃初級消費者的是次級消費者。'},
+ {title:'第 3 關｜看不見的清潔隊',days:7,
+  start:{P:8,Z:20,F:3,B:0,D:30,N:2,O:60,L:2},
+  acts:['bact','water','plant'],
+  story:'這缸是用自來水和全新的沙子做的，池底沒有分解者。魚大便和枯葉越積越多，水草也長不好……',
+  goal:'撐過 7 天：魚至少 3 隻，水質保持在 50 以上。',
+  hint:'提示：換水一關只能用 2 次。真正能長期打掃的，是分解者（細菌、真菌）。',
+  check:function(s){return s.F>=3&&(100-s.D)>=50},
+  stars:[['達成目標',function(s){return s.F>=3&&(100-s.D)>=50}],['第 7 天水質 80 以上',function(s){return (100-s.D)>=80}],['沒有用到換水',function(s){return s.used.water===0}]],
+  know:'分解者（細菌、真菌）會分解生物的遺體和排泄物，變成養分還給水草。沒有分解者，垃圾越堆越多，養分也回不到生產者手上。'},
+ {title:'第 4 關｜太多魚了！',days:8,
+  start:{P:8,Z:25,F:8,B:1,D:5,N:8,O:55,L:2},
+  acts:['plant','zoo','fishOut','bact','light'],
+  story:'有位同學一口氣放了 8 隻魚進來。水蚤被吃光的速度好快，氧氣也一直往下掉！',
+  goal:'撐過 8 天：魚至少 4 隻，水蚤和水草都沒有消失。',
+  hint:'提示：可以把幾隻魚「送到學校大池塘」。消費者太多，食物和氧氣都會不夠。',
+  check:function(s){return s.F>=4&&s.Z>0&&s.P>0.5},
+  stars:[['達成目標',function(s){return s.F>=4&&s.Z>0&&s.P>0.5}],['沒有任何一隻魚死掉',function(s){return s.dead===0}],['氧氣從來沒低於 30',function(s){return s.minO>=30}]],
+  know:'環境能養活的生物數量有上限。消費者太多時，食物被吃光、氧氣不夠，最後大家一起遭殃。維持平衡比「越多越好」更重要。'},
+ {title:'第 5 關｜連續陰天',days:10,
+  start:{P:10,Z:30,F:4,B:1,D:8,N:8,O:55,L:2},
+  acts:['plant','zoo','fish','fishOut','bact','water'],cloudy:[3,4,5,6],
+  story:'氣象預報說第 3 到 6 天會連續陰天。陽光變弱，水草製造的氧氣會變少……你準備好了嗎？',
+  goal:'撐過 10 天：魚至少 3 隻，最後氧氣 40 以上。',
+  hint:'提示：陰天前先多種水草、別讓水蚤爆量；陰天時氧氣不夠，可以先讓一些魚去大池塘避難。',
+  check:function(s){return s.F>=3&&s.O>=40},
+  stars:[['達成目標',function(s){return s.F>=3&&s.O>=40}],['沒有任何一隻魚死掉',function(s){return s.dead===0}],['氧氣從來沒低於 25',function(s){return s.minO>=25}]],
+  know:'天氣、陽光這些「非生物因素」也會影響整條食物鏈。生產者少了陽光，氧氣和食物都減少，消費者也跟著受影響。'}
+];
+
+var ACTS={
+ plant:{ico:'🌿',name:'種水草',cost:1},
+ zoo:{ico:'🦐',name:'加水蚤',cost:1},
+ fish:{ico:'🐟',name:'放 1 隻魚',cost:1},
+ fishOut:{ico:'🪣',name:'送魚去大池塘',cost:1},
+ bact:{ico:'🦠',name:'加池底泥',cost:1},
+ water:{ico:'🚿',name:'換水',cost:1},
+ light:{ico:'☀️',name:'調整陽光',cost:0}
+};
+var LIGHT_NAME=['','🌥️ 遮光','⛅ 半日照','☀️ 全日照'];
+
+/* ---------- 狀態與存檔 ---------- */
+var save={stars:[0,0,0,0,0],cur:null};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.stars)save=o;}}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+
+var lv=0,S=null;
+function newState(i){
+  var st=LEVELS[i].start,s={};
+  for(var k in st)s[k]=st[k];
+  s.day=1;s.ap=2;s.hunger=0;s.dead=0;s.minO=s.O;s.hist=[];s.used={water:0};s.userL=s.L;s.done=false;s.lvl=i;
+  return s;
+}
+
+/* ---------- 生態模型（每天一次） ---------- */
+function step(s){
+  var notes=[],L=s.L,b={P:s.P,Z:s.Z,F:s.F,D:s.D,N:s.N,O:s.O};
+  var photo=s.P*1.1*L, resp=s.P*0.35+s.Z*0.12+s.F*2.2;
+  var dec=Math.min(s.D,s.B*7);s.D-=dec;s.N+=dec*0.9;
+  var dO=photo-resp-dec*0.35;
+  if(s.D>60)dO-=(s.D-60)*0.4;
+  dO+=(40-s.O)*0.08;
+  s.O=clamp(s.O+dO,0,100);
+  var g=Math.max(0,s.P*0.1*((L-1)*0.6+Math.min(1.5,s.N/30)));
+  s.N=Math.max(0,s.N-g*4);
+  var zNeed=s.Z*0.06,grazed=Math.min(s.P*0.4,zNeed),zr=zNeed>0?grazed/zNeed:1;
+  s.P=clamp(s.P+g-grazed,0,20);if(s.P<0.3)s.P=0;
+  s.D+=s.P*0.15;
+  var Z=s.Z*(1+0.4*zr-0.3*(1-zr));
+  var fNeed=s.F*2.5,eaten=Math.min(Z*0.5,fNeed),fr=fNeed>0?eaten/fNeed:1;
+  Z-=eaten;
+  if(s.O<15&&Z>0){s.D+=Z*0.2;Z*=0.6;notes.push('😵 氧氣太少，連水蚤都大量死亡。');}
+  s.D+=s.Z*0.3*(1-zr);
+  s.Z=clamp(Z,0,80);if(s.Z<0.5)s.Z=0;
+  s.D+=s.F*1.8;
+  var starve=false,suff=false;
+  if(s.F>0){
+    if(fr<0.6)s.hunger++;else s.hunger=Math.max(0,s.hunger-1);
+    if(s.hunger>=2){s.F--;s.D+=6;s.dead++;s.hunger=1;starve=true;}
+    if(s.O<22&&s.F>0){s.F--;s.D+=6;s.dead++;suff=true;}
+  }
+  s.D=clamp(s.D,0,100);s.N=clamp(s.N,0,100);
+  s.minO=Math.min(s.minO,s.O);
+  /* 日記：找出最重要的原因 */
+  if(starve)notes.push('💀 一隻青鱂魚餓死了：水蚤不夠吃。魚的食物是水蚤，不是水草喔！');
+  if(suff)notes.push('💀 一隻青鱂魚缺氧死了。生物都要呼吸，氧氣太少就活不下去。');
+  if(!starve&&s.F>0&&fr<0.6)notes.push('🐟 魚今天沒吃飽，再這樣下去會挨餓。');
+  if(s.O-b.O>=6)notes.push('💨 氧氣上升：'+(L>=3?'強烈陽光下，':'')+'水草行光合作用放出氧氣。');
+  else if(b.O-s.O>=6)notes.push('📉 氧氣下降：'+(L===1?'陰天光線弱，光合作用變少；':'')+(s.F>=5?'魚太多，呼吸用掉大量氧氣；':'')+(s.D>60?'水太髒，分解垃圾也在消耗氧氣；':'')+'呼吸用的比製造的多。');
+  if(zNeed>0&&zr<0.7)notes.push('🦐 藻類不夠水蚤吃，水蚤數量開始減少。');
+  else if(s.Z-b.Z>=5)notes.push('🦐 食物充足，水蚤快速繁殖。');
+  if(b.P-s.P>=0.8)notes.push('🌿 水草被吃得比長得快，越來越少了。');
+  else if(s.P-b.P>=1&&L>=2)notes.push('🌿 陽光和養分充足，水草長得很好。');
+  if(s.B===0&&s.D>b.D)notes.push('🍂 沒有分解者，排泄物和枯葉一直堆在池底，養分也回不到水草。');
+  else if(s.B>0&&b.D-s.D>=4)notes.push('🦠 分解者努力工作，垃圾變成養分，水變乾淨了。');
+  if(s.D>60)notes.push('🟤 水質變差了！');
+  if(s.N<2&&s.P>0&&L>=2)notes.push('🍂 水中養分用完了，水草長得慢。');
+  if(!notes.length)notes.push('😊 今天池塘很平靜，大家都過得不錯。');
+  return notes.slice(0,3);
+}
+
+/* ---------- 介面 ---------- */
+var toastT;
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('show')},1200)}
+function setBar(id,nid,v,max,good){
+  var p=clamp(v/max*100,0,100),c=v>=good?'var(--good)':(v>=good*0.6?'var(--warn)':'var(--bad)');
+  var e=$(id);e.style.width=p+'%';e.style.background=c;$(nid).textContent=Math.round(v);
+}
+function render(){
+  var s=S,L=LEVELS[lv];
+  $('dayTag').textContent='第 '+Math.min(s.day,L.days)+' / '+L.days+' 天　'+LIGHT_NAME[s.L];
+  $('goalTag').textContent='🎯 '+L.goal;
+  setBar('bO','nO',s.O,100,40);
+  setBar('bD','nD',100-s.D,100,50);
+  setBar('bN','nN',s.N,40,10);
+  $('cP').textContent=Math.round(s.P)+' 叢';
+  $('cZ').textContent=Math.round(s.Z*10)+' 隻';
+  $('cF').textContent=s.F+' 隻';
+  $('cB').textContent=s.B===0?'沒有':('★'.repeat(s.B));
+  $('wP').classList.toggle('alert',s.P<2);
+  $('wZ').classList.toggle('alert',s.F>0&&s.Z<s.F*3);
+  $('wF').classList.toggle('alert',s.hunger>0||s.O<30);
+  $('wB').classList.toggle('alert',s.B===0&&s.D>30);
+  $('ap').innerHTML='<span>'+'⚡'.repeat(s.ap)+'▫️'.repeat(2-s.ap)+'</span>';
+  $('lightLbl').textContent=LIGHT_NAME[s.L];
+  var box=$('acts');box.innerHTML='';
+  L.acts.forEach(function(k){
+    var a=ACTS[k],b=document.createElement('button');b.className='act';
+    var label=a.name,dis=false;
+    if(k==='light'){label='陽光：'+LIGHT_NAME[s.userL].slice(2)+'（免費）';dis=isCloudy();}
+    else{
+      dis=s.ap<a.cost;
+      if(k==='fishOut'&&s.F<=0)dis=true;
+      if(k==='bact'&&s.B>=3)dis=true;
+      if(k==='water'){label+='（剩 '+(2-s.used.water)+' 次）';if(s.used.water>=2)dis=true;}
+    }
+    b.innerHTML='<b>'+a.ico+'</b>'+label;b.disabled=dis||s.done;
+    b.addEventListener('pointerup',function(ev){ev.preventDefault();if(!b.disabled)doAct(k)});
+    box.appendChild(b);
+  });
+  $('nextBtn').disabled=s.done;
+}
+function isCloudy(){var c=LEVELS[lv].cloudy;return !!(c&&c.indexOf(S.day)>=0)}
+function applyWeather(){S.L=isCloudy()?1:S.userL}
+function doAct(k){
+  var s=S;
+  if(k==='light'){s.userL=s.userL%3+1;applyWeather();snd(520,.08);toast(LIGHT_NAME[s.L]);render();persistCur();return;}
+  if(s.ap<1)return;
+  s.ap--;
+  var msg='';
+  if(k==='plant'){s.P=Math.min(20,s.P+3);msg='🌿 種下 3 叢水草';}
+  if(k==='zoo'){s.Z=Math.min(80,s.Z+8);msg='🦐 加入 80 隻水蚤';}
+  if(k==='fish'){s.F++;msg='🐟 放進 1 隻青鱂魚';}
+  if(k==='fishOut'){s.F--;msg='🪣 1 隻魚搬到大池塘';}
+  if(k==='bact'){s.B++;msg='🦠 加入含分解者的池底泥';}
+  if(k==='water'){s.used.water++;s.D*=0.45;s.O=s.O+(55-s.O)*0.5;s.N*=0.6;msg='🚿 換掉一半的水';}
+  snd(660,.08);toast(msg);render();persistCur();
+}
+function nextDay(){
+  var s=S,L=LEVELS[lv];if(s.done)return;
+  applyWeather();
+  var notes=step(s);
+  s.hist.push({O:s.O,P:s.P,Z:s.Z,F:s.F,D:s.D});
+  var head='📔 第 '+s.day+' 天'+(isCloudy()?'（陰天）':'')+'：';
+  $('diary').innerHTML='<p><b>'+head+'</b></p>'+notes.map(function(n){return '<p>'+n+'</p>'}).join('');
+  snd(notes[0].indexOf('💀')===0?220:440,.12);
+  s.day++;s.ap=2;
+  if(s.day>L.days){s.done=true;render();persistCur();setTimeout(finishLevel,700);return;}
+  applyWeather();
+  if(L.cloudy&&L.cloudy.indexOf(s.day)>=0&&L.cloudy.indexOf(s.day-1)<0)$('diary').innerHTML+='<p>🌥️ 天氣變陰了，陽光變弱！</p>';
+  render();persistCur();
+  try{$('diary').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
+}
+function persistCur(){save.cur={lvl:lv,s:S};persist()}
+
+function showIntro(i){
+  lv=i;S=newState(i);applyWeather();
+  var L=LEVELS[i];
+  $('iTitle').textContent=L.title;$('iStory').textContent=L.story;
+  $('iGoal').innerHTML='🎯 目標：'+L.goal+'<br>'+L.hint;
+  $('iStars').innerHTML=L.stars.map(function(x){return '<li>⭐ '+x[0]+'</li>'}).join('');
+  $('diary').innerHTML='<p>📔 生態日記：每天最多做 2 件事，再按「過一天」看看池塘怎麼變化。</p>';
+  hideAll();$('introOv').classList.remove('hide');render();persistCur();
+}
+function finishLevel(){
+  var L=LEVELS[lv],s=S,n=0;
+  var ok=L.check(s);
+  var lis=L.stars.map(function(x,idx){var got=x[1](s)&&ok;if(got)n++;return '<li>'+(got?'⭐':'☆')+' '+x[0]+'</li>'});
+  if(!ok)lis.push('<li>💡 '+L.hint+'</li>');
+  $('rTitle').textContent=ok?'🎉 過關！':'😢 差一點點';
+  $('rStars').textContent='⭐'.repeat(n)+'☆'.repeat(3-n);
+  $('rChk').innerHTML=lis.join('');
+  $('rKnow').innerHTML='📘 知識卡：'+L.know;
+  save.stars[lv]=Math.max(save.stars[lv]||0,n);save.cur=null;persist();
+  $('rNext').textContent=lv<LEVELS.length-1?'下一關 ▶':'看總成績 🏆';
+  $('rNext').style.display=ok||lv<LEVELS.length-1?'':'none';
+  if(!ok&&lv===LEVELS.length-1)$('rNext').style.display='';
+  hideAll();$('resOv').classList.remove('hide');
+  snd(ok?784:262,.25);if(ok)setTimeout(function(){snd(988,.25)},180);
+}
+function showEnd(){
+  var t=save.stars.reduce(function(a,b){return a+b},0);
+  $('eStars').textContent='⭐ '+t+' / 15';
+  $('eMsg').textContent=t>=13?'太厲害了！你是真正的生態平衡大師。':t>=8?'做得很好！試試看把每一關都拿到 3 顆星。':'多看生態日記找原因，再挑戰一次會更好！';
+  hideAll();$('endOv').classList.remove('hide');
+}
+function hideAll(){['startOv','introOv','resOv','endOv'].forEach(function(id){$(id).classList.add('hide')})}
+function showStart(){
+  hideAll();$('startOv').classList.remove('hide');
+  $('contBtn').style.display=save.cur?'':'none';
+  var list=$('lvlList');list.innerHTML='';
+  LEVELS.forEach(function(L,i){
+    var b=document.createElement('button');
+    var unlocked=i===0||save.stars[i-1]>0||save.stars[i]>0;
+    b.innerHTML=L.title.split('｜')[1]+'<br>'+(save.stars[i]?'⭐'.repeat(save.stars[i]):(unlocked?'未挑戰':'🔒'));
+    b.disabled=!unlocked;
+    b.addEventListener('click',function(){showIntro(i)});
+    list.appendChild(b);
+  });
+}
+$('startBtn').addEventListener('click',function(){unlockAudio();var i=0;while(i<4&&save.stars[i]>0)i++;showIntro(i)});
+$('contBtn').addEventListener('click',function(){unlockAudio();if(!save.cur)return;lv=save.cur.lvl;S=save.cur.s;hideAll();applyWeather();render()});
+$('iGo').addEventListener('click',function(){hideAll()});
+$('rNext').addEventListener('click',function(){if(lv<LEVELS.length-1)showIntro(lv+1);else showEnd()});
+$('rRetry').addEventListener('click',function(){showIntro(lv)});
+$('eAgain').addEventListener('click',function(){save={stars:[0,0,0,0,0],cur:null};persist();showIntro(0)});
+$('eMenu').addEventListener('click',showStart);
+$('nextBtn').addEventListener('click',nextDay);
+document.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){if(document.querySelector('.overlay:not(.hide)'))return;e.preventDefault();nextDay();}});
+
+/* ---------- 音效（預設靜音） ---------- */
+var muted=true,ac=null;
+function unlockAudio(){if(muted||ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+$('muteBtn').addEventListener('click',function(){muted=!muted;this.textContent=muted?'🔇':'🔊';if(!muted){unlockAudio();snd(660,.1)}});
+function snd(f,d){
+  if(muted)return;unlockAudio();if(!ac)return;
+  try{var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d+.02);}catch(e){}
+}
+
+/* ---------- 魚缸畫面 ---------- */
+var cv=$('tank'),cx=cv.getContext('2d'),W=0,H=0,dpr=1;
+function resize(){
+  var r=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);
+  W=Math.max(1,r.width);H=Math.max(1,r.height);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  cx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize',resize);
+try{new ResizeObserver(resize).observe($('tankWrap'))}catch(e){}
+var fishes=[],dots=[],bubbles=[];
+for(var i=0;i<12;i++)fishes.push({x:Math.random(),y:.2+Math.random()*.5,v:(Math.random()<.5?-1:1)*(.0007+Math.random()*.0008),ph:Math.random()*6});
+for(i=0;i<80;i++)dots.push({x:Math.random(),y:.1+Math.random()*.7,p:Math.random()*6});
+function mix(a,b,t){return Math.round(a+(b-a)*t)}
+function draw(t){
+  requestAnimationFrame(draw);
+  if(!S||document.hidden||!W)return;
+  var s=S,dirty=clamp(s.D/100,0,1),lightT=(s.L-1)/2;
+  var top='rgb('+mix(150,140,dirty)+','+mix(215,150,dirty)+','+mix(235,90,dirty)+')';
+  var bot='rgb('+mix(40,80,dirty)+','+mix(110,85,dirty)+','+mix(140,45,dirty)+')';
+  var gr=cx.createLinearGradient(0,0,0,H);gr.addColorStop(0,top);gr.addColorStop(1,bot);
+  cx.fillStyle=gr;cx.fillRect(0,0,W,H);
+  /* 陽光 */
+  cx.save();cx.globalAlpha=0.08+0.14*lightT;cx.fillStyle='#fff7c0';
+  for(var k=0;k<4;k++){var x0=W*(0.15+k*0.25)+Math.sin(t/2000+k)*10;cx.beginPath();cx.moveTo(x0-12,0);cx.lineTo(x0+12,0);cx.lineTo(x0+50,H);cx.lineTo(x0+10,H);cx.fill();}
+  cx.restore();
+  cx.font=Math.round(Math.min(W,H)*0.12)+'px sans-serif';cx.textAlign='right';cx.textBaseline='top';
+  cx.fillText(s.L===3?'☀️':s.L===2?'⛅':'🌥️',W-8,6);
+  /* 池底 */
+  var sandY=H*0.86;cx.fillStyle=s.B>0?'#6b5a3e':'#d8c79a';cx.fillRect(0,sandY,W,H-sandY);
+  cx.fillStyle='rgba(90,60,30,'+(0.2+dirty*0.6)+')';cx.fillRect(0,sandY-dirty*H*0.05,W,dirty*H*0.05+2);
+  if(s.B>0){cx.fillStyle='rgba(255,255,255,.55)';for(k=0;k<s.B*14;k++){var bx=(k*97%100)/100*W,by=sandY+4+(k*37%10)/10*(H-sandY-6);cx.beginPath();cx.arc(bx+Math.sin(t/600+k)*1.5,by,1.6,0,7);cx.fill();}}
+  /* 水草 */
+  var np=Math.round(s.P);
+  for(k=0;k<np;k++){
+    var px=W*((k*0.61+0.07)%1)*0.92+W*0.04,hgt=H*(0.25+((k*13)%7)/20);
+    cx.strokeStyle=k%2?'#2e8b3a':'#3fa34d';cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(px,sandY);
+    for(var j=1;j<=6;j++){cx.lineTo(px+Math.sin(t/900+k+j*0.7)*6*j/6,sandY-hgt*j/6);}cx.stroke();
+  }
+  /* 水蚤 */
+  cx.fillStyle='rgba(255,240,210,.85)';var nz=Math.min(80,Math.round(s.Z*1.2));
+  for(k=0;k<nz;k++){var d=dots[k];cx.beginPath();cx.arc((d.x+Math.sin(t/700+d.p)*0.01)*W,(d.y+Math.cos(t/500+d.p)*0.012)*H,2.2,0,7);cx.fill();}
+  /* 魚 */
+  var fs=Math.round(clamp(Math.min(W,H)*0.11,18,40));cx.font=fs+'px sans-serif';cx.textAlign='center';cx.textBaseline='middle';
+  for(k=0;k<Math.min(12,s.F);k++){
+    var f=fishes[k];f.x+=f.v*(s.O<30?0.4:1);if(f.x<0.05||f.x>0.95)f.v=-f.v;
+    var fy=(f.y+Math.sin(t/800+f.ph)*0.02)*H;
+    cx.save();cx.translate(f.x*W,fy);if(f.v>0)cx.scale(-1,1);cx.fillText('🐟',0,0);cx.restore();
+  }
+  /* 氣泡 */
+  if(Math.random()<s.O/400&&bubbles.length<40)bubbles.push({x:Math.random()*W,y:sandY,r:2+Math.random()*3});
+  cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=1.5;
+  for(k=bubbles.length-1;k>=0;k--){var bb=bubbles[k];bb.y-=0.8+bb.r*0.2;bb.x+=Math.sin(bb.y/12)*0.4;cx.beginPath();cx.arc(bb.x,bb.y,bb.r,0,7);cx.stroke();if(bb.y<0)bubbles.splice(k,1);}
+}
+
+/* ---------- 啟動 ---------- */
+S=newState(0);resize();render();showStart();requestAnimationFrame(draw);
+setTimeout(resize,100);
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,30 @@
 {
   "games": [
     {
+      "id": "pond-ecosystem-keeper",
+      "title": "生態缸小管家：池塘食物鏈",
+      "emoji": "🐟",
+      "category": "domain",
+      "sub": "自然",
+      "grade": "3–6 年級",
+      "minutes": 12,
+      "players": "單人",
+      "mechanic": "模擬經營",
+      "date": "2026-12-09",
+      "desc": "經營一缸小池塘：種水草、加水蚤、放青鱂魚、引入分解者，看生態日記找原因。從光合作用、食物鏈到連續陰天，學會生產者、消費者、分解者的平衡。",
+      "tags": [
+        "自然",
+        "生態系",
+        "食物鏈",
+        "生產者",
+        "消費者",
+        "分解者",
+        "光合作用",
+        "生態平衡"
+      ],
+      "path": "games/domain/pond-ecosystem-keeper/"
+    },
+    {
       "id": "evidence-card-judge",
       "title": "謠言判官：證據卡牌對決",
       "emoji": "🃏",

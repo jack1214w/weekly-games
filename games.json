@@ -1,6 +1,32 @@
 {
   "games": [
     {
+      "id": "sihwei-bus-driver",
+      "title": "四維巡迴公車：準點小司機",
+      "emoji": "🚌",
+      "category": "drive",
+      "sub": "公路",
+      "grade": "3–6 年級",
+      "minutes": 12,
+      "players": "單人",
+      "mechanic": "公車駕駛模擬＋時刻表時間管理",
+      "date": "2026-12-11",
+      "desc": "開巡迴公車跑完 5 段站：停準站牌、遵守速限與紅綠燈、禮讓行人、保持跟車距離，還要對準時刻表，學會黃燈判斷、雨天提早減速與協助輪椅乘客。",
+      "tags": [
+        "公車",
+        "公路",
+        "苓雅區",
+        "紅綠燈",
+        "黃燈",
+        "禮讓行人",
+        "安全距離",
+        "速限",
+        "時間管理",
+        "無障礙"
+      ],
+      "path": "games/drive/sihwei-bus-driver/"
+    },
+    {
       "id": "pond-ecosystem-keeper",
       "title": "生態缸小管家：池塘食物鏈",
       "emoji": "🐟",

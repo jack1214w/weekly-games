@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>四維巡迴公車：準點小司機</title>
+<style>
+:root{--bg:#10202c;--panel:#173042;--panel2:#21445a;--ink:#f4f8fb;--mut:#b7cad6;--acc:#3ccf8e;--warn:#ffc94a;--bad:#ff6b6b;--blue:#5ab8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg)}
+body{color:var(--ink);font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;font-size:17px;line-height:1.45;touch-action:manipulation;-webkit-user-select:none;user-select:none;overflow:hidden}
+button{font:inherit;color:inherit;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#top{display:flex;gap:6px;align-items:center;padding:6px;background:var(--panel)}
+#top a{color:var(--ink);text-decoration:none;font-weight:700;min-height:44px;display:flex;align-items:center;padding:0 10px;background:var(--panel2);border-radius:10px;white-space:nowrap}
+#top .ttl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:16px}
+.ib{min-width:44px;min-height:44px;border-radius:10px;background:var(--panel2);font-size:20px}
+#hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:5px;padding:6px;background:#122838}
+.chip{background:#0b1b26;border-radius:10px;padding:4px 9px;font-size:16px;display:flex;align-items:center;gap:6px;min-height:40px;white-space:nowrap;overflow:hidden}
+.chip b{font-variant-numeric:tabular-nums}
+#spd{font-size:24px;font-weight:800}
+#lim{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#fff;color:#111;border:4px solid #d22;font-weight:800;font-size:16px;flex:none}
+.bar{flex:1;min-width:40px;height:12px;border-radius:6px;background:#334;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--acc)}
+.over{background:#8c1b1b!important}
+.late{color:var(--bad)}.ok{color:var(--acc)}
+#stage{position:relative;flex:1;min-height:150px;overflow:hidden}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+#toast{position:absolute;left:50%;transform:translateX(-50%);top:40px;max-width:92%;text-align:center;background:rgba(8,22,32,.92);border:2px solid var(--blue);border-radius:12px;padding:6px 12px;font-size:17px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:1}
+#ramp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;min-height:56px;padding:0 20px;border-radius:14px;background:var(--warn);color:#222;font-size:19px;font-weight:800;box-shadow:0 4px 0 #a77d10}
+#ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px;background:var(--panel)}
+.cb{min-height:64px;border-radius:14px;font-size:18px;font-weight:800;background:var(--panel2);box-shadow:0 4px 0 #0a1a24;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.cb span{font-size:24px}
+.cb.on{transform:translateY(3px);box-shadow:0 1px 0 #0a1a24;filter:brightness(1.35)}
+#bH{background:#7a2323}#bL{background:#7a5b16}#bD{background:#24557a}#bT{background:#1f6b48}
+@media (orientation:landscape) and (max-height:560px){#hud{grid-template-columns:repeat(5,1fr)}.cb{min-height:52px}}
+.ov{position:absolute;inset:0;background:rgba(9,20,28,.9);display:flex;align-items:center;justify-content:center;padding:14px;z-index:5;overflow:auto}
+.card{background:var(--panel);border-radius:18px;padding:18px;max-width:560px;width:100%;max-height:100%;overflow:auto;box-shadow:0 8px 30px #0008}
+.card h1{font-size:clamp(24px,6vw,32px);line-height:1.2;margin-bottom:6px}
+.card h2{font-size:22px;margin-bottom:8px}
+.card p{margin:6px 0;color:var(--mut)}
+.card ul{list-style:none;margin:10px 0}
+.card li{display:flex;gap:10px;align-items:flex-start;padding:5px 0}
+.card li span:first-child{font-size:24px;line-height:1.2;flex:none;width:32px;text-align:center}
+.big{display:block;width:100%;min-height:56px;border-radius:14px;background:var(--acc);color:#082015;font-size:20px;font-weight:800;margin-top:10px;box-shadow:0 4px 0 #1d7a52}
+.big.sec{background:var(--panel2);color:var(--ink);box-shadow:0 4px 0 #0a1a24}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:16px}
+td{padding:5px 4px;border-bottom:1px solid #2a4a5e}
+td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.neg{color:var(--bad)}.pos{color:var(--acc)}
+.stars{font-size:40px;text-align:center;margin:6px 0}
+.legs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.legs button{min-height:44px;min-width:44px;padding:0 10px;border-radius:10px;background:var(--panel2);font-weight:700}
+.legs button:disabled{opacity:.35}
+.note{font-size:16px;color:var(--mut);margin-top:8px}
+.tip{background:#0f2534;border-left:5px solid var(--warn);padding:8px 10px;border-radius:8px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <a href="../../../">← 遊戲目錄</a>
+    <div class="ttl">🚌 四維巡迴公車</div>
+    <button class="ib" id="mute" aria-label="音效開關">🔇</button>
+    <button class="ib" id="menuBtn" aria-label="選單">☰</button>
+  </div>
+  <div id="hud">
+    <div class="chip"><span id="lim">40</span><span id="spd">0</span><span>km/h</span></div>
+    <div class="chip">⏱️<span id="clk">剩 40 秒</span></div>
+    <div class="chip">🚏<span id="nxt">—</span></div>
+    <div class="chip" id="ahead">👀<span id="ahd">前方暢通</span></div>
+    <div class="chip">😊<span>舒適</span><div class="bar"><i id="cf"></i></div></div>
+  </div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="toast"></div>
+    <button id="ramp">♿ 放下斜坡板</button>
+    <div class="ov" id="ov"></div>
+  </div>
+  <div id="ctl">
+    <button class="cb" id="bH"><span>🛑</span>重煞</button>
+    <button class="cb" id="bL"><span>🟡</span>輕煞</button>
+    <button class="cb" id="bD"><span>🚪</span><em id="dTxt" style="font-style:normal">開門</em></button>
+    <button class="cb" id="bT"><span>🟢</span>油門</button>
+  </div>
+</div>
+<script>
+'use strict';
+// ===== 路線資料（虛構路線，站名借用高雄苓雅區一帶地標） =====
+const LEGS=[
+ {from:'四維國小',to:'市府四維行政中心',len:300,sched:42,zones:[[0,1e9,40]],lights:[],xw:[],lead:null,rain:false,pax:['🧑','👧','👴'],
+  title:'第一次上路',tips:[['🟢','按住「油門」起步，看速度別超過限速 40'],['🟡','快到站時提早按「輕煞」慢慢停'],['🚏','讓車頭停在站牌的白色停車線'],['🚪','完全停好才按「開門」載客，載完再「關門」']]},
+ {from:'市府四維行政中心',to:'文化中心',len:450,sched:54,zones:[[0,1e9,50]],lights:[{pos:250,off:4}],xw:[],lead:null,rain:false,pax:['👩','🧒','👨','👵'],
+  title:'紅綠燈路口',tips:[['🔴','紅燈：車頭要停在白色停止線前'],['🟨','黃燈：紅燈快亮了，能安全停下就要停'],['🟢','綠燈再出發'],['😊','少用重煞，站著的乘客才不會跌倒']]},
+ {from:'文化中心',to:'五塊厝',len:470,sched:66,zones:[[0,220,30],[220,1e9,50]],lights:[{pos:360,off:10}],xw:[{pos:150,dur:7,who:'🧒'}],lead:null,rain:false,pax:['👦','👩','🧑'],
+  title:'學校附近與斑馬線',tips:[['🏫','學校附近速限 30，要放慢'],['🚶','斑馬線上有行人：停在線前，等行人走完'],['🪧','注意路邊的限速牌，速限會改變'],['⏱️','守規矩也要注意時刻表']]},
+ {from:'五塊厝',to:'三多商圈',len:560,sched:76,zones:[[0,1e9,50]],lights:[{pos:470,off:2}],xw:[],lead:{start:38,spd:8.3,off:390},rain:false,pax:['👨','♿','👧'],
+  title:'跟車與無障礙',tips:[['🚗','前面有慢車：保持安全距離（約「時速÷2」公尺）'],['💥','太靠近會被扣分，撞上更嚴重'],['♿','輪椅乘客上車：放下斜坡板協助'],['🟨','路口黃燈一樣要判斷']]},
+ {from:'三多商圈',to:'四維國小',len:600,sched:88,zones:[[0,1e9,40]],lights:[{pos:400,off:8}],xw:[{pos:210,dur:9,who:'👵'}],lead:null,rain:true,pax:['🧑','👩','👦','👧'],
+  title:'下雨天收班',tips:[['🌧️','雨天路滑：煞車距離變長，要更早減速'],['👵','長輩走得慢，耐心等她過完馬路'],['🔴','路口號誌一樣要遵守'],['🏁','平安準點回到四維國小就收班']]}
+];
+const SAVE='wg-sihwei-bus-driver-save';
+function load(){try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){return{}}}
+function save(o){try{localStorage.setItem(SAVE,JSON.stringify(o))}catch(e){}}
+let store=load(); store.unlocked=store.unlocked||1; store.best=store.best||0;
+
+// ===== 音效 =====
+let actx=null,muted=true;
+function beep(f,d,v,type){if(muted)return;try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.08,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+function chime(){beep(784,.25,.08);setTimeout(()=>beep(988,.35,.08),180)}
+function buzz(){beep(180,.35,.1,'square')}
+const $=id=>document.getElementById(id);
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';if(!muted)beep(660,.12,.06)};
+
+// ===== 狀態 =====
+const inp={thr:false,lb:false,hb:false};
+let mode='menu',legI=0,S=null,run={scores:[]};
+function newLeg(i){
+  const L=LEGS[i];
+  S={L,x:0,v:0,t:0,door:'closed',phase:'run',comfort:100,pens:[],bonus:[],arrT:null,err:null,
+    lights:L.lights.map(o=>({...o,prev:'G',ycan:false,crossed:false})),
+    xw:L.xw.map(o=>({...o,sp:false,p:0,done:false})),
+    lead:L.lead?{x:L.lead.start,spd:L.lead.spd,off:L.lead.off,gone:false,fade:1}:null,
+    closeT:0,crashed:false,overZone:{},overT:0,queue:L.pax.slice(),bT:0,rampT:0,needRamp:false,heavyMsgT:0,brk:false,
+    blds:makeBlds(i)};
+}
+function grip(){return S.L.rain?0.7:1}
+function lightState(o,t){const c=(t+o.off)%29;return c<14?'G':c<17?'Y':'R'}
+function limitAt(x){for(const z of S.L.zones)if(x>=z[0]&&x<z[1])return z[2];return 50}
+function pen(p,txt){S.pens.push([txt,p]);toast((p<0?'⚠️ ':'')+txt+(p?`（${p>0?'+':''}${p}）`:''),p<0);if(p<0)buzz()}
+
+// ===== 物理與規則 =====
+function update(dt){
+  if(mode!=='drive')return;
+  S.t+=dt;
+  const L=S.L,g=grip();
+  if(S.phase==='run'){
+    let a=0;
+    if(inp.thr){ if(S.door!=='closed'){toastOnce('請先關門再起步')} else a+=1.5*(1-Math.pow(S.v/19,2)); }
+    let b=0; if(inp.hb)b=4.5*g; else if(inp.lb)b=1.8*g;
+    S.brk=b>0;
+    const drag=S.v>0?0.05+0.002*S.v*S.v:0;
+    S.v=Math.max(0,S.v+(a-drag-b)*dt);
+    if(inp.hb&&S.v>0.5){S.comfort=Math.max(0,S.comfort-14*dt);S.heavyMsgT-=dt;if(S.heavyMsgT<=0){toast('😵 重煞！站著的乘客差點跌倒');S.heavyMsgT=3}}
+    const px=S.x;S.x+=S.v*dt;
+    // 速限
+    const lim=limitAt(S.x),kmh=S.v*3.6,zk=S.L.zones.findIndex(z=>S.x>=z[0]&&S.x<z[1]);
+    if(kmh>lim+2){S.overT+=dt;if(S.overT>0.8&&!S.overZone[zk]){S.overZone[zk]=1;pen(-30,`超速（速限 ${lim}）`)}}else S.overT=0;
+    // 號誌
+    for(const o of S.lights){
+      const st=lightState(o,S.t);
+      if(o.prev==='G'&&st==='Y'&&S.x<o.pos){o.ycan=(o.pos-S.x)>S.v*S.v/(2*1.8*g)+1}
+      if(!o.crossed&&px<o.pos&&S.x>=o.pos){o.crossed=true;
+        if(st==='R')pen(-100,'闖紅燈');
+        else if(st==='Y'&&o.ycan)pen(-20,'黃燈搶快：明明可以停下來');}
+      o.prev=st;
+    }
+    // 斑馬線
+    for(const w of S.xw){
+      if(!w.sp&&w.pos-S.x<55){w.sp=true;toast(`${w.who} 有行人要過斑馬線！`)}
+      if(w.sp&&!w.done){w.p+=dt/w.dur;if(w.p>=1){w.done=true}}
+      if(!w.crossed&&px<w.pos&&S.x>=w.pos){w.crossed=true;if(w.sp&&!w.done)pen(-100,'沒有禮讓斑馬線上的行人')}
+    }
+    // 前車
+    const ld=S.lead;
+    if(ld&&!ld.gone){
+      ld.x+=ld.spd*dt;
+      if(ld.x>=ld.off){ld.gone=true;toast('🚗 前車右轉離開了')}
+      const gap=ld.x-4.5-S.x;
+      if(gap<0.3){S.x=ld.x-4.8;S.v=Math.min(S.v,ld.spd*0.5);if(!S.crashed){S.crashed=true;S.comfort=Math.max(0,S.comfort-30);pen(-100,'追撞前車！')}}
+      const safe=Math.max(8,kmh/2);
+      if(gap<safe&&S.v>2){S.closeT+=dt;if(S.closeT>2){pen(-10,'跟車太近');S.closeT=-3}}else S.closeT=Math.max(0,S.closeT-dt);
+    }
+    if(ld&&ld.gone)ld.fade=Math.max(0,ld.fade-dt*1.5);
+    // 過站
+    if(S.x>L.len+15&&S.door==='closed'){S.v=0;S.x=L.len+15;S.arrT=S.t;S.err=99;pen(-60,'過站沒停！乘客在站牌等不到車');S.queue=[];S.phase='ready';S.door='open';chime();}
+  }else if(S.phase==='board'){
+    S.bT+=dt;
+    if(S.queue.length&&S.queue[0]==='♿'&&!S.needRamp&&S.rampT===0){S.needRamp=true;$('ramp').style.display='block';toast('輪椅乘客要上車，請放下斜坡板')}
+    if(S.rampT>0){S.rampT+=dt;if(S.rampT>5){S.queue.shift();S.rampT=0;S.bonus.push(['協助輪椅乘客上車',20]);toast('♿ 謝謝司機！（+20）');S.bT=0}}
+    else if(!S.needRamp&&S.bT>0.9){S.bT=0;if(S.queue.length){S.queue.shift();beep(520,.08,.05)}else{S.phase='ready';toast('乘客都上車坐好了，按「關門」');}}
+  }
+}
+let toastTimer=0,lastOnce='',onceT=0;
+function toast(m,bad){const t=$('toast');t.textContent=m;t.style.borderColor=bad?'#ff6b6b':'#5ab8ff';t.classList.add('on');toastTimer=2.6}
+function toastOnce(m){if(lastOnce===m&&onceT>0)return;lastOnce=m;onceT=2;toast(m)}
+
+// ===== 車門 =====
+function doorPress(){
+  if(mode!=='drive')return;
+  if(S.door==='closed'){
+    if(S.v>0.2){toast('車子完全停好才能開門！');return}
+    const err=S.x-S.L.len;
+    if(Math.abs(err)>15){toast('這裡不是站牌，不能開門');return}
+    S.door='open';S.err=err;S.arrT=S.t;S.phase='board';S.bT=0;beep(440,.15,.06);
+    toast(Math.abs(err)<=1?'🎯 停得好準！':`離停車線 ${Math.abs(err).toFixed(1)} 公尺`);
+  }else{
+    if(S.phase!=='ready'){toast('乘客還在上車，等一下');return}
+    S.door='closed';beep(330,.2,.06);finishLeg();
+  }
+}
+$('ramp').addEventListener('pointerdown',e=>{e.preventDefault();if(S&&S.needRamp){S.needRamp=false;S.rampT=0.001;$('ramp').style.display='none';beep(600,.2,.05)}});
+
+// ===== 計分 =====
+function finishLeg(){
+  mode='result';
+  const L=S.L,rows=[];let tot=0;
+  const e=Math.abs(S.err);
+  const acc=S.err===99?0:e<=1?100:e<=2.5?70:e<=5?40:15;
+  rows.push([S.err===99?'停車位置：過站':`停車位置（差 ${e.toFixed(1)} 公尺）`,acc]);
+  const d=S.arrT-L.sched;
+  let pun,ptxt;
+  if(Math.abs(d)<=10){pun=60;ptxt='準點到站'}
+  else if(d<-10){pun=30;ptxt=`提早 ${Math.round(-d)} 秒（太早乘客會趕不上）`}
+  else{pun=d<=25?40:d<=45?20:0;ptxt=`誤點 ${Math.round(d)} 秒`}
+  if(S.err===99)pun=0;
+  rows.push([ptxt,pun]);
+  const cf=Math.round(S.comfort*0.4);rows.push([`乘客舒適度 ${Math.round(S.comfort)}%`,cf]);
+  for(const b of S.bonus)rows.push(b);
+  for(const p of S.pens)rows.push(p);
+  for(const r of rows)tot+=r[1];
+  tot=Math.max(0,tot);
+  run.scores[legI]=tot;
+  if(legI+1>=store.unlocked)store.unlocked=Math.min(LEGS.length,legI+2);
+  store.run={leg:legI+1,scores:run.scores};save(store);
+  // 建議
+  let tip='做得很好！繼續保持「看遠、提早、平順」的開車方式。';
+  const red=S.pens.find(p=>/紅燈/.test(p[0])),ped=S.pens.find(p=>/行人/.test(p[0])),spd=S.pens.find(p=>/超速/.test(p[0])),yl=S.pens.find(p=>/黃燈/.test(p[0])),cl=S.pens.find(p=>/前車|跟車/.test(p[0]));
+  if(ped)tip='行人穿越道上有人時，車子一定要停在線前，等行人走完再走。';
+  else if(red)tip='紅燈要停在停止線前。看到前方號誌時先放慢，就來得及停。';
+  else if(cl)tip='跟車距離可以用「時速 ÷ 2」公尺來估：時速 40 就至少留 20 公尺。';
+  else if(spd)tip='速限是「最高」速度，不是要開到那麼快。留意路邊限速牌。';
+  else if(yl)tip='黃燈代表紅燈快亮了：距離夠就要停，太近停不住才通過。';
+  else if(S.comfort<70)tip='提早用「輕煞」慢慢減速，乘客會比較舒服，也不容易跌倒。';
+  else if(d>10)tip='誤點了！路況順的時候可以開到接近速限，但不要超過。';
+  else if(acc<70)tip='接近站牌時速度放慢到 10 km/h 左右，比較容易停準。';
+  const last=legI===LEGS.length-1;
+  ov(`<div class="card"><h2>第 ${legI+1} 段完成：抵達 ${L.to}</h2>
+   <table>${rows.map(r=>`<tr><td>${r[0]}</td><td class="${r[1]<0?'neg':'pos'}">${r[1]>0?'+':''}${r[1]}</td></tr>`).join('')}
+   <tr><td><b>本段得分</b>（基本滿分 200）</td><td>${tot}</td></tr></table>
+   <div class="tip">💡 ${tip}</div>
+   <button class="big" id="go">${last?'看收班成績 🏁':'下一段 ▶'}</button>
+   <button class="big sec" id="again">重開這一段</button></div>`);
+  $('go').onclick=()=>last?final():intro(legI+1);
+  $('again').onclick=()=>intro(legI);
+}
+function final(){
+  mode='final';
+  const tot=run.scores.reduce((a,b)=>a+(b||0),0);
+  const full=run.scores.filter(x=>x!=null).length===LEGS.length;
+  const st=tot>=820?3:tot>=620?2:1;
+  if(full&&tot>store.best)store.best=tot;
+  store.run=null;save(store);
+  ov(`<div class="card"><h2>🏁 收班囉！</h2>
+   <div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div>
+   <table>${LEGS.map((L,i)=>`<tr><td>${i+1}. ${L.from} → ${L.to}</td><td>${run.scores[i]!=null?run.scores[i]:'—'}</td></tr>`).join('')}
+   <tr><td><b>總分</b></td><td>${tot} / 1000</td></tr></table>
+   <p>${st===3?'金牌司機！又準點、又安全、乘客坐得好舒服。':st===2?'很穩的司機！看看哪一段被扣分，再挑戰三顆星。':'平安收班！多練習「提早減速、看號誌、讓行人」。'}</p>
+   <p>最佳紀錄：${store.best||tot} 分</p>
+   <button class="big" id="re">再玩一次</button></div>`);
+  $('re').onclick=()=>{run={scores:[]};intro(0)};
+}
+function intro(i){
+  mode='intro';legI=i;newLeg(i);resetInp();
+  const L=LEGS[i];
+  ov(`<div class="card"><h2>第 ${i+1} 段：${L.title}</h2>
+   <p>🚏 ${L.from} → <b style="color:#fff">${L.to}</b>（${L.len} 公尺）</p>
+   <p>⏱️ 時刻表：<b style="color:#fff">${L.sched} 秒</b>內抵達　${L.rain?'🌧️ 下雨中':'☀️ 晴天'}</p>
+   <ul>${L.tips.map(t=>`<li><span>${t[0]}</span><span>${t[1]}</span></li>`).join('')}</ul>
+   <button class="big" id="go">發車 🚌</button></div>`);
+  $('go').onclick=()=>{closeOv();mode='drive';beep(523,.15,.06)};
+}
+function menu(){
+  mode='menu';resetInp();
+  const r=store.run;
+  let legBtns=LEGS.map((L,i)=>`<button data-l="${i}" ${i<store.unlocked?'':'disabled'}>${i+1}</button>`).join('');
+  ov(`<div class="card"><h1>🚌 四維巡迴公車：準點小司機</h1>
+   <p>目標：開公車跑完 5 段路線，<b style="color:#fff">停得準、守規則、又準點</b>，讓乘客平安舒服到站。</p>
+   <ul>
+    <li><span>🟢</span><span>按住「油門」加速，按住「輕煞」平穩減速，「重煞」緊急用</span></li>
+    <li><span>🚏</span><span>車頭對準站牌白線，停好再「開門」，載完客「關門」</span></li>
+    <li><span>🚦</span><span>遵守限速、紅綠燈，禮讓斑馬線上的行人</span></li>
+    <li><span>⏱️</span><span>看時刻表：太晚或太早到都會少分</span></li>
+    <li><span>⌨️</span><span>鍵盤：↑ 油門、↓ 輕煞、空白鍵 重煞、Enter 開關門</span></li>
+   </ul>
+   ${r&&r.leg<LEGS.length?`<button class="big" id="cont">繼續第 ${r.leg+1} 段</button>`:''}
+   <button class="big ${r&&r.leg<LEGS.length?'sec':''}" id="start">從頭發車</button>
+   <p class="note">練習單段：</p><div class="legs">${legBtns}</div>
+   <p class="note">※ 路線是虛構的，站名借用高雄苓雅區一帶的地標。${store.best?`最佳總分：${store.best}`:''}</p></div>`);
+  $('start').onclick=()=>{run={scores:[]};intro(0)};
+  if($('cont'))$('cont').onclick=()=>{run={scores:r.scores||[]};intro(r.leg)};
+  document.querySelectorAll('.legs button').forEach(b=>b.onclick=()=>{run={scores:[]};intro(+b.dataset.l)});
+}
+function ov(h){const o=$('ov');o.innerHTML=h;o.style.display='flex';$('ramp').style.display='none'}
+function closeOv(){$('ov').style.display='none'}
+$('menuBtn').onclick=()=>{if(mode==='drive'||mode==='intro')menu()};
+
+// ===== 輸入 =====
+function resetInp(){inp.thr=inp.lb=inp.hb=false;['bT','bL','bH'].forEach(i=>$(i).classList.remove('on'))}
+function hold(id,key){const b=$(id);
+  const on=e=>{e.preventDefault();inp[key]=true;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}};
+  const off=()=>{inp[key]=false;b.classList.remove('on')};
+  b.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,off));
+  b.addEventListener('contextmenu',e=>e.preventDefault());}
+hold('bT','thr');hold('bL','lb');hold('bH','hb');
+$('bD').addEventListener('pointerdown',e=>{e.preventDefault();doorPress()});
+const KM={ArrowUp:'thr',KeyW:'thr',ArrowDown:'lb',KeyS:'lb',Space:'hb'};
+addEventListener('keydown',e=>{if(KM[e.code]){inp[KM[e.code]]=true;e.preventDefault()}else if(e.code==='Enter'||e.code==='KeyD'){if(!e.repeat&&mode==='drive'){e.preventDefault();doorPress()}}});
+addEventListener('keyup',e=>{if(KM[e.code])inp[KM[e.code]]=false});
+addEventListener('blur',resetInp);
+
+// ===== 畫面 =====
+const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0,dpr=1;
+function resize(){const r=$('stage').getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);
+function rnd(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+function makeBlds(i){const r=rnd(1234+i*97),a=[],cols=['#3b5568','#4a5f73','#56687a','#3f4f63','#5d5468','#4c6a6a'];let x=-60;
+  while(x<LEGS[i].len+120){const w=10+r()*14;a.push({x,w,h:12+r()*26,c:cols[Math.floor(r()*cols.length)]});x+=w+2+r()*5}return a}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  if(!S){ctx.fillStyle='#1b3446';ctx.fillRect(0,0,W,H);return}
+  const L=S.L;
+  const s=Math.max(8,Math.min(22,W/40));
+  const busPx=W*0.06;            // 車尾的螢幕位置
+  const cam=S.x-12-busPx/s;       // 世界座標 → 螢幕
+  const X=wx=>(wx-cam)*s;
+  const roadBot=H-Math.max(2.2*s,H*0.1), roadTop=roadBot-8*s;
+  const nearLaneY=roadBot-1*s, farSide=roadTop;
+  // 天空
+  const sky=ctx.createLinearGradient(0,0,0,roadTop);
+  if(L.rain){sky.addColorStop(0,'#55636e');sky.addColorStop(1,'#7f8d96')}else{sky.addColorStop(0,'#6fb7e8');sky.addColorStop(1,'#cbe8f7')}
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,roadTop);
+  // 建築（視差）
+  const pcam=cam*0.6;
+  for(const b of S.blds){const x=(b.x-pcam)*s;if(x>W||x+b.w*s<0)continue;
+    const top=roadTop-1.5*s-b.h*s;ctx.fillStyle=L.rain?shade(b.c):b.c;ctx.fillRect(x,top,b.w*s,b.h*s);
+    ctx.fillStyle=L.rain?'#c9b86a':'#a9d4ef';
+    for(let yy=top+1.5*s;yy<roadTop-3*s;yy+=3*s)for(let xx=x+1.2*s;xx<x+b.w*s-2*s;xx+=3*s)ctx.fillRect(xx,yy,1.4*s,1.6*s);}
+  // 遠側人行道
+  ctx.fillStyle='#9aa5ad';ctx.fillRect(0,roadTop-1.5*s,W,1.5*s);
+  // 路面
+  ctx.fillStyle=L.rain?'#3a4046':'#4a5056';ctx.fillRect(0,roadTop,W,roadBot-roadTop);
+  ctx.fillStyle='#e8e8e8';const mid=(roadTop+roadBot)/2;
+  for(let m=Math.floor(cam/6)*6;m<cam+W/s+6;m+=6){ctx.fillRect(X(m),mid-0.1*s,3*s,0.2*s)}
+  // 近側人行道
+  ctx.fillStyle='#b4bcc2';ctx.fillRect(0,roadBot,W,H-roadBot);
+  ctx.fillStyle='#8d979e';ctx.fillRect(0,roadBot,W,0.3*s);
+  // 限速牌
+  for(const z of L.zones){if(z[0]<=0&&L.zones.length===1)continue;const x=X(z[0]+1);if(x<-40||x>W+40)continue;
+    pole(x,roadBot+0.3*s,4.5*s);sign(x,roadBot-4.2*s,1.1*s,z[2]);
+    if(z[2]===30){ctx.font=`${Math.max(16,1.3*s)}px sans-serif`;ctx.textAlign='center';ctx.fillText('🏫',x,roadBot-6.2*s)}}
+  // 站牌
+  {const p=L.len,x0=X(p-12),x1=X(p);
+    ctx.fillStyle='rgba(255,215,0,.35)';ctx.fillRect(x0,mid,x1-x0,roadBot-mid);
+    ctx.strokeStyle='#ffd400';ctx.lineWidth=Math.max(2,0.25*s);ctx.strokeRect(x0,mid+0.2*s,x1-x0,roadBot-mid-0.4*s);
+    ctx.fillStyle='#fff';ctx.fillRect(x1-0.15*s,mid,0.3*s,roadBot-mid);
+    pole(x1+1*s,roadBot+0.3*s,5*s);
+    ctx.fillStyle='#1d6fb8';rr(x1+0.2*s,roadBot-6.4*s,1.6*s,2*s,0.3*s);ctx.fill();
+    ctx.font=`${Math.max(16,1.2*s)}px sans-serif`;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('🚏',x1+1*s,roadBot-5*s);
+    const fs=Math.max(16,1.1*s);ctx.font=`bold ${fs}px sans-serif`;const tw=ctx.measureText(L.to).width+12;
+    ctx.fillStyle='rgba(13,40,60,.9)';rr(x1+1*s-tw/2,roadBot-6.6*s-fs-8,tw,fs+8,6);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(L.to,x1+1*s,roadBot-6.6*s-6);
+    // 等車乘客
+    if(S.phase!=='ready'||S.queue.length){ctx.font=`${Math.max(18,1.6*s)}px sans-serif`;S.queue.forEach((q,k)=>ctx.fillText(q,x1+(2.6+k*1.6)*s,H-0.3*s>roadBot+1.8*s?roadBot+1.8*s:H-2))}
+  }
+  // 斑馬線
+  for(const w of S.xw){const x=X(w.pos);if(x<-8*s||x>W+8*s)continue;
+    ctx.fillStyle='#f4f4f4';for(let y=roadTop+0.3*s;y<roadBot-0.4*s;y+=1.2*s)ctx.fillRect(x+0.2*s,y,3.5*s,0.6*s);
+    ctx.fillRect(x-1*s,mid,0.3*s,roadBot-mid);
+    if(w.sp&&!w.done){const y=roadBot+0.5*s-(roadBot-roadTop+2*s)*w.p;ctx.font=`${Math.max(20,2*s)}px sans-serif`;ctx.textAlign='center';ctx.fillText(w.who,x+2*s,y)}
+    if(!w.sp){ctx.font=`${Math.max(20,2*s)}px sans-serif`;ctx.textAlign='center';ctx.fillText(w.who,x+2*s,roadBot+1.8*s)}}
+  // 號誌
+  for(const o of S.lights){const x=X(o.pos);if(x<-10*s||x>W+10*s)continue;const st=lightState(o,S.t);
+    ctx.fillStyle='#fff';ctx.fillRect(x-0.15*s,mid,0.3*s,roadBot-mid);
+    pole(x+1.2*s,roadBot+0.3*s,7*s);
+    const bx=x+1.2*s-2.4*s,by=roadBot-8.2*s;ctx.fillStyle='#222';rr(bx,by,4.8*s,1.6*s,0.3*s);ctx.fill();
+    [['R','#ff3b30'],['Y','#ffcc00'],['G','#34c759']].forEach((c,k)=>{ctx.beginPath();ctx.arc(bx+0.8*s+k*1.6*s,by+0.8*s,0.6*s,0,7);ctx.fillStyle=st===c[0]?c[1]:'#444';ctx.fill()});
+    // 號誌倒數感：路口另一側的橫向車流
+    if(st==='R'&&Math.abs(x-W/2)<W){ctx.font=`${Math.max(18,1.6*s)}px sans-serif`;ctx.textAlign='center';ctx.fillText('🚙',x+5*s,roadTop-0.2*s+((S.t*3)%3)*s)}}
+  // 前車
+  if(S.lead&&S.lead.fade>0){const ld=S.lead,x=X(ld.x-4.5);ctx.globalAlpha=ld.fade;
+    ctx.fillStyle='#d9534f';rr(x,nearLaneY-1.6*s,4.5*s,1.3*s,0.4*s);ctx.fill();rr(x+0.8*s,nearLaneY-2.6*s,2.6*s,1.1*s,0.4*s);ctx.fill();
+    ctx.fillStyle='#bfe3ff';ctx.fillRect(x+1.1*s,nearLaneY-2.4*s,0.9*s,0.7*s);ctx.fillRect(x+2.2*s,nearLaneY-2.4*s,0.9*s,0.7*s);
+    wheel(x+1*s,nearLaneY-0.3*s,0.45*s);wheel(x+3.5*s,nearLaneY-0.3*s,0.45*s);
+    if(ld.gone){ctx.fillStyle='#ffb000';ctx.fillRect(x+4.3*s,nearLaneY-1.4*s,0.3*s,0.4*s)}ctx.globalAlpha=1}
+  // 公車
+  drawBus(X(S.x-12),nearLaneY,s);
+  // 雨
+  if(L.rain){ctx.strokeStyle='rgba(220,235,255,.45)';ctx.lineWidth=1.2;ctx.beginPath();const r=rnd(Math.floor(S.t*20)+7);
+    for(let k=0;k<70;k++){const x=r()*W,y=r()*H;ctx.moveTo(x,y);ctx.lineTo(x-4,y+12)}ctx.stroke()}
+  // 進度條
+  const pw=W-24,py=8;ctx.fillStyle='rgba(8,22,32,.7)';rr(12,py,pw,10,5);ctx.fill();
+  const prog=Math.min(1,Math.max(0,S.x/L.len));ctx.fillStyle='#3ccf8e';rr(12,py,Math.max(10,pw*prog),10,5);ctx.fill();
+  ctx.font='16px sans-serif';ctx.textAlign='center';
+  for(const o of S.lights)ctx.fillText('🚦',12+pw*o.pos/L.len,py+28);
+  for(const w of S.xw)ctx.fillText('🚶',12+pw*w.pos/L.len,py+28);
+  ctx.fillText('🚏',12+pw-6,py+28);
+}
+function shade(c){return c}
+function pole(x,yb,h){ctx.fillStyle='#6b7680';ctx.fillRect(x-0.12*h/5,yb-h,Math.max(2,0.24*h/5),h)}
+function sign(x,y,r,n){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=r*0.25;ctx.strokeStyle='#d22';ctx.stroke();
+  ctx.fillStyle='#111';ctx.font=`bold ${Math.max(12,r*0.95)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n,x,y+1);ctx.textBaseline='alphabetic'}
+function wheel(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle='#1a1a1a';ctx.fill();ctx.beginPath();ctx.arc(x,y,r*0.45,0,7);ctx.fillStyle='#999';ctx.fill()}
+function drawBus(x,y,s){
+  const w=12*s,h=3.1*s,top=y-0.5*s-h;
+  ctx.fillStyle='#f2f2f2';rr(x,top,w,h,0.6*s);ctx.fill();
+  ctx.fillStyle='#1f8a5a';ctx.fillRect(x,top+h*0.62,w,h*0.18);
+  ctx.fillStyle='#24323d';ctx.fillRect(x+0.4*s,top+0.45*s,w-2.6*s,1.1*s);
+  ctx.fillStyle='#9fd3f2';for(let k=0;k<5;k++)ctx.fillRect(x+0.6*s+k*1.85*s,top+0.55*s,1.6*s,0.9*s);
+  // 乘客頭
+  ctx.fillStyle='#6b4a3a';const n=Math.min(5,2+legI);for(let k=0;k<n;k++){ctx.beginPath();ctx.arc(x+1.4*s+k*1.85*s,top+1.25*s,0.28*s,0,7);ctx.fill()}
+  // 前擋與門
+  ctx.fillStyle='#9fd3f2';ctx.fillRect(x+w-1.9*s,top+0.35*s,1.6*s,1.4*s);
+  const dx=x+w-3.4*s;ctx.fillStyle=S.door==='open'?'#24323d':'#b9c4cc';ctx.fillRect(dx,top+0.4*s,1.3*s,h-0.5*s);
+  if(S.door!=='open'){ctx.strokeStyle='#7a8790';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(dx+0.65*s,top+0.4*s);ctx.lineTo(dx+0.65*s,top+h-0.1*s);ctx.stroke()}
+  if(S.rampT>0){ctx.fillStyle='#ffd400';ctx.fillRect(dx-0.3*s,y-0.4*s,1.9*s,0.25*s)}
+  // 路線牌
+  ctx.fillStyle='#111';ctx.fillRect(x+w-4.2*s,top+0.05*s,3.9*s,0.32*s);
+  // 燈
+  ctx.fillStyle='#fff6b0';ctx.fillRect(x+w-0.35*s,top+h-0.9*s,0.35*s,0.4*s);
+  ctx.fillStyle=S.brk?'#ff2a2a':'#7a1d1d';ctx.fillRect(x,top+h-1*s,0.3*s,0.55*s);
+  if(S.brk){ctx.fillStyle='rgba(255,40,40,.3)';ctx.beginPath();ctx.arc(x,top+h-0.7*s,1.1*s,0,7);ctx.fill()}
+  wheel(x+2.3*s,y-0.5*s,0.55*s);wheel(x+w-2.6*s,y-0.5*s,0.55*s);
+}
+
+// ===== HUD =====
+function hud(){
+  if(!S)return;const L=S.L,kmh=Math.round(S.v*3.6),lim=limitAt(S.x);
+  $('spd').textContent=kmh;$('lim').textContent=lim;
+  $('spd').parentNode.classList.toggle('over',kmh>lim+2);
+  const t=S.arrT!=null?S.arrT:S.t,left=L.sched-t;
+  const c=$('clk');c.textContent=left>=0?`剩 ${Math.ceil(left)} 秒`:`誤點 ${Math.floor(-left)} 秒`;c.className=left<0?'late':left<10?'':'ok';
+  const d=L.len-S.x;$('nxt').textContent=`${S.door==='open'?'到站':d>=0?Math.round(d)+' m':'過頭 '+Math.round(-d)+' m'}・${L.to}`;
+  let a='前方暢通',bad=false;
+  const cands=[];
+  for(const o of S.lights){const dd=o.pos-S.x;if(dd>-1&&dd<160){const st=lightState(o,S.t);cands.push([dd,`${st==='G'?'🟢':st==='Y'?'🟡':'🔴'} 號誌 ${Math.max(0,Math.round(dd))} m`,st!=='G'])}}
+  for(const w of S.xw){const dd=w.pos-S.x;if(dd>-1&&dd<120)cands.push([dd,`🚶 斑馬線 ${Math.max(0,Math.round(dd))} m${w.sp&&!w.done?' 有人！':''}`,w.sp&&!w.done])}
+  if(S.lead&&!S.lead.gone){const g=S.lead.x-4.5-S.x;const safe=Math.max(8,kmh/2);cands.push([g-1000,`🚗 前車 ${Math.max(0,Math.round(g))} m（至少 ${Math.round(safe)}）`,g<safe])}
+  if(cands.length){cands.sort((p,q)=>p[0]-q[0]);a=cands[0][1];bad=cands[0][2]}
+  $('ahd').textContent=a;$('ahead').classList.toggle('over',bad);
+  const cf=$('cf');cf.style.width=S.comfort+'%';cf.style.background=S.comfort>70?'#3ccf8e':S.comfort>40?'#ffc94a':'#ff6b6b';
+  $('dTxt').textContent=S.door==='open'?'關門':'開門';
+}
+
+let last=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+  update(dt);
+  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('on')}
+  if(onceT>0)onceT-=dt;
+  draw();hud();requestAnimationFrame(loop)}
+resize();newLeg(0);menu();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

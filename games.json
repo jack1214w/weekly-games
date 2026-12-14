@@ -1,6 +1,30 @@
 {
   "games": [
     {
+      "id": "doodle-creativity",
+      "title": "塗鴉變變變：創意四力挑戰",
+      "emoji": "🎨",
+      "category": "special",
+      "sub": "創造力",
+      "grade": "3–6 年級",
+      "minutes": 12,
+      "players": "單人 或 2–4 人",
+      "mechanic": "繪圖創作＋輪流互評",
+      "date": "2026-12-14",
+      "desc": "把圓形、曲線等簡單圖形用手指畫成各種東西，限時挑戰流暢力、變通力、獨創力、精進力四關，學會先求多、換類別、避開常見點子，再把作品畫得更細緻。",
+      "tags": [
+        "創造力",
+        "流暢力",
+        "變通力",
+        "獨創力",
+        "精進力",
+        "未完成圖形",
+        "繪畫",
+        "合作"
+      ],
+      "path": "games/special/doodle-creativity/"
+    },
+    {
       "id": "sihwei-bus-driver",
       "title": "四維巡迴公車：準點小司機",
       "emoji": "🚌",

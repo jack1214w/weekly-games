@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>塗鴉變變變：創意四力挑戰</title>
+<style>
+:root{--bg:#fff8ef;--ink:#2b2b2b;--muted:#6b6b6b;--card:#ffffff;--pri:#ff7a45;--pri2:#ffb347;--ok:#2e9d5b;--line:#e8dccb;--blue:#3b7ddd}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:17px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#fff;border-bottom:2px solid var(--line);flex:0 0 auto}
+header a{color:var(--blue);text-decoration:none;font-weight:700;min-height:44px;display:flex;align-items:center;padding:0 6px;white-space:nowrap}
+header h1{flex:1;margin:0;font-size:clamp(16px,4vw,20px);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{font:inherit;cursor:pointer;border:none;border-radius:14px;min-height:44px;min-width:44px;touch-action:manipulation}
+.icon-btn{background:#f3ebe0;font-size:20px}
+.big{background:linear-gradient(180deg,var(--pri2),var(--pri));color:#fff;font-weight:800;font-size:20px;padding:12px 28px;box-shadow:0 4px 0 #d8572a}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 #d8572a}
+.sec{background:#fff;border:2px solid var(--line);color:var(--ink);font-weight:700;padding:8px 18px}
+.screen{display:none;flex:1 1 auto;overflow:auto;min-height:0}
+.screen.on{display:flex}
+.center{flex-direction:column;align-items:center;padding:16px;gap:14px}
+.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 3px 12px rgba(120,80,30,.12);width:min(640px,100%)}
+.title-big{font-size:clamp(26px,7vw,40px);margin:4px 0;text-align:center}
+.goal{font-size:18px;text-align:center;color:#8a4b1b;font-weight:700;margin:0}
+ul.how{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+ul.how li{display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+ul.how li b{font-size:24px;line-height:1.2}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.pcount button{background:#fff;border:2px solid var(--line);font-weight:800;padding:6px 14px}
+.pcount button.sel{background:var(--pri);border-color:var(--pri);color:#fff}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;width:100%}
+input[type=text]{font:inherit;font-size:17px;padding:8px 10px;border:2px solid var(--line);border-radius:12px;min-height:44px;width:100%;background:#fff}
+.muted{color:var(--muted);font-size:16px}
+/* game */
+#s-game{display:none;flex-direction:column;padding:8px;gap:8px}
+#s-game.on{display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr auto}
+.info{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:#fff;border-radius:14px;padding:6px 10px}
+.info .rname{font-weight:800}
+.timer{font-weight:900;font-size:22px;font-variant-numeric:tabular-nums;min-width:64px;text-align:center;border-radius:10px;padding:2px 8px;background:#e9f6ee;color:var(--ok)}
+.timer.low{background:#ffe5e0;color:#d63a1f}
+.cw{display:flex;align-items:center;justify-content:center;min-height:240px;min-width:0}
+#pad{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.12);touch-action:none;display:block}
+.panel{display:flex;flex-direction:column;gap:8px;min-width:0}
+.tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.sw.sel{box-shadow:0 0 0 3px var(--ink)}
+.sz{background:#fff;border:2px solid var(--line);display:flex;align-items:center;justify-content:center}
+.sz.sel{border-color:var(--ink)}
+.sz i{display:block;border-radius:50%;background:var(--ink)}
+.cats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.cat{background:#fff;border:2px solid var(--line);padding:4px 10px;font-size:16px}
+.cat.sel{background:#fff1d6;border-color:var(--pri);font-weight:800}
+.cat.used{box-shadow:inset 0 -4px 0 #ffd2b8}
+.hint{font-size:16px;color:#8a4b1b;text-align:center;min-height:22px}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.strip{display:flex;gap:6px;overflow-x:auto;min-height:0;padding-bottom:2px}
+.strip canvas{width:48px;height:48px;border-radius:8px;background:#fff;border:2px solid var(--line);flex:0 0 auto}
+@media (min-aspect-ratio:1/1) and (min-width:700px){
+  #s-game.on{grid-template-columns:1fr minmax(280px,340px);grid-template-rows:auto 1fr}
+  #s-game .info{grid-column:1/3}
+  .panel{overflow:auto}
+}
+/* review */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;width:100%}
+.th{background:#fff;border:3px solid var(--line);border-radius:14px;padding:6px;text-align:center;font-size:16px;position:relative}
+.th canvas{width:100%;aspect-ratio:1/1;display:block;border-radius:8px}
+.th.off{opacity:.45;border-style:dashed}
+.th.off::after{content:"不算";position:absolute;top:8px;right:8px;background:#d63a1f;color:#fff;border-radius:8px;padding:0 6px;font-weight:800}
+.tag{display:inline-block;border-radius:8px;padding:0 6px;font-weight:800;font-size:15px}
+.tag.c{background:#eee;color:#555}.tag.r{background:#fff1d6;color:#c2410c}
+.score{font-size:22px;font-weight:900;text-align:center}
+.bars{display:grid;gap:8px;width:100%}
+.bar{display:grid;grid-template-columns:88px 1fr 70px;align-items:center;gap:8px;font-weight:700}
+.stars{letter-spacing:2px;color:#f4a100;font-size:20px;white-space:nowrap}
+.board{width:100%;border-collapse:collapse;font-size:16px}
+.board td,.board th{border-bottom:1px solid var(--line);padding:6px;text-align:center}
+.badge{font-size:44px;text-align:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;max-width:90vw;text-align:center}
+#toast.on{opacity:.95}
+.mini{width:120px;height:120px;background:#fff;border-radius:14px;border:2px solid var(--line)}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <a href="../../../">← 遊戲目錄</a>
+  <h1>🎨 塗鴉變變變</h1>
+  <button class="icon-btn" id="mute" aria-label="音效開關">🔇</button>
+</header>
+
+<!-- 開始畫面 -->
+<section class="screen center on" id="s-start">
+  <div class="card">
+    <div class="title-big">🎨 塗鴉變變變</div>
+    <p class="goal">把簡單的圖形變成各種東西，練出創造力的四種超能力！</p>
+  </div>
+  <div class="card">
+    <ul class="how">
+      <li><b>💧</b><span><b style="font-size:17px">流暢力</b>：同一個圓，畫出越多不同的東西越好。</span></li>
+      <li><b>🔀</b><span><b style="font-size:17px">變通力</b>：換個類別想，動物、食物、交通工具……每張都不一樣。</span></li>
+      <li><b>✨</b><span><b style="font-size:17px">獨創力</b>：避開大家常想到的，少見的點子分數最高。</span></li>
+      <li><b>🔍</b><span><b style="font-size:17px">精進力</b>：只畫一張，加上細節、顏色和背景。</span></li>
+      <li><b>👆</b><span>用手指在白板上畫，選類別、按「完成這張」。1–4 人可以輪流用同一台平板。</span></li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="row pcount" id="pcount"><span style="font-weight:700">玩家人數：</span></div>
+    <div class="names" id="names" style="margin-top:10px"></div>
+    <p class="muted" id="best" style="text-align:center;margin:10px 0 0"></p>
+  </div>
+  <div class="row">
+    <button class="big" id="btn-start">開始挑戰 ▶</button>
+    <button class="sec" id="btn-resume" style="display:none">繼續上次進度</button>
+  </div>
+</section>
+
+<!-- 回合說明 -->
+<section class="screen center" id="s-intro">
+  <div class="card" style="text-align:center">
+    <div id="i-round" class="muted"></div>
+    <div class="title-big" id="i-title"></div>
+    <p class="goal" id="i-goal"></p>
+  </div>
+  <div class="card row" style="flex-wrap:nowrap;gap:16px;justify-content:flex-start">
+    <canvas class="mini" id="i-shape" width="240" height="240"></canvas>
+    <div>
+      <div id="i-who" style="font-weight:800;font-size:20px;margin-bottom:6px"></div>
+      <div id="i-tip" style="line-height:1.55"></div>
+    </div>
+  </div>
+  <button class="big" id="btn-go">我準備好了，開始畫！</button>
+</section>
+
+<!-- 遊戲 -->
+<section class="screen" id="s-game">
+  <div class="info">
+    <span class="rname" id="g-round"></span>
+    <span id="g-who"></span>
+    <span id="g-count"></span>
+    <span class="timer" id="g-timer">60</span>
+  </div>
+  <div class="cw" id="cw"><canvas id="pad"></canvas></div>
+  <div class="panel">
+    <div class="tools" id="colors"></div>
+    <div class="tools" id="sizes"></div>
+    <div class="cats" id="cats"></div>
+    <input type="text" id="g-title" maxlength="12" placeholder="幫作品取名字（可不填）">
+    <div class="hint" id="g-hint"></div>
+    <div class="acts">
+      <button class="sec" id="btn-undo">↶ 復原</button>
+      <button class="sec" id="btn-clear">🗑 清除</button>
+      <button class="big" id="btn-done" style="font-size:18px;padding:10px 18px">完成這張 ✓</button>
+    </div>
+    <div class="strip" id="strip"></div>
+    <div class="acts"><button class="sec" id="btn-end" style="font-size:16px">我畫完了，結束這回合</button></div>
+  </div>
+</section>
+
+<!-- 檢查與計分 -->
+<section class="screen center" id="s-review">
+  <div class="card" style="text-align:center">
+    <div class="title-big" id="r-title" style="font-size:28px"></div>
+    <div class="muted" id="r-help"></div>
+  </div>
+  <div class="gal" id="r-gal" style="width:min(640px,100%)"></div>
+  <div class="card">
+    <div class="score" id="r-score"></div>
+    <div id="r-detail" style="line-height:1.6;margin-top:6px"></div>
+  </div>
+  <button class="big" id="btn-confirm">確認分數 ▶</button>
+</section>
+
+<!-- 回合結果 -->
+<section class="screen center" id="s-round">
+  <div class="card">
+    <div class="title-big" id="o-title" style="font-size:28px"></div>
+    <div id="o-body"></div>
+  </div>
+  <button class="big" id="btn-next">下一回合 ▶</button>
+</section>
+
+<!-- 結束畫面 -->
+<section class="screen center" id="s-final">
+  <div class="card" style="text-align:center">
+    <div class="title-big">🏆 創意四力成績單</div>
+    <div class="muted" id="f-team"></div>
+  </div>
+  <div id="f-list" style="display:grid;gap:12px;width:min(640px,100%)"></div>
+  <div class="card">
+    <b>🪞 想一想：</b>
+    <ul style="margin:6px 0 0;padding-left:22px;line-height:1.6">
+      <li>哪一種力對你最難？你卡住的時候用了什麼方法？</li>
+      <li>「先想很多，再挑特別的」——下次可以怎麼用在作文或發明上？</li>
+    </ul>
+  </div>
+  <div class="row">
+    <button class="big" id="btn-again">再玩一次 🔁</button>
+    <button class="sec" id="btn-home">回到開始畫面</button>
+  </div>
+</section>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='wg-doodle-creativity-';
+function load(k,d){try{var v=localStorage.getItem(KEY+k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));}catch(e){}}
+function del(k){try{localStorage.removeItem(KEY+k);}catch(e){}}
+var $=function(id){return document.getElementById(id);};
+
+/* ---------- 資料 ---------- */
+var CATS=[{k:'動物',e:'🐾'},{k:'人物',e:'🧑'},{k:'食物',e:'🍎'},{k:'交通',e:'🚗'},{k:'建築',e:'🏠'},{k:'自然',e:'🌳'},{k:'物品',e:'🧸'},{k:'想像',e:'🦄'}];
+function catE(k){for(var i=0;i<CATS.length;i++)if(CATS[i].k===k)return CATS[i].e+k;return '未分類';}
+var SHAPES={
+ circle:{name:'圓形'},
+ squiggle:{name:'S 形曲線'},
+ twoCircles:{name:'兩個圓',common:['人物','物品','交通'],ex:'眼睛、眼鏡、腳踏車'},
+ triangle:{name:'三角形',common:['建築','食物','自然'],ex:'屋頂、三明治、山'},
+ lollipop:{name:'圓加一條線',common:['食物','物品','自然'],ex:'棒棒糖、氣球、花'},
+ cup:{name:'U 形',common:['物品','人物','食物'],ex:'杯子、笑臉、碗'},
+ square:{name:'正方形'},
+ halfCircle:{name:'半圓'}
+};
+var ROUNDS=[
+ {key:'flu',name:'流暢力',icon:'💧',time:60,max:20,needCat:false,dup:true,pool:['circle'],
+  goal:'同一個圓形，畫出越多不同的東西越好！',
+  tip:'先求「多」，不用畫得很漂亮。<br>想不到時，把圓放大縮小、放在不同地方想想看。'},
+ {key:'flex',name:'變通力',icon:'🔀',time:75,max:20,needCat:true,dup:true,pool:['squiggle'],
+  goal:'把這條曲線變成「不同類別」的東西，每張都要選類別。',
+  tip:'類別越多分數越高！<br>畫完一隻動物，下一張試試食物、建築或交通工具。'},
+ {key:'orig',name:'獨創力',icon:'✨',time:70,max:3,needCat:true,dup:false,pool:['twoCircles','triangle','lollipop','cup'],
+  goal:'最多畫 3 張，畫出別人想不到的點子！',
+  tip:'大家常畫的類別得 1 分，少見的類別得 3 分。<br>第一個想到的，通常也是別人想到的——試試你的第三個點子！'},
+ {key:'elab',name:'精進力',icon:'🔍',time:80,max:1,needCat:false,dup:false,pool:['square','halfCircle'],
+  goal:'只畫一張，把它畫得越豐富越好！',
+  tip:'加上花紋、表情、背景、換顏色、用粗筆塗滿……<br>細節越多，作品越有生命。'}
+];
+var COLORS=['#222222','#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#6d4c41'];
+var SIZES=[0.008,0.018,0.05];
+var PCOL=['#ff7a45','#3b7ddd','#2e9d5b','#a64dc9'];
+var BADGES={flu:['💧','點子噴泉'],flex:['🔀','百變魔術師'],orig:['✨','奇想發明家'],elab:['🔍','細節雕刻師']};
+
+/* ---------- 音效（預設靜音） ---------- */
+var muted=load('muted',true),actx=null;
+function upMute(){$('mute').textContent=muted?'🔇':'🔊';}
+upMute();
+$('mute').addEventListener('click',function(){muted=!muted;save('muted',muted);upMute();if(!muted)beep(660,.12);});
+function beep(f,d,type){
+ if(muted)return;
+ try{
+  if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+  var o=actx.createOscillator(),g=actx.createGain();
+  o.type=type||'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(.15,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);
+  o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d+.02);
+ }catch(e){}
+}
+function chime(){beep(523,.1);setTimeout(function(){beep(784,.15);},90);}
+
+var toastT=0;
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on');},1800);}
+
+function show(id){
+ var s=document.querySelectorAll('.screen');
+ for(var i=0;i<s.length;i++)s[i].classList.toggle('on',s[i].id===id);
+ if(id==='s-game')setTimeout(layout,0);
+}
+
+/* ---------- 繪圖 ---------- */
+function drawShape(ctx,key,S){
+ ctx.save();ctx.strokeStyle='#9aa3b2';ctx.lineWidth=Math.max(2,S*0.012);ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.beginPath();
+ if(key==='circle'){ctx.arc(.5*S,.5*S,.17*S,0,Math.PI*2);}
+ else if(key==='squiggle'){ctx.moveTo(.36*S,.68*S);ctx.bezierCurveTo(.2*S,.55*S,.62*S,.5*S,.5*S,.42*S);ctx.bezierCurveTo(.4*S,.35*S,.55*S,.28*S,.66*S,.33*S);}
+ else if(key==='twoCircles'){ctx.arc(.38*S,.5*S,.1*S,0,Math.PI*2);ctx.moveTo(.72*S,.5*S);ctx.arc(.62*S,.5*S,.1*S,0,Math.PI*2);}
+ else if(key==='triangle'){ctx.moveTo(.5*S,.33*S);ctx.lineTo(.32*S,.65*S);ctx.lineTo(.68*S,.65*S);ctx.closePath();}
+ else if(key==='lollipop'){ctx.arc(.5*S,.4*S,.12*S,0,Math.PI*2);ctx.moveTo(.5*S,.52*S);ctx.lineTo(.5*S,.75*S);}
+ else if(key==='cup'){ctx.moveTo(.36*S,.38*S);ctx.quadraticCurveTo(.36*S,.68*S,.5*S,.68*S);ctx.quadraticCurveTo(.64*S,.68*S,.64*S,.38*S);}
+ else if(key==='square'){ctx.rect(.38*S,.38*S,.24*S,.24*S);}
+ else if(key==='halfCircle'){ctx.arc(.5*S,.58*S,.16*S,Math.PI,0);ctx.closePath();}
+ ctx.stroke();ctx.restore();
+}
+function drawStroke(ctx,st,S){
+ ctx.strokeStyle=st.c;ctx.fillStyle=st.c;ctx.lineWidth=Math.max(1.5,st.w*S);ctx.lineCap='round';ctx.lineJoin='round';
+ var p=st.p;
+ if(p.length===1){ctx.beginPath();ctx.arc(p[0][0]*S,p[0][1]*S,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();return;}
+ ctx.beginPath();ctx.moveTo(p[0][0]*S,p[0][1]*S);
+ for(var i=1;i<p.length;i++)ctx.lineTo(p[i][0]*S,p[i][1]*S);
+ ctx.stroke();
+}
+function render(cv,shape,strokes,px){
+ var ctx=cv.getContext('2d');var S=px;
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+ ctx.setTransform(cv.width/S,0,0,cv.height/S,0,0);
+ drawShape(ctx,shape,S);
+ for(var i=0;i<strokes.length;i++)drawStroke(ctx,strokes[i],S);
+}
+function thumb(d,size){var c=document.createElement('canvas');c.width=size;c.height=size;render(c,d.shape,d.strokes,size);return c;}
+
+var pad=$('pad'),pctx=pad.getContext('2d'),padS=300,dpr=1;
+function layout(){
+ if(!$('s-game').classList.contains('on'))return;
+ var cw=$('cw');var w=cw.clientWidth-4,h=cw.clientHeight-4;
+ var s=Math.floor(Math.min(w,h>=240?h:w));
+ s=Math.max(200,Math.min(s,900));
+ dpr=Math.min(window.devicePixelRatio||1,3);
+ padS=s;pad.style.width=s+'px';pad.style.height=s+'px';
+ pad.width=Math.round(s*dpr);pad.height=Math.round(s*dpr);
+ redraw();
+}
+function redraw(){if(G&&G.cur)render(pad,G.shape,G.cur.strokes,padS);}
+window.addEventListener('resize',layout);
+window.addEventListener('orientationchange',function(){setTimeout(layout,200);});
+
+var drawing=null;
+function pos(e){var r=pad.getBoundingClientRect();return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))];}
+pad.addEventListener('pointerdown',function(e){
+ if(!G||!G.running)return;
+ e.preventDefault();try{pad.setPointerCapture(e.pointerId);}catch(_){}
+ drawing={c:G.color,w:G.size,p:[pos(e)],id:e.pointerId};
+ G.cur.strokes.push(drawing);
+ pctx.setTransform(dpr,0,0,dpr,0,0);drawStroke(pctx,drawing,padS);
+});
+pad.addEventListener('pointermove',function(e){
+ if(!drawing||e.pointerId!==drawing.id)return;
+ e.preventDefault();
+ var evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];if(!evs.length)evs=[e];
+ pctx.setTransform(dpr,0,0,dpr,0,0);
+ for(var i=0;i<evs.length;i++){
+  var q=pos(evs[i]),l=drawing.p[drawing.p.length-1];
+  if(Math.abs(q[0]-l[0])+Math.abs(q[1]-l[1])<0.003)continue;
+  drawing.p.push(q);
+  pctx.strokeStyle=drawing.c;pctx.lineWidth=Math.max(1.5,drawing.w*padS);pctx.lineCap='round';
+  pctx.beginPath();pctx.moveTo(l[0]*padS,l[1]*padS);pctx.lineTo(q[0]*padS,q[1]*padS);pctx.stroke();
+ }
+});
+function endDraw(e){if(drawing&&e.pointerId===drawing.id){drawing=null;updHint();}}
+pad.addEventListener('pointerup',endDraw);pad.addEventListener('pointercancel',endDraw);
+
+function inkLen(strokes){var L=0;for(var i=0;i<strokes.length;i++){var p=strokes[i].p;for(var j=1;j<p.length;j++)L+=Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]);}return L;}
+function hasInk(strokes){return strokes.length>=3||inkLen(strokes)>=0.25;}
+
+/* 精進力分析：筆畫、顏色、覆蓋面積 */
+function elabStats(strokes){
+ var N=20,cells={},cols={};
+ for(var i=0;i<strokes.length;i++){
+  var st=strokes[i],p=st.p;cols[st.c]=1;
+  var r=st.w>=0.04?1:0;
+  for(var j=0;j<p.length;j++){
+   var a=p[j],b=p[j+1]||a,n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/0.02));
+   for(var k=0;k<n;k++){
+    var x=Math.floor((a[0]+(b[0]-a[0])*k/n)*N),y=Math.floor((a[1]+(b[1]-a[1])*k/n)*N);
+    for(var dx=-r;dx<=r;dx++)for(var dy=-r;dy<=r;dy++){var X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<N&&Y<N)cells[X+','+Y]=1;}
+   }
+  }
+ }
+ var nS=strokes.length,nC=Object.keys(cols).length,cov=Object.keys(cells).length/(N*N);
+ var sS=Math.min(30,Math.round(nS*1.5)),sC=Math.min(30,nC*6),sV=Math.min(40,Math.round(cov*100));
+ return {n:nS,c:nC,cov:cov,sS:sS,sC:sC,sV:sV,total:sS+sC+sV};
+}
+
+/* ---------- 工具列 ---------- */
+function buildTools(){
+ var c=$('colors');c.innerHTML='';
+ COLORS.forEach(function(col){var b=document.createElement('button');b.className='sw';b.style.background=col;b.setAttribute('aria-label','顏色');
+  b.addEventListener('click',function(){G.color=col;selTools();});c.appendChild(b);});
+ var s=$('sizes');s.innerHTML='';
+ ['細','中','粗'].forEach(function(nm,i){var b=document.createElement('button');b.className='sz';b.setAttribute('aria-label',nm+'筆');
+  var d=document.createElement('i');var px=[5,10,20][i];d.style.width=px+'px';d.style.height=px+'px';b.appendChild(d);
+  b.addEventListener('click',function(){G.size=SIZES[i];selTools();});s.appendChild(b);});
+ var k=$('cats');k.innerHTML='';
+ CATS.forEach(function(ct){var b=document.createElement('button');b.className='cat';b.textContent=ct.e+ct.k;b.dataset.k=ct.k;
+  b.addEventListener('click',function(){G.cur.cat=(G.cur.cat===ct.k?null:ct.k);selCats();updHint();beep(880,.05);});k.appendChild(b);});
+}
+function selTools(){
+ var a=$('colors').children;for(var i=0;i<a.length;i++)a[i].classList.toggle('sel',COLORS[i]===G.color);
+ var b=$('sizes').children;for(i=0;i<b.length;i++){b[i].classList.toggle('sel',SIZES[i]===G.size);b[i].firstChild.style.background=G.color;}
+}
+function selCats(){
+ var used={};G.drawings.forEach(function(d){if(d.cat)used[d.cat]=1;});
+ var a=$('cats').children;for(var i=0;i<a.length;i++){a[i].classList.toggle('sel',a[i].dataset.k===G.cur.cat);a[i].classList.toggle('used',!!used[a[i].dataset.k]);}
+}
+
+/* ---------- 遊戲流程 ---------- */
+var G=null,timerId=0;
+var pc=load('pc',1),pnames=load('names',['','','','']);
+function buildStart(){
+ var box=$('pcount');while(box.children.length>1)box.removeChild(box.lastChild);
+ [1,2,3,4].forEach(function(n){var b=document.createElement('button');b.textContent=n===1?'1 人':n+' 人';b.classList.toggle('sel',n===pc);
+  b.addEventListener('click',function(){pc=n;save('pc',pc);buildStart();});box.appendChild(b);});
+ var nm=$('names');nm.innerHTML='';
+ for(var i=0;i<pc;i++){(function(i){var inp=document.createElement('input');inp.type='text';inp.maxLength=8;inp.placeholder='玩家'+(i+1)+' 名字';inp.value=pnames[i]||'';
+  inp.addEventListener('input',function(){pnames[i]=inp.value.trim();save('names',pnames);});nm.appendChild(inp);})(i);}
+ var best=load('best',null);
+ $('best').textContent=best?('最佳紀錄：'+best.name+' '+best.pts+' 分（'+best.date+'）'):'還沒有紀錄，來創造第一個吧！';
+ $('btn-resume').style.display=load('state',null)?'':'none';
+}
+function newGame(){
+ var players=[];
+ for(var i=0;i<pc;i++)players.push({name:(pnames[i]||('玩家'+(i+1))),col:PCOL[i],pts:{},stars:{},origCats:[],origRaw:0});
+ G={n:pc,players:players,r:0,t:0,shapes:ROUNDS.map(function(R){return R.pool[Math.floor(Math.random()*R.pool.length)];}),color:COLORS[0],size:SIZES[1]};
+ saveState();showIntro();
+}
+function saveState(){save('state',{n:G.n,players:G.players,r:G.r,t:G.t,shapes:G.shapes});}
+function resume(){
+ var s=load('state',null);if(!s){newGame();return;}
+ G={n:s.n,players:s.players,r:s.r,t:s.t,shapes:s.shapes,color:COLORS[0],size:SIZES[1]};
+ if(G.r>=ROUNDS.length){showFinal();return;}
+ showIntro();
+}
+function R(){return ROUNDS[G.r];}
+function P(){return G.players[G.t];}
+
+function showIntro(){
+ var Rd=R();G.shape=G.shapes[G.r];
+ $('i-round').textContent='第 '+(G.r+1)+' / 4 回合';
+ $('i-title').textContent=Rd.icon+' '+Rd.name;
+ $('i-goal').textContent=Rd.goal;
+ $('i-who').innerHTML=G.n>1?('<span style="color:'+P().col+'">'+esc(P().name)+'</span> 上場！'):'限時 '+Rd.time+' 秒';
+ var tip=Rd.tip;if(G.n>1)tip='請把平板交給 '+esc(P().name)+'。限時 '+Rd.time+' 秒。<br>'+tip;
+ $('i-tip').innerHTML=tip+'<br><span class="muted">基本圖形：'+SHAPES[G.shape].name+'</span>';
+ render($('i-shape'),G.shape,[],240);
+ show('s-intro');
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+function startTurn(){
+ G.drawings=[];G.remaining=R().time;G.running=true;
+ newSheet();
+ $('g-round').textContent=R().icon+' '+R().name;
+ $('g-who').innerHTML=G.n>1?'<b style="color:'+P().col+'">'+esc(P().name)+'</b>':'';
+ $('btn-done').textContent=R().max===1?'完成作品 ✓':'完成這張 ✓';
+ $('btn-end').style.display=R().max===1?'none':'';
+ $('cats').style.display=(R().needCat||R().key==='flu')?'':'none';
+ selTools();show('s-game');tick();
+ clearInterval(timerId);var last=performance.now();
+ timerId=setInterval(function(){var now=performance.now(),dt=(now-last)/1000;last=now;if(document.hidden||!G.running)return;
+  var before=Math.ceil(G.remaining);G.remaining-=dt;var after=Math.ceil(G.remaining);
+  if(after!==before&&after<=5&&after>0)beep(440,.06,'square');
+  tick();if(G.remaining<=0)endTurn();},200);
+ beep(660,.1);
+}
+function tick(){var t=$('g-timer');var v=Math.max(0,Math.ceil(G.remaining));t.textContent=v+' 秒';t.classList.toggle('low',v<=10);
+ var c=G.drawings.length;$('g-count').textContent=R().max===1?'':('已完成 '+c+(R().max<20?' / '+R().max:'')+' 張');}
+function newSheet(){G.cur={strokes:[],cat:null,shape:G.shape};$('g-title').value='';selCats();redraw();updHint();renderStrip();}
+function renderStrip(){var s=$('strip');s.innerHTML='';G.drawings.forEach(function(d){s.appendChild(thumb(d,96));});}
+function updHint(){
+ var h='',Rd=R();
+ if(!G.cur.strokes.length)h='在圖形上加幾筆，變成一個東西吧！';
+ else if(Rd.key==='flex'){
+  var used={};G.drawings.forEach(function(d){if(d.cat)used[d.cat]=1;});
+  if(!G.cur.cat)h='這張是哪一類？選一個類別。';
+  else if(used[G.cur.cat])h='「'+G.cur.cat+'」用過了，換個類別分數更高喔！';
+  else h='新類別！+2 分';
+ }else if(Rd.key==='orig'){
+  var sh=SHAPES[G.shape];
+  if(!G.cur.cat)h='選一個類別。大家常畫：'+sh.ex;
+  else if(sh.common.indexOf(G.cur.cat)>=0)h='「'+G.cur.cat+'」是常見想法（1 分），還能更特別嗎？';
+  else h='少見的想法！（3 分）';
+ }else if(Rd.key==='elab'){
+  var st=elabStats(G.cur.strokes);h='筆畫 '+st.n+'・顏色 '+st.c+'・塗滿 '+Math.round(st.cov*100)+'%';
+ }else h='畫好就按「完成這張」，馬上換下一張！';
+ $('g-hint').textContent=h;
+}
+function finishSheet(auto){
+ if(!G.running)return;
+ var Rd=R();
+ if(!hasInk(G.cur.strokes)){if(!auto)toast('再多畫幾筆吧！');return false;}
+ if(Rd.needCat&&!G.cur.cat&&!auto){toast('請先選一個類別');return false;}
+ G.cur.title=$('g-title').value.trim().slice(0,12);
+ G.drawings.push(G.cur);chime();
+ if(G.drawings.length>=Rd.max){endTurn();return true;}
+ newSheet();tick();
+ if(Rd.key==='flu'&&G.drawings.length%3===0)toast('好快！已經 '+G.drawings.length+' 張了 💧');
+ return true;
+}
+function endTurn(){
+ if(!G.running)return;
+ if(G.cur.strokes.length&&hasInk(G.cur.strokes)){G.cur.title=$('g-title').value.trim().slice(0,12);G.drawings.push(G.cur);}
+ G.running=false;clearInterval(timerId);drawing=null;
+ G.drawings.forEach(function(d){d.off=false;});
+ beep(392,.2,'triangle');
+ showReview();
+}
+
+/* ---------- 計分 ---------- */
+function stars(key,v){var T={flu:[1,3,5,7,9],flex:[1,2,3,5,6],orig:[1,3,5,7,9],elab:[15,30,45,60,75]}[key];var s=0;for(var i=0;i<5;i++)if(v>=T[i])s=i+1;return s;}
+function starStr(n){return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);}
+function calcTurn(){
+ var Rd=R(),ds=G.drawings.filter(function(d){return !d.off;});
+ var o={key:Rd.key};
+ if(Rd.key==='flu'){o.pts=ds.length;o.metric=ds.length;o.text='有效作品 '+ds.length+' 張，每張 1 分。';}
+ else if(Rd.key==='flex'){
+  var u={};ds.forEach(function(d){if(d.cat)u[d.cat]=1;});var k=Object.keys(u).length;
+  o.pts=ds.length+k*2;o.metric=k;o.text='作品 '+ds.length+' 張（各 1 分）＋ 不同類別 '+k+' 種（各 2 分）'+(k?'：'+Object.keys(u).map(catE).join('、'):'');
+ }else if(Rd.key==='orig'){
+  var sh=SHAPES[G.shape],p=0,lines=[];
+  ds.forEach(function(d){var c=!d.cat||sh.common.indexOf(d.cat)>=0;var v=c?1:3;p+=v;});
+  o.pts=p;o.metric=p;o.cats=ds.map(function(d){return d.cat;}).filter(Boolean);
+  o.text='常見類別 1 分、少見類別 3 分。這個圖形大家常畫：'+sh.ex+'。'+(G.n>1?'<br>等大家都畫完，還會比對：只有你想到的類別，每張再 +1 分！':'');
+ }else{
+  var st=elabStats(ds[0]?ds[0].strokes:[]);
+  o.pts=Math.round(st.total/10);o.metric=st.total;
+  var weak=[];if(st.sS<20)weak.push('多加一些小細節（花紋、表情、配件）');if(st.sC<24)weak.push('多用幾種顏色');if(st.sV<25)weak.push('畫上背景或用粗筆塗色');
+  o.text='細節筆畫 '+st.n+' 筆：'+st.sS+'/30<br>使用顏色 '+st.c+' 種：'+st.sC+'/30<br>畫面豐富度 '+Math.round(st.cov*100)+'%：'+st.sV+'/40<br>精進分數 <b>'+st.total+'</b> / 100（換算 '+o.pts+' 分）'+(weak.length?'<br>💡 下次可以：'+weak.join('、'):'<br>🌟 細節滿滿，太厲害了！');
+ }
+ return o;
+}
+function showReview(){
+ var Rd=R();
+ $('r-title').textContent=Rd.icon+' '+Rd.name+(G.n>1?'｜'+P().name:'')+' 完成！';
+ $('r-help').textContent=Rd.dup?'誠實檢查：如果有兩張幾乎一樣，點一下其中一張設為「不算」。':(Rd.key==='orig'?'看看你的點子是常見還是少見？':'來看看你的作品有多豐富！');
+ var g=$('r-gal');g.innerHTML='';
+ if(!G.drawings.length){g.innerHTML='<div class="card" style="text-align:center">這回合沒有完成的作品，下一回合加油！</div>';}
+ G.drawings.forEach(function(d){
+  var el=document.createElement('div');el.className='th';el.appendChild(thumb(d,240));
+  var lab=document.createElement('div');var tag='';
+  if(Rd.key==='orig'){var c=!d.cat||SHAPES[G.shape].common.indexOf(d.cat)>=0;tag='<span class="tag '+(c?'c':'r')+'">'+(c?'常見 1 分':'少見 3 分')+'</span> ';}
+  lab.innerHTML=tag+(d.cat?catE(d.cat):'')+(d.title?'<br>「'+esc(d.title)+'」':'');el.appendChild(lab);
+  if(Rd.dup){el.setAttribute('role','button');el.addEventListener('click',function(){d.off=!d.off;el.classList.toggle('off',d.off);upd();});}
+  g.appendChild(el);
+ });
+ function upd(){var o=calcTurn();G.turnRes=o;$('r-score').textContent='本回合 '+o.pts+' 分';$('r-detail').innerHTML=o.text;}
+ upd();
+ $('btn-confirm').textContent=(G.t<G.n-1)?'確認，換下一位 ▶':'確認分數 ▶';
+ show('s-review');
+}
+function confirmTurn(){
+ var o=G.turnRes,p=P();
+ p.pts[o.key]=o.pts;
+ if(o.key==='orig'){p.origCats=o.cats;p.origRaw=o.pts;}
+ else p.stars[o.key]=stars(o.key,o.metric);
+ G.t++;
+ if(G.t<G.n){saveState();showIntro();}
+ else roundEnd();
+}
+function roundEnd(){
+ var Rd=R(),body='';
+ if(Rd.key==='orig'){
+  G.players.forEach(function(p,i){
+   var bonus=0;
+   if(G.n>1){p.origCats.forEach(function(c){var other=G.players.some(function(q,j){return j!==i&&q.origCats.indexOf(c)>=0;});if(!other)bonus++;});}
+   p.origBonus=bonus;p.pts.orig=p.origRaw+bonus;p.stars.orig=stars('orig',p.pts.orig);
+  });
+ }
+ body='<table class="board"><tr><th>玩家</th><th>分數</th><th>'+Rd.name+'</th></tr>';
+ G.players.forEach(function(p){
+  body+='<tr><td style="color:'+p.col+';font-weight:800">'+esc(p.name)+'</td><td>'+p.pts[Rd.key]+(Rd.key==='orig'&&p.origBonus?'（含獨家 +'+p.origBonus+'）':'')+'</td><td class="stars">'+starStr(p.stars[Rd.key]||0)+'</td></tr>';
+ });
+ body+='</table>';
+ var tips={flu:'流暢力＝在短時間內想出「很多」點子。點子多，才有機會挑到好點子！',
+  flex:'變通力＝能換角度、換類別思考。卡住時問自己：「如果它是吃的？是會動的？」',
+  orig:'獨創力＝想到別人沒想到的。先把常見答案寫完，後面的點子往往最特別。',
+  elab:'精進力＝把點子補充得更完整、更細緻。好作品常常是一改再改出來的。'};
+ body+='<p style="line-height:1.6;margin:10px 0 0">💡 '+tips[Rd.key]+'</p>';
+ $('o-title').textContent=Rd.icon+' '+Rd.name+' 回合結果';
+ $('o-body').innerHTML=body;
+ G.r++;G.t=0;
+ $('btn-next').textContent=G.r<ROUNDS.length?'下一回合 ▶':'看成績單 🏆';
+ saveState();
+ show('s-round');
+}
+function showFinal(){
+ del('state');
+ var list=$('f-list');list.innerHTML='';var team=0,bestP=null;
+ G.players.forEach(function(p){
+  var tot=0;ROUNDS.forEach(function(Rd){tot+=p.pts[Rd.key]||0;});team+=tot;p.total=tot;
+  if(!bestP||tot>bestP.total)bestP=p;
+  var top='flu',tv=-1;ROUNDS.forEach(function(Rd){var s=p.stars[Rd.key]||0;if(s>tv){tv=s;top=Rd.key;}});
+  var low='flu',lv=9;ROUNDS.forEach(function(Rd){var s=p.stars[Rd.key]||0;if(s<lv){lv=s;low=Rd.key;}});
+  var bd=BADGES[top];
+  var h='<div class="card"><div class="badge">'+bd[0]+'</div><div style="text-align:center;font-weight:900;font-size:20px;color:'+p.col+'">'+esc(p.name)+'：'+bd[1]+'</div>';
+  h+='<div class="score">總分 '+tot+' 分</div><div class="bars" style="margin-top:8px">';
+  ROUNDS.forEach(function(Rd){h+='<div class="bar"><span>'+Rd.icon+' '+Rd.name+'</span><span class="stars">'+starStr(p.stars[Rd.key]||0)+'</span><span>'+(p.pts[Rd.key]||0)+' 分</span></div>';});
+  h+='</div><p class="muted" style="margin:8px 0 0">最強的是「'+ROUNDS.filter(function(x){return x.key===top;})[0].name+'」，下次可以多練「'+ROUNDS.filter(function(x){return x.key===low;})[0].name+'」。</p></div>';
+  list.insertAdjacentHTML('beforeend',h);
+ });
+ $('f-team').textContent=G.n>1?('全隊合計 '+team+' 分，大家的點子加起來就是創意寶庫！'):'四種創造力都練過一輪了！';
+ var best=load('best',null);
+ if(bestP&&(!best||bestP.total>best.pts)){var d=new Date();save('best',{name:bestP.name,pts:bestP.total,date:(d.getMonth()+1)+'/'+d.getDate()});toast('🎉 新紀錄！');}
+ chime();
+ show('s-final');
+}
+
+/* ---------- 按鈕 ---------- */
+$('btn-start').addEventListener('click',function(){beep(660,.1);newGame();});
+$('btn-resume').addEventListener('click',resume);
+$('btn-go').addEventListener('click',startTurn);
+$('btn-done').addEventListener('click',function(){finishSheet(false);});
+$('btn-end').addEventListener('click',function(){
+ if(G.drawings.length===0&&!hasInk(G.cur.strokes)){toast('至少完成一張再結束喔！');return;}
+ endTurn();
+});
+$('btn-undo').addEventListener('click',function(){G.cur.strokes.pop();redraw();updHint();});
+$('btn-clear').addEventListener('click',function(){G.cur.strokes=[];redraw();updHint();});
+$('btn-confirm').addEventListener('click',confirmTurn);
+$('btn-next').addEventListener('click',function(){if(G.r<ROUNDS.length)showIntro();else showFinal();});
+$('btn-again').addEventListener('click',function(){newGame();});
+$('btn-home').addEventListener('click',function(){buildStart();show('s-start');});
+document.addEventListener('keydown',function(e){
+ if(!G||!G.running||e.target.tagName==='INPUT')return;
+ if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('btn-undo').click();}
+ else if(e.key==='Enter'){finishSheet(false);}
+});
+window.addEventListener('beforeunload',function(){if(G&&G.r<ROUNDS.length)saveState();});
+
+buildTools();buildStart();
+})();
+</script>
+</body>
+</html>

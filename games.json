@@ -1,6 +1,30 @@
 {
   "games": [
     {
+      "id": "factor-duel",
+      "title": "因數攻防戰：數字棋盤大對決",
+      "emoji": "🔢",
+      "category": "domain",
+      "sub": "數學",
+      "grade": "4–6 年級",
+      "minutes": 12,
+      "players": "單人 或 2 人",
+      "mechanic": "策略對戰",
+      "date": "2026-12-16",
+      "desc": "點一個數字拿分，它的真因數卻全部送給對手！和電腦棋手或同學對戰五關，學會找因數、認識質數與完全數，並用「真因數和」想出最划算的下一步。",
+      "tags": [
+        "數學",
+        "因數",
+        "倍數",
+        "質數",
+        "合數",
+        "完全數",
+        "策略",
+        "雙人對戰"
+      ],
+      "path": "games/domain/factor-duel/"
+    },
+    {
       "id": "doodle-creativity",
       "title": "塗鴉變變變：創意四力挑戰",
       "emoji": "🎨",

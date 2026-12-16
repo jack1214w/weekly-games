@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>因數攻防戰：數字棋盤大對決</title>
+<style>
+:root{
+  --bg:#f4f1fa;--card:#fff;--ink:#2a2540;--sub:#625b7a;--line:#dcd5ec;
+  --me:#2f6fd6;--mebg:#dde9fc;--op:#e0712a;--opbg:#fde6d6;--ok:#2e9b62;--bad:#cf3f3a;--gold:#e8b21c;--sel:#7b4fd6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;font-size:17px;line-height:1.5;touch-action:manipulation;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+.top a{color:var(--me);text-decoration:none;font-weight:700;min-height:44px;display:flex;align-items:center;padding:0 4px;white-space:nowrap}
+.top .info{font-weight:700;color:var(--sub);font-size:16px;text-align:center;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.iconbtn{min-width:44px;min-height:44px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-size:20px}
+.wrap{max-width:1000px;margin:0 auto;padding:12px 14px 28px}
+.screen{display:none}
+.screen.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(26px,6vw,40px);text-align:center;margin:8px 0 4px}
+h2{font-size:clamp(20px,4.5vw,26px);margin-bottom:8px}
+.goal{text-align:center;color:var(--sub);margin-bottom:14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.how{list-style:none;display:grid;gap:8px}
+.how li{display:flex;gap:10px;align-items:flex-start}
+.how .ic{font-size:24px;line-height:1.2;flex:none;width:32px;text-align:center}
+.big{display:block;width:100%;min-height:56px;border-radius:16px;font-size:20px;font-weight:800;background:var(--sel);color:#fff;margin-top:10px;box-shadow:0 4px 0 #5634a3}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #5634a3}
+.big.alt{background:#fff;color:var(--sel);border:2px solid var(--sel);box-shadow:none}
+.big:disabled{opacity:.45;cursor:default}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lv{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;text-align:left;min-height:96px}
+.lv b{display:block;font-size:18px}
+.lv small{display:block;color:var(--sub);font-size:16px}
+.lv .st{font-size:18px;letter-spacing:2px}
+.lv.lock{opacity:.5}
+.lv.two{border-color:var(--op);background:#fff8f2}
+.example{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.example span{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-weight:800;font-size:20px;background:#eee}
+.example .a{background:var(--mebg);color:var(--me);outline:3px solid var(--me)}
+.example .b{background:var(--opbg);color:var(--op)}
+/* game */
+.scores{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-bottom:10px}
+.sc{border-radius:14px;padding:6px 10px;text-align:center;border:3px solid transparent;transition:border-color .2s}
+.sc.me{background:var(--mebg);color:var(--me)}
+.sc.op{background:var(--opbg);color:var(--op)}
+.sc.turn{border-color:currentColor;box-shadow:0 0 0 3px rgba(123,79,214,.15)}
+.sc .n{font-size:16px;font-weight:700}
+.sc .v{font-size:clamp(26px,7vw,36px);font-weight:900;line-height:1.1}
+.vs{font-weight:900;color:var(--sub)}
+.layout{display:grid;gap:12px}
+@media (min-width:820px) and (orientation:landscape){.layout{grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);align-items:start}}
+@media (min-width:1000px){.layout{grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);align-items:start}}
+.board{display:grid;gap:6px;width:100%;max-width:560px;margin:0 auto}
+.tile{aspect-ratio:1;min-width:44px;min-height:44px;border-radius:12px;background:#fff;border:2px solid var(--line);font-size:clamp(18px,4.6vw,26px);font-weight:900;position:relative;transition:transform .12s,background .2s}
+.tile:active{transform:scale(.94)}
+.tile.prime::after{content:"";position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:#c9bfe0}
+.tile.hidePrime::after{display:none}
+.tile.sel{background:#efe6ff;border-color:var(--sel);outline:3px solid var(--sel);z-index:1}
+.tile.fac{border-color:var(--op);border-style:dashed;background:#fff4ea}
+.tile.fac2{border-color:var(--me);border-style:dashed;background:#eef4ff}
+.tile.hint{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(232,178,28,.55)}}
+.tile.cm{background:var(--mebg);color:var(--me);border-color:var(--mebg)}
+.tile.co{background:var(--opbg);color:var(--op);border-color:var(--opbg)}
+.tile.cm::before,.tile.co::before{position:absolute;left:4px;bottom:1px;font-size:12px;font-weight:700;line-height:1.2}
+.tile.cm::before{content:attr(data-o)}
+.tile.co::before{content:attr(data-o)}
+.tile.dead{color:#b8b2c8}
+.tile.pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.15)}}
+.panel .msg{min-height:84px;font-size:17px}
+.msg .eq{font-size:20px;font-weight:800;margin:4px 0}
+.msg .good{color:var(--ok);font-weight:800}
+.msg .warn{color:var(--bad);font-weight:800}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .big{flex:1;min-width:120px}
+.log{max-height:180px;overflow:auto;font-size:16px;color:var(--sub);list-style:none}
+.log li{padding:3px 0;border-bottom:1px dashed var(--line)}
+.log .m{color:var(--me);font-weight:700}
+.log .o{color:var(--op);font-weight:700}
+.tipbox{background:#fff9e6;border:2px solid #f1d77c;border-radius:14px;padding:10px 12px;font-size:16px}
+.stars{font-size:44px;text-align:center;letter-spacing:6px}
+.result{text-align:center}
+.result .final{font-size:clamp(24px,6vw,34px);font-weight:900;margin:6px 0}
+.quiz{display:grid;gap:8px;margin-top:8px}
+.quiz button{min-height:48px;border-radius:12px;background:#f1edf9;border:2px solid var(--line);font-size:18px;font-weight:700}
+.quiz button.right{background:#dcf3e6;border-color:var(--ok)}
+.quiz button.wrong{background:#fbe1df;border-color:var(--bad)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:16px;color:var(--sub);justify-content:center;margin-top:8px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center;z-index:20}
+.toast.on{opacity:.95}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="../../../">← 遊戲目錄</a>
+  <div class="info" id="topInfo">因數攻防戰</div>
+  <button class="iconbtn" id="muteBtn" aria-label="音效開關">🔇</button>
+</div>
+
+<div class="wrap">
+<!-- 開始畫面 -->
+<section class="screen on" id="sStart">
+  <h1>🔢 因數攻防戰</h1>
+  <p class="goal">選一個數字拿分，但它的因數全部送給對手！想清楚再下手，贏過電腦棋手。</p>
+  <div class="card">
+    <ul class="how">
+      <li><span class="ic">👆</span><span>輪到你時，點一個數字，你就得到<b>那個數</b>的分數。</span></li>
+      <li><span class="ic">🎁</span><span>它<b>比自己小的因數</b>（還沒被拿走的）全部送給對手當分數。</span></li>
+      <li><span class="ic">🚫</span><span>如果一個數已經沒有因數可以送，就<b>不能選</b>（所以 1 一定不能先選）。</span></li>
+      <li><span class="ic">🏁</span><span>沒有數字能選時遊戲結束，分數高的人獲勝。</span></li>
+      <li><span class="ic">⭐</span><span>贏越多拿越多星星，解鎖下一關；也可以和同學 2 人對戰。</span></li>
+    </ul>
+    <div class="example" aria-label="範例">
+      <span>1</span><span class="b">2</span><span class="b">3</span><span>4</span><span>5</span><span class="a">6</span>
+    </div>
+    <p style="text-align:center;color:var(--sub);font-size:16px">範例：選 <b style="color:var(--me)">6</b> 你得 6 分；因數 1、2、3 送對手 1＋2＋3＝6 分。</p>
+    <button class="big" id="goLevels">開始挑戰</button>
+  </div>
+</section>
+
+<!-- 關卡選擇 -->
+<section class="screen" id="sLevels">
+  <h2>選擇關卡</h2>
+  <div class="levels" id="lvList"></div>
+  <p style="color:var(--sub);font-size:16px;margin-top:10px">小提示：有小圓點 • 的格子是<b>質數</b>（第 4 關起就不標示了）。</p>
+  <button class="big alt" id="backStart">回到說明</button>
+</section>
+
+<!-- 遊戲 -->
+<section class="screen" id="sGame">
+  <div class="scores">
+    <div class="sc me" id="scMe"><div class="n" id="nmMe">你</div><div class="v" id="vMe">0</div></div>
+    <div class="vs">VS</div>
+    <div class="sc op" id="scOp"><div class="n" id="nmOp">電腦</div><div class="v" id="vOp">0</div></div>
+  </div>
+  <div class="layout">
+    <div>
+      <div class="board" id="board"></div>
+      <div class="legend"><span><i style="background:var(--mebg)"></i><span id="lgMe">你的</span></span><span><i style="background:var(--opbg)"></i><span id="lgOp">電腦的</span></span><span><i style="border:2px dashed var(--op)"></i>會送出的因數</span></div>
+    </div>
+    <div class="panel">
+      <div class="card msg" id="msg"></div>
+      <div class="row">
+        <button class="big" id="okBtn" disabled>確定選這個</button>
+        <button class="big alt" id="hintBtn">💡 提示</button>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <b style="font-size:16px">對戰紀錄</b>
+        <ul class="log" id="log"></ul>
+      </div>
+      <button class="big alt" id="quitBtn">放棄這局，回關卡</button>
+    </div>
+  </div>
+</section>
+
+<!-- 結束 -->
+<section class="screen" id="sEnd">
+  <div class="card result">
+    <h2 id="endTitle">結果</h2>
+    <div class="final" id="endScore"></div>
+    <div class="stars" id="endStars"></div>
+    <p id="endNote" style="color:var(--sub)"></p>
+  </div>
+  <div class="card tipbox" id="endTip"></div>
+  <div class="card" id="quizCard">
+    <b>🧠 策略小測驗</b>
+    <p id="quizQ" style="margin-top:6px"></p>
+    <div class="quiz" id="quizA"></div>
+    <p id="quizFb" style="margin-top:6px;font-weight:700"></p>
+  </div>
+  <div class="row">
+    <button class="big" id="nextBtn">下一關</button>
+    <button class="big alt" id="againBtn">再玩一次</button>
+  </div>
+  <button class="big alt" id="toLevels">回關卡選擇</button>
+</section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='wg-factor-duel-';
+function $(id){return document.getElementById(id);}
+function load(k,d){try{var v=localStorage.getItem(KEY+k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));}catch(e){}}
+
+/* ---------- 音效 ---------- */
+var muted=load('muted',true),ac=null;
+function tone(f,d,type,vol,delay){
+  if(muted)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    var t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();
+    o.type=type||'sine';o.frequency.value=f;
+    g.gain.setValueAtTime(vol||0.15,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+0.02);
+  }catch(e){}
+}
+var sfx={
+  tap:function(){tone(660,.08,'triangle',.12);},
+  claim:function(){tone(523,.12,'triangle');tone(784,.16,'triangle',.15,.08);},
+  op:function(){tone(392,.12,'sine');tone(330,.16,'sine',.13,.08);},
+  bad:function(){tone(180,.25,'sawtooth',.08);},
+  win:function(){[523,659,784,1046].forEach(function(f,i){tone(f,.25,'triangle',.15,i*.12);});},
+  lose:function(){[392,349,311].forEach(function(f,i){tone(f,.3,'sine',.13,i*.15);});}
+};
+function paintMute(){$('muteBtn').textContent=muted?'🔇':'🔊';}
+$('muteBtn').addEventListener('click',function(){muted=!muted;save('muted',muted);paintMute();sfx.tap();});
+paintMute();
+
+var toastT=null;
+function toast(t){var el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on');},2200);}
+
+/* ---------- 數學工具 ---------- */
+function properFactors(n){var r=[];for(var i=1;i<n;i++)if(n%i===0)r.push(i);return r;}
+function isPrime(n){if(n<2)return false;for(var i=2;i*i<=n;i++)if(n%i===0)return false;return true;}
+function sum(a){return a.reduce(function(s,x){return s+x;},0);}
+
+/* ---------- 關卡 ---------- */
+var LEVELS=[
+  {n:12,cols:4,ai:'easy',hints:3,preview:'full',primeDot:true,name:'第 1 關　暖身',desc:'1–12・新手電腦',
+   tip:'🔑 <b>質數</b>只有 1 和自己兩個因數。第一步選<b>最大的質數</b>（例如 11），你得 11 分、對手只拿到 1 分，最划算！'},
+  {n:20,cols:5,ai:'easy',hints:3,preview:'full',primeDot:true,name:'第 2 關　質數陷阱',desc:'1–20・新手電腦',
+   tip:'🔑 1 被拿走之後，<b>所有質數都不能選了</b>（它們已經沒有因數可以送）。所以搶到 1 的那一步非常關鍵。'},
+  {n:24,cols:6,ai:'mid',hints:2,preview:'factors',primeDot:true,name:'第 3 關　因數太多',desc:'1–24・聰明電腦',
+   tip:'🔑 因數很多的數，例如 12（1＋2＋3＋4＋6＝16）、24（真因數和 36），選了反而<b>送對手更多分</b>。先算「真因數和」再出手！'},
+  {n:30,cols:6,ai:'mid',hints:2,preview:'factors',primeDot:false,name:'第 4 關　完全數',desc:'1–30・聰明電腦',
+   tip:'🔑 6 的真因數 1＋2＋3＝6，28 的真因數 1＋2＋4＋7＋14＝28，剛好等於自己，這叫<b>完全數</b>。真因數和比自己小的數（例如 25：1＋5＝6）才是賺分好棋。'},
+  {n:36,cols:6,ai:'hard',hints:1,preview:'none',primeDot:false,name:'第 5 關　大師對決',desc:'1–36・大師電腦',
+   tip:'🔑 高手會想兩步：我選了之後，對手<b>下一步能賺多少</b>？有時候先拿走對手想要的數，比只顧自己賺更重要。'}
+];
+
+/* 每關結束的小測驗 */
+var QUIZ=[
+  {q:'在 1–12 的棋盤上，第一步選哪個數最划算？',a:['11','12','10','6'],c:0,
+   fb:'11 是質數，只送出 1 分，淨賺 10 分！選 12 反而送出 16 分。'},
+  {q:'1 被拿走之後，下面哪個數「一定不能選」？',a:['17','18','16','15'],c:0,
+   fb:'17 是質數，唯一的真因數是 1。1 沒了，17 就沒有因數可送，不能選。'},
+  {q:'下面哪個數的真因數和最大（選了最虧）？',a:['24','23','22','21'],c:0,
+   fb:'24 的真因數 1+2+3+4+6+8+12＝36，比 24 還大！'},
+  {q:'下面哪個數是「完全數」？',a:['28','27','26','30'],c:0,
+   fb:'28＝1+2+4+7+14，真因數和剛好等於自己。'},
+  {q:'1 已經被拿走、5 還沒被拿走，這時選 25，對手得幾分？',a:['5','6','25','1'],c:0,
+   fb:'25 的真因數是 1 和 5，1 已經被拿走，所以對手只得 5 分。'}
+];
+
+/* ---------- 存檔 ---------- */
+var prog=load('prog',{unlocked:1,stars:[0,0,0,0,0]});
+if(!prog||!prog.stars||prog.stars.length!==5)prog={unlocked:1,stars:[0,0,0,0,0]};
+
+/* ---------- 畫面切換 ---------- */
+function show(id){
+  ['sStart','sLevels','sGame','sEnd'].forEach(function(s){$(s).classList.toggle('on',s===id);});
+  window.scrollTo(0,0);
+}
+$('goLevels').addEventListener('click',function(){sfx.tap();renderLevels();show('sLevels');});
+$('backStart').addEventListener('click',function(){sfx.tap();show('sStart');$('topInfo').textContent='因數攻防戰';});
+
+function starStr(n){return '★★★'.slice(0,n)+'☆☆☆'.slice(0,3-n);}
+function renderLevels(){
+  $('topInfo').textContent='選擇關卡';
+  var box=$('lvList');box.innerHTML='';
+  LEVELS.forEach(function(L,i){
+    var b=document.createElement('button');
+    var lock=i+1>prog.unlocked;
+    b.className='lv'+(lock?' lock':'');
+    b.innerHTML='<b>'+(lock?'🔒 ':'')+L.name+'</b><small>'+L.desc+'</small><span class="st" style="color:var(--gold)">'+starStr(prog.stars[i])+'</span>';
+    b.addEventListener('click',function(){
+      if(lock){sfx.bad();toast('先在上一關獲勝才能解鎖喔！');return;}
+      sfx.tap();startGame(i,false);
+    });
+    box.appendChild(b);
+  });
+  var t=document.createElement('button');
+  t.className='lv two';
+  t.innerHTML='<b>👥 雙人對戰</b><small>1–30・同一台平板輪流</small><span class="st">🔵 vs 🟠</span>';
+  t.addEventListener('click',function(){sfx.tap();startGame(3,true);});
+  box.appendChild(t);
+}
+
+/* ---------- 遊戲狀態 ---------- */
+var G=null;
+function startGame(li,two){
+  var L=LEVELS[li];
+  G={li:li,L:L,two:two,owner:{},score:[0,0],turn:0,sel:null,busy:false,hints:L.hints,log:[],hintTile:null,best:0};
+  for(var i=1;i<=L.n;i++)G.owner[i]=-1;
+  $('nmMe').textContent=two?'🔵 玩家 A':'你';
+  $('nmOp').textContent=two?'🟠 玩家 B':'電腦';
+  $('lgMe').textContent=two?'A 的':'你的';
+  $('lgOp').textContent=two?'B 的':'電腦的';
+  $('topInfo').textContent=two?'雙人對戰（1–30）':L.name;
+  $('hintBtn').style.display=two?'none':'';
+  $('log').innerHTML='';
+  buildBoard();
+  show('sGame');
+  updateAll();
+  idleMsg();
+}
+
+function buildBoard(){
+  var L=G.L,b=$('board');b.innerHTML='';
+  b.style.gridTemplateColumns='repeat('+L.cols+',minmax(0,1fr))';
+  var maxW=L.cols*92;b.style.maxWidth=Math.min(560,maxW)+'px';
+  for(var i=1;i<=L.n;i++){
+    var t=document.createElement('button');
+    t.className='tile'+(isPrime(i)?' prime':'')+((L.primeDot&&!G.two)?'':' hidePrime');
+    t.textContent=i;t.dataset.n=i;
+    t.setAttribute('aria-label','數字 '+i);
+    t.addEventListener('click',onTile);
+    b.appendChild(t);
+  }
+}
+
+function avail(n){return properFactors(n).filter(function(f){return G.owner[f]===-1;});}
+function legalMoves(owner,N){
+  var r=[];
+  for(var i=2;i<=N;i++){
+    if(owner[i]!==-1)continue;
+    for(var f=1;f<i;f++)if(i%f===0&&owner[f]===-1){r.push(i);break;}
+  }
+  return r;
+}
+
+function who(p){return G.two?(p===0?'玩家 A':'玩家 B'):(p===0?'你':'電腦');}
+
+function updateAll(){
+  $('vMe').textContent=G.score[0];$('vOp').textContent=G.score[1];
+  $('scMe').classList.toggle('turn',G.turn===0);
+  $('scOp').classList.toggle('turn',G.turn===1);
+  var tiles=$('board').children;
+  var legal=legalMoves(G.owner,G.L.n);
+  for(var k=0;k<tiles.length;k++){
+    var t=tiles[k],n=+t.dataset.n,o=G.owner[n];
+    t.classList.remove('sel','fac','fac2','hint','cm','co','dead');
+    if(o===0){t.classList.add('cm');t.dataset.o=G.two?'A':'你';}
+    else if(o===1){t.classList.add('co');t.dataset.o=G.two?'B':'電';}
+    else if(legal.indexOf(n)<0)t.classList.add('dead');
+  }
+  if(G.sel){
+    tiles[G.sel-1].classList.add('sel');
+    avail(G.sel).forEach(function(f){tiles[f-1].classList.add(G.turn===0?'fac':'fac2');});
+  }
+  if(G.hintTile&&G.owner[G.hintTile]===-1)tiles[G.hintTile-1].classList.add('hint');
+  $('okBtn').disabled=!G.sel||G.busy;
+  $('hintBtn').disabled=G.busy||G.hints<=0||G.turn!==0;
+  $('hintBtn').textContent='💡 提示（'+G.hints+'）';
+}
+
+function idleMsg(){
+  var m=$('msg');
+  if(G.two){m.innerHTML='輪到 <b>'+(G.turn===0?'🔵 玩家 A':'🟠 玩家 B')+'</b>：點一個數字看看會送出哪些因數。';return;}
+  if(G.turn===0)m.innerHTML='輪到 <b>你</b>：點一個數字，看看你會得幾分、會送出哪些因數。';
+  else m.innerHTML='🤖 電腦正在思考…';
+}
+
+function onTile(e){
+  if(!G||G.busy)return;
+  if(!G.two&&G.turn!==0)return;
+  var n=+e.currentTarget.dataset.n;
+  if(G.owner[n]!==-1){sfx.bad();toast(n+' 已經被拿走了');return;}
+  var a=avail(n);
+  if(n===1){sfx.bad();G.sel=null;updateAll();
+    $('msg').innerHTML='<span class="warn">1 不能選！</span><br>1 沒有比自己小的因數，選了對手沒東西可拿，這是犯規的。1 只能被當成「因數」送出去。';return;}
+  if(a.length===0){sfx.bad();G.sel=null;updateAll();
+    $('msg').innerHTML='<span class="warn">'+n+' 不能選！</span><br>'+n+' 的真因數（'+properFactors(n).join('、')+'）都被拿走了，沒有因數可以送給對手。';return;}
+  sfx.tap();G.sel=n;G.hintTile=null;updateAll();
+  var mode=G.two?'full':G.L.preview,me=G.two?who(G.turn):'你',op=G.two?who(1-G.turn):'對手';
+  var all=properFactors(n),html='選 <b>'+n+'</b>：'+me+'得 <b>'+n+'</b> 分';
+  if(mode==='full'){
+    var s=sum(a),net=n-s;
+    html+='<div class="eq">'+op+'得 '+a.join('＋')+'＝'+s+' 分</div>'+
+      (net>0?'<span class="good">淨賺 '+net+' 分 👍</span>':(net===0?'<b>不賺不賠</b>':'<span class="warn">淨虧 '+(-net)+' 分 ⚠️</span>'));
+    if(a.length<all.length)html+='<br><small>（'+all.filter(function(f){return a.indexOf(f)<0;}).join('、')+' 已被拿走，不算）</small>';
+  }else if(mode==='factors'){
+    html+='<div class="eq">會送出的因數：'+a.join('、')+'</div><small>對手得幾分？自己心算看看再決定！</small>';
+  }else{
+    html+='<div class="eq">虛線框是會送出的因數</div><small>大師關：自己算算划不划算。</small>';
+  }
+  $('msg').innerHTML=html;
+}
+
+function addLog(p,n,gift){
+  var li=document.createElement('li');
+  var s=sum(gift);
+  li.innerHTML='<span class="'+(p===0?'m':'o')+'">'+who(p)+'</span> 選 '+n+'（+'+n+'）→ <span class="'+(p===0?'o':'m')+'">'+who(1-p)+'</span> 得 '+(gift.length?gift.join('+')+'＝'+s:'0');
+  $('log').insertBefore(li,$('log').firstChild);
+}
+
+function doMove(p,n){
+  var gift=avail(n);
+  G.owner[n]=p;G.score[p]+=n;
+  gift.forEach(function(f){G.owner[f]=1-p;G.score[1-p]+=f;});
+  addLog(p,n,gift);
+  var tiles=$('board').children;
+  tiles[n-1].classList.add('pop');
+  gift.forEach(function(f){tiles[f-1].classList.add('pop');});
+  setTimeout(function(){for(var k=0;k<tiles.length;k++)tiles[k].classList.remove('pop');},400);
+  if(p===0&&!G.two&&n-sum(gift)>G.best)G.best=n-sum(gift);
+}
+
+$('okBtn').addEventListener('click',function(){
+  if(!G||!G.sel||G.busy)return;
+  var n=G.sel;G.sel=null;
+  doMove(G.turn,n);
+  if(G.turn===0||G.two){sfx.claim();}
+  nextTurn();
+});
+
+function nextTurn(){
+  G.turn=1-G.turn;
+  updateAll();
+  if(legalMoves(G.owner,G.L.n).length===0){G.busy=true;updateAll();setTimeout(endGame,700);return;}
+  idleMsg();
+  if(!G.two&&G.turn===1){
+    G.busy=true;updateAll();
+    setTimeout(aiMove,900);
+  }
+}
+
+/* ---------- 電腦棋手 ---------- */
+function gainOf(owner,n){var s=0;for(var f=1;f<n;f++)if(n%f===0&&owner[f]===-1)s+=f;return n-s;}
+function bestGreedy(owner,N){
+  var ms=legalMoves(owner,N),best=null,bv=-1e9;
+  ms.forEach(function(m){var v=gainOf(owner,m);if(v>bv||(v===bv&&m>best)){bv=v;best=m;}});
+  return {m:best,v:bv};
+}
+function applyCopy(owner,n,p){
+  var o={};for(var k in owner)o[k]=owner[k];
+  for(var f=1;f<n;f++)if(n%f===0&&o[f]===-1)o[f]=1-p;
+  o[n]=p;return o;
+}
+function aiChoose(){
+  var N=G.L.n,ms=legalMoves(G.owner,N);
+  if(G.L.ai==='easy'){
+    if(Math.random()<0.55)return ms[Math.floor(Math.random()*ms.length)];
+    return bestGreedy(G.owner,N).m;
+  }
+  if(G.L.ai==='mid'){
+    if(Math.random()<0.15)return ms[Math.floor(Math.random()*ms.length)];
+    return bestGreedy(G.owner,N).m;
+  }
+  var best=null,bv=-1e9;
+  ms.forEach(function(m){
+    var o=applyCopy(G.owner,m,1),r=bestGreedy(o,N);
+    var v=gainOf(G.owner,m)-(r.m===null?0:r.v*0.85);
+    if(v>bv){bv=v;best=m;}
+  });
+  return best;
+}
+function aiMove(){
+  if(!G||G.turn!==1)return;
+  var m=aiChoose();
+  G.sel=m;updateAll();
+  var a=avail(m);
+  $('msg').innerHTML='🤖 電腦選 <b>'+m+'</b>（+'+m+'）<div class="eq">你得 '+(a.join('＋')||'0')+'＝'+sum(a)+' 分</div>';
+  setTimeout(function(){
+    G.sel=null;doMove(1,m);sfx.op();G.busy=false;nextTurn();
+    if(G.turn===0&&!G.busy){
+      $('msg').innerHTML='🤖 電腦剛剛選了 <b>'+m+'</b>，你得到 '+(a.join('、')||'0')+'。<br>輪到 <b>你</b> 了！';
+    }
+  },900);
+}
+
+$('hintBtn').addEventListener('click',function(){
+  if(!G||G.busy||G.turn!==0||G.hints<=0)return;
+  var r=bestGreedy(G.owner,G.L.n);if(r.m===null)return;
+  G.hints--;G.hintTile=r.m;G.sel=null;sfx.tap();updateAll();
+  $('msg').innerHTML='💡 閃閃發亮的 <b>'+r.m+'</b> 是現在「淨賺最多」的選擇。點它看看為什麼！';
+});
+
+$('quitBtn').addEventListener('click',function(){
+  if(!G)return;
+  if(G.busy&&!G.two&&G.turn===1){toast('等電腦下完這一步再離開');return;}
+  sfx.tap();G=null;renderLevels();show('sLevels');
+});
+
+/* ---------- 結束 ---------- */
+var lastStars=0;
+function endGame(){
+  var a=G.score[0],b=G.score[1],total=a+b||1,margin=a-b,stars=0;
+  var left=[];for(var i=1;i<=G.L.n;i++)if(G.owner[i]===-1)left.push(i);
+  if(!G.two){
+    if(margin>0){stars=1;if(margin>=total*0.12)stars=2;if(margin>=total*0.25)stars=3;}
+    if(stars>prog.stars[G.li])prog.stars[G.li]=stars;
+    if(stars>0&&prog.unlocked<G.li+2)prog.unlocked=Math.min(5,G.li+2);
+    save('prog',prog);
+  }
+  lastStars=stars;
+  $('topInfo').textContent=G.two?'雙人對戰結果':G.L.name+' 結果';
+  if(G.two){
+    $('endTitle').textContent=margin>0?'🔵 玩家 A 獲勝！':(margin<0?'🟠 玩家 B 獲勝！':'平手！');
+    $('endStars').textContent='🏆';
+  }else{
+    $('endTitle').textContent=margin>0?'🎉 你贏了！':(margin<0?'💪 差一點，再挑戰！':'🤝 平手！');
+    $('endStars').textContent=starStr(stars);
+    $('endStars').style.color='var(--gold)';
+  }
+  $('endScore').innerHTML='<span style="color:var(--me)">'+a+'</span> ： <span style="color:var(--op)">'+b+'</span>';
+  var note='';
+  if(left.length)note+='沒人能選的數：'+left.join('、')+'（不計分）。';
+  if(!G.two){
+    if(G.best>0)note+=' 你這局最好的一步淨賺 '+G.best+' 分。';
+    note+=' 贏 '+Math.ceil(total*0.12)+' 分以上得 2 星、贏 '+Math.ceil(total*0.25)+' 分以上得 3 星。';
+  }
+  $('endNote').textContent=note;
+  $('endTip').innerHTML=G.L.tip;
+  if(G.two)$('endTip').innerHTML='🔑 想贏同學？先搶最大的質數、別碰真因數和很大的數（例如 12、18、20、24、30），1 被拿走後質數全部不能選。';
+  renderQuiz(G.two?4:G.li);
+  $('nextBtn').style.display=(!G.two&&G.li<4&&prog.unlocked>G.li+1)?'':'none';
+  if(margin>0||G.two)sfx.win();else sfx.lose();
+  show('sEnd');
+}
+
+function renderQuiz(i){
+  var Q=QUIZ[i],box=$('quizA');
+  $('quizQ').textContent=Q.q;$('quizFb').textContent='';box.innerHTML='';
+  var order=Q.a.map(function(_,k){return k;}).sort(function(){return Math.random()-.5;});
+  var done=false;
+  order.forEach(function(k){
+    var b=document.createElement('button');b.textContent=Q.a[k];
+    b.addEventListener('click',function(){
+      if(done)return;
+      if(k===Q.c){done=true;b.classList.add('right');sfx.claim();$('quizFb').innerHTML='✅ 答對了！'+Q.fb;$('quizFb').style.color='var(--ok)';}
+      else{b.classList.add('wrong');sfx.bad();$('quizFb').textContent='再想想看：算算看它的真因數有哪些？';$('quizFb').style.color='var(--bad)';}
+    });
+    box.appendChild(b);
+  });
+}
+
+$('nextBtn').addEventListener('click',function(){if(!G)return;sfx.tap();startGame(G.li+1,false);});
+$('againBtn').addEventListener('click',function(){if(!G)return;sfx.tap();startGame(G.li,G.two);});
+$('toLevels').addEventListener('click',function(){sfx.tap();renderLevels();show('sLevels');});
+
+/* 鍵盤：Enter 確定、H 提示 */
+document.addEventListener('keydown',function(e){
+  if(!G||!$('sGame').classList.contains('on'))return;
+  if(e.key==='Enter'&&!$('okBtn').disabled){e.preventDefault();$('okBtn').click();}
+  if((e.key==='h'||e.key==='H')&&!$('hintBtn').disabled)$('hintBtn').click();
+});
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,33 @@
 {
   "games": [
     {
+      "id": "alishan-switchback-driver",
+      "title": "阿里山小火車：登山司機員",
+      "emoji": "🚂",
+      "category": "drive",
+      "sub": "鐵道",
+      "grade": "3–6 年級",
+      "minutes": 12,
+      "players": "單人",
+      "mechanic": "登山鐵道駕駛＋摩擦力與坡度管理",
+      "date": "2026-12-18",
+      "desc": "駕駛林鐵列車從嘉義爬上阿里山，共 5 段：控制動力避免車輪空轉、雨天撒砂增加摩擦力、坡道停車防溜，穿越獨立山螺旋線，最後挑戰之字形折返登頂。",
+      "tags": [
+        "阿里山林業鐵路",
+        "鐵道",
+        "坡度",
+        "千分比",
+        "摩擦力",
+        "空轉",
+        "獨立山",
+        "螺旋線",
+        "之字形折返",
+        "海拔",
+        "林相"
+      ],
+      "path": "games/drive/alishan-switchback-driver/"
+    },
+    {
       "id": "factor-duel",
       "title": "因數攻防戰：數字棋盤大對決",
       "emoji": "🔢",

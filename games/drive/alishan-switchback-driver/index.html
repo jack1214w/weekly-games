@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>阿里山小火車：登山司機員</title>
+<style>
+:root{--bg:#10241a;--panel:#183326;--ink:#f3f1e6;--dim:#b9c7b8;--red:#c8372d;--gold:#f2c14e;--ok:#5fd38a;--bad:#ff6b5e;--btn:#2a4d3a;--btn2:#36634a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:16px;touch-action:manipulation;-webkit-user-select:none;user-select:none;overflow:hidden}
+body{display:grid;grid-template-rows:auto 1fr auto;height:100dvh}
+#top{display:flex;align-items:center;gap:8px;padding:6px max(8px,env(safe-area-inset-left));background:#0b1a12;min-height:52px}
+#top a,#top button{color:var(--ink);background:var(--btn);border:0;border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;font-size:16px;text-decoration:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#ttl{flex:1 1 0;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scoreTop{color:var(--gold);font-weight:700;white-space:nowrap}
+#view{position:relative;min-height:0;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+#ctrl{background:var(--panel);padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+#lever{display:flex;gap:2px;justify-content:center}
+#lever span{flex:1;max-width:44px;text-align:center;padding:4px 0;border-radius:6px;background:#0f2219;color:var(--dim);font-size:16px;font-weight:700}
+#lever span.b{color:#ffb4a8}#lever span.p{color:#a8f0c0}
+#lever span.on{background:var(--gold);color:#222}
+.row{display:grid;gap:8px}
+.r2{grid-template-columns:1fr 1fr}.r4{grid-template-columns:repeat(4,1fr)}
+.cb{min-height:52px;border:0;border-radius:12px;background:var(--btn);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer;touch-action:manipulation;padding:4px}
+.cb:active,.cb.down{background:var(--btn2);transform:scale(.97)}
+.cb.big{min-height:64px;font-size:19px}
+#bUp{background:#2f6b45}#bDn{background:#7a2f28}#bEB{background:#a3241b}
+.cb:disabled{opacity:.4}
+#bRev.ready{background:var(--gold);color:#222;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.scr{position:fixed;inset:0;background:rgba(8,20,13,.94);display:none;overflow:auto;z-index:20;padding:16px}
+.scr.show{display:block}
+.card{max-width:640px;margin:0 auto;background:var(--panel);border-radius:18px;padding:18px 18px 22px;box-shadow:0 6px 30px #0008}
+h1{font-size:clamp(24px,6vw,34px);margin:6px 0 4px}
+h2{font-size:clamp(20px,5vw,26px);margin:4px 0 8px}
+.goal{color:var(--gold);font-size:18px;margin:0 0 12px}
+ul.how{list-style:none;padding:0;margin:0 0 14px}
+ul.how li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed #3d5f4b;line-height:1.5}
+ul.how b{font-size:24px;min-width:32px;text-align:center}
+.go{display:block;width:100%;min-height:56px;border:0;border-radius:14px;background:var(--red);color:#fff;font-size:20px;font-weight:700;margin-top:10px;cursor:pointer}
+.go.alt{background:var(--btn)}
+.lv{display:flex;gap:10px;align-items:center;width:100%;min-height:64px;border:0;border-radius:14px;background:var(--btn);color:var(--ink);font-size:17px;text-align:left;padding:10px 14px;margin:8px 0;cursor:pointer}
+.lv small{display:block;color:var(--dim);font-size:16px}
+.lv:disabled{opacity:.45}
+.lv .st{margin-left:auto;color:var(--gold);font-size:20px;white-space:nowrap}
+.fact{background:#0f2219;border-left:5px solid var(--gold);border-radius:10px;padding:10px 12px;line-height:1.6;margin:10px 0}
+.log{line-height:1.7;margin:8px 0;padding-left:20px}
+.log .m{color:var(--bad)}.log .p{color:var(--ok)}
+.stars{font-size:40px;color:var(--gold);text-align:center;letter-spacing:6px}
+.big{font-size:22px}
+@media (orientation:landscape) and (min-width:700px){
+ body{grid-template-columns:1fr 290px;grid-template-rows:auto 1fr}
+ #top{grid-column:1/3}
+ #ctrl{grid-column:2;grid-row:2;justify-content:center;overflow:auto}
+ #lever{flex-wrap:wrap}
+ #lever span{min-width:22px}
+ .r4{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div id="top">
+ <a href="../../../">← 遊戲目錄</a>
+ <div id="ttl">🚂 阿里山小火車</div>
+ <div id="scoreTop"></div>
+ <button id="bMenu" aria-label="選關">☰</button>
+ <button id="bMute" aria-label="聲音">🔇</button>
+</div>
+<div id="view"><canvas id="cv"></canvas></div>
+<div id="ctrl">
+ <div id="lever"></div>
+ <div class="row r2">
+  <button class="cb big" id="bDn">▼ 煞車／減速</button>
+  <button class="cb big" id="bUp">▲ 動力／加速</button>
+ </div>
+ <div class="row r4">
+  <button class="cb" id="bSand">🟤 撒砂</button>
+  <button class="cb" id="bRev" disabled>⇄ 換向</button>
+  <button class="cb" id="bHorn">📯 鳴笛</button>
+  <button class="cb" id="bEB">🛑 緊急</button>
+ </div>
+</div>
+
+<div class="scr show" id="sTitle"><div class="card">
+ <div style="font-size:48px">🚂⛰️</div>
+ <h1>阿里山小火車：登山司機員</h1>
+ <p class="goal">駕駛林鐵列車從海拔 30 公尺的嘉義，一路爬上 2216 公尺的阿里山！</p>
+ <ul class="how">
+  <li><b>▲▼</b><span>用「動力／煞車」把握柄一格一格推，P 是加速、B 是煞車。</span></li>
+  <li><b>🛑</b><span>到站時讓車頭對準月台的「停」字停車標，越準分數越高。</span></li>
+  <li><b>🟤</b><span>坡太陡、下雨時車輪會「空轉」：降低動力或按撒砂增加摩擦力。</span></li>
+  <li><b>⛰️</b><span>坡道上停車要拉住煞車，不然會往後溜！</span></li>
+  <li><b>⇄</b><span>最後挑戰之字形折返：停在車擋前，換向後退繼續爬山。</span></li>
+ </ul>
+ <p style="color:var(--dim);margin:0">鍵盤：↑↓ 動力煞車、空白鍵 撒砂、R 換向、H 鳴笛、E 緊急煞車</p>
+ <button class="go" id="bStart">開始發車 ▶</button>
+</div></div>
+
+<div class="scr" id="sSel"><div class="card">
+ <h2>🗺️ 選擇路段</h2>
+ <p style="color:var(--dim);margin:0 0 6px">完成前一段才會開放下一段。遊戲路線比真實距離縮短很多喔！</p>
+ <div id="lvList"></div>
+ <button class="go alt" id="bToTitle">回到說明</button>
+</div></div>
+
+<div class="scr" id="sIntro"><div class="card" id="introC"></div></div>
+<div class="scr" id="sRes"><div class="card" id="resC"></div></div>
+
+<script>
+'use strict';
+const SLUG='alishan-switchback-driver';
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d');
+function load(k,d){try{const v=localStorage.getItem('wg-'+SLUG+'-'+k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem('wg-'+SLUG+'-'+k,JSON.stringify(v))}catch(e){}}
+
+/* ---------- 關卡資料：seg=[長度m, 坡度‰, 限速km/h, 隧道] ---------- */
+const LV=[
+ {name:'第 1 段：平原暖身',route:'嘉義 → 北門 → 竹崎',e0:30,e1:127,mu:.2,sand:5,sky:['#7cc4f0','#d8f0ff'],
+  legs:[{segs:[[100,0,25],[180,5,30],[120,0,25],[200,10,30],[150,5,25]]}],
+  stops:[{leg:0,t:330,name:'北門'},{leg:0,t:715,name:'竹崎',end:1}],start:'嘉義',
+  tip:'推 ▲ 把握柄推到 P1～P2 慢慢起步；看到月台後提早按 ▼ 煞車，讓車頭對準「停」字停車標。限速標誌上的數字不能超過喔！',
+  fact:'阿里山林業鐵路的軌距只有 <b>762 毫米</b>，比臺鐵的 1067 毫米窄很多，所以車廂小小的，適合在山裡轉彎。從嘉義（約 30 m）出發，到了<b>竹崎</b>（約 127 m）才真正開始爬山。'},
+ {name:'第 2 段：開始爬坡',route:'竹崎 → 木履寮（通過）→ 樟腦寮',e0:127,e1:543,mu:.2,sand:8,sky:['#6fb8e8','#cfeaf8'],
+  legs:[{segs:[[90,10,25],[160,30,25],[200,50,20],[170,40,25],[130,30,20]]}],
+  stops:[{leg:0,t:715,name:'樟腦寮',end:1}],pass:[{leg:0,t:360,name:'木履寮（通過）'}],start:'竹崎',
+  tip:'坡度變陡了！一下子推到 P4 車輪會「空轉」（打滑），動力要一格一格加。到站停在坡道上，要一直拉著煞車，否則列車會往後溜。',
+  fact:'坡度用「<b>千分之幾（‰）</b>」表示：千分之 50 就是往前走 1000 公尺、升高 50 公尺。木履寮站前的坡度就達到千分之 50！坡太陡時，車輪和鐵軌之間的摩擦力不夠，就會空轉。'},
+ {name:'第 3 段：獨立山螺旋線',route:'樟腦寮 → 獨立山 → 梨園寮',e0:543,e1:904,mu:.2,sand:8,sky:['#68aee0','#c9e6f5'],spiral:1,
+  legs:[{segs:[[100,30,25],[120,40,20,1],[130,20,25],[130,40,20,1],[120,45,25],[150,30,25]]}],
+  stops:[{leg:0,t:300,name:'獨立山'},{leg:0,t:715,name:'梨園寮',end:1}],start:'樟腦寮',
+  tip:'進入獨立山的螺旋線，隧道內限速 20 km/h。看右上角的小地圖，感受列車怎麼「繞著山」爬上去。進隧道前可以鳴笛提醒。',
+  fact:'列車在獨立山<b>先順時針繞山兩圈，再逆時針繞一圈，最後以「8」字形離開</b>。繞圈把路線拉長，坡度就變緩了——就像走螺旋樓梯比直接爬牆容易！獨立山站就夾在兩個隧道中間。'},
+ {name:'第 4 段：雨霧中的奮起湖',route:'水社寮 → 奮起湖',e0:1186,e1:1403,mu:.13,sand:14,sky:['#7d8a90','#b9c3c6'],rain:1,
+  legs:[{segs:[[120,30,25],[200,45,20],[160,50,20],[140,35,20],[130,20,20]]}],
+  stops:[{leg:0,t:715,name:'奮起湖',end:1}],start:'水社寮',
+  tip:'下雨起霧了！濕滑的鐵軌摩擦力變小，P2 以上就容易空轉。空轉時按「🟤 撒砂」，砂子能增加車輪的摩擦力；煞車也要更早、更溫和。',
+  fact:'下雨時鐵軌表面有一層水，<b>摩擦力變小</b>，起步會空轉、煞車會滑行。火車上裝有砂箱，把砂撒在車輪前方就能增加摩擦力。<b>奮起湖</b>（約 1403 m）是全線中途的大站，列車會在這裡停靠休息。'},
+ {name:'第 5 段：之字形折返登頂',route:'十字路 → 阿里山（之字形路段）',e0:1534,e1:2216,mu:.2,sand:10,sky:['#4e8fd0','#f6d9b0'],zig:1,
+  legs:[{segs:[[60,10,25],[230,55,20],[70,0,15]],buf:1,dir:1},{segs:[[230,55,20],[70,0,15]],buf:1,dir:-1},{segs:[[180,50,20],[80,20,20],[60,0,15]],dir:1}],
+  stops:[{leg:0,buf:1,name:'第 1 折返點'},{leg:1,buf:1,name:'第 2 折返點'},{leg:2,t:290,name:'阿里山',end:1}],start:'十字路',
+  tip:'山太陡，連繞圈都不夠，只好「一進一退」爬山！開到尾軌盡頭，在車擋前 8 公尺內停好，按「⇄ 換向」，列車就會倒退（機車在後面推）爬上另一段。撞上車擋要扣分喔！',
+  fact:'十字路到阿里山之間有<b>之字形（Z 字形）路線</b>，列車「一進一退」往上爬，被暱稱為「<b>阿里山火車碰壁</b>」。坡道有多陡呢？這一帶的設計坡度大約千分之 62.5～66.7。阿里山站海拔約 <b>2216 公尺</b>，恭喜你登頂！'}
+];
+const SPUR=60,TRAIN=52,CAR=13,VEX=3;
+
+/* ---------- 幾何 ---------- */
+let L,legs;
+function buildLevel(i){
+ L=LV[i];legs=L.legs.map(l=>{let len=0;const pts=[];let x=0,y=0;const sg=[];
+  for(const s of l.segs){sg.push({a:len,b:len+s[0],g:s[1],lim:s[2],tun:!!s[3]});len+=s[0]}
+  return {segs:sg,len,buf:!!l.buf,dir:l.dir||1,sw:len-SPUR,pts}});
+ let sx=0,sy=0,tot=0;
+ legs.forEach((lg,k)=>{
+  if(k>0){const p=pos(k-1,legs[k-1].sw);sx=p.x;sy=p.y}
+  lg.x0=sx;lg.y0=sy;lg.cum=tot;tot+=(k<legs.length-1?lg.sw:lg.len);
+  let x=sx,y=sy;for(let t=0;t<=lg.len+0.01;t+=2){lg.pts.push([x,y]);const g=segAt(lg,t).g/1000;x+=lg.dir*2;y+=g*2*VEX}
+ });
+ L.total=tot;
+ L.stops.forEach(s=>{if(s.buf)s.t=legs[s.leg].len});
+}
+function segAt(lg,t){for(const s of lg.segs)if(t<s.b)return s;return lg.segs[lg.segs.length-1]}
+function pos(k,t){
+ if(t<0&&k>0)return pos(k-1,legs[k-1].sw-t);
+ const lg=legs[k];t=Math.max(0,Math.min(lg.len,t));
+ const i=Math.min(lg.pts.length-2,Math.floor(t/2)),f=(t-i*2)/2,a=lg.pts[i],b=lg.pts[i+1];
+ return {x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,ang:Math.atan2(b[1]-a[1],b[0]-a[0])};
+}
+function gradeAt(k,t){return t<0?0:segAt(legs[k],t).g}
+function progress(){return legs[G.leg].cum+Math.max(0,G.t)}
+function elevNow(){return Math.round(L.e0+(L.e1-L.e0)*Math.max(0,Math.min(1,progress()/L.total)))}
+function zone(e){return e<800?['熱帶林','約 800 m 以下','#3f9a4a']:e<1800?['暖帶林','約 800～1800 m','#2f7f45']:['溫帶林','約 1800 m 以上','#1f5a3a']}
+
+/* ---------- 狀態 ---------- */
+let G=null,cur=0,prog=load('prog',{best:[0,0,0,0,0],open:1});
+function newGame(i){
+ cur=i;buildLevel(i);
+ G={leg:0,t:56,v:0,notch:-3,sand:L.sand,sandT:0,score:0,pen:0,log:[],si:0,slip:false,slipT:0,slipC:false,skid:false,skidT:0,skidC:false,
+  roll:0,rollC:false,overT:0,overKey:'',done:false,msg:'',msgT:0,msgC:'#fff',hint:'',run:true,time:0,slipN:0,flash:0,wheel:0,revReady:false,beepT:0,maxPts:0};
+ G.maxPts=L.stops.length*50+50;
+ say('出發站：'+L.start+'。把握柄從 B 推到 P 起步！','#f2c14e',4);
+ lever();updTop();
+}
+function say(m,c,s){G.msg=m;G.msgC=c||'#fff';G.msgT=s||2.5}
+function addPts(n,txt){G.score+=n;G.log.push({n,txt});if(n<0)G.pen++;updTop();say((n>0?'+':'')+n+'　'+txt,n>0?'#5fd38a':'#ff6b5e',2.6);if(n>0)snd('ding');else snd('bad')}
+function updTop(){$('scoreTop').textContent=G?('⭐ '+G.score):'';$('ttl').textContent='🚂 '+(L?L.name:'阿里山小火車')}
+
+/* ---------- 物理 ---------- */
+function step(dt){
+ if(!G||!G.run||G.done)return;
+ G.time+=dt;const lg=legs[G.leg];
+ if(G.sandT>0)G.sandT-=dt;
+ const mu=L.mu+(G.sandT>0?.09:0),adhT=mu*9.8*.5,adhB=mu*9.8*.85;
+ let aT=0;G.slip=false;
+ if(G.notch>0){aT=1.2*(G.notch/4)*Math.max(.25,1-Math.max(G.v,0)/14);if(aT>adhT){G.slip=true;aT=adhT*.5}}
+ let bD=G.notch<0?(G.notch===-6?1.5:.22*-G.notch):0;G.skid=false;
+ if(bD>adhB&&Math.abs(G.v)>.3){G.skid=true;bD=adhB*.75}
+ const aG=-9.8*gradeAt(G.leg,G.t)/1000;
+ const v0=G.v;
+ if(Math.abs(G.v)<.05){const d=aT+aG,h=bD+.03;
+  if(Math.abs(d)<=h)G.v=0;else G.v+=(d-Math.sign(d)*h)*dt;}
+ else{G.v+=(aT+aG-Math.sign(G.v)*(bD+.03+.0012*G.v*G.v))*dt;
+  if(Math.sign(G.v)!==Math.sign(v0)&&bD>0&&Math.abs(aT+aG)<=bD)G.v=0;}
+ G.t+=G.v*dt;G.wheel+=(G.slip?9:G.v)*dt;
+ // 邊界
+ const minT=G.leg>0?-(SPUR-TRAIN):53;
+ if(G.t<minT){G.t=minT;G.v=0}
+ if(lg.buf&&G.t>=lg.len-.3){G.t=lg.len-.3;if(G.v>1.4){addPts(-30,'撞上車擋！進尾軌要慢慢開');G.flash=.5;snd('crash')}else if(G.v>0)say('輕輕靠上車擋','#f2c14e');G.v=0}
+ if(!lg.buf&&G.t>lg.len-1){G.t=lg.len-1;G.v=0}
+ // 空轉、滑行、溜車、超速
+ if(G.slip){G.slipT+=dt;G.hint='⚠️ 空轉！降低動力或按撒砂';if(G.slipT>.6&&!G.slipC){G.slipC=true;if(G.slipN<4){G.slipN++;addPts(-5,'車輪空轉')}}}
+ else{G.slipT=0;G.slipC=false}
+ if(G.skid){G.skidT+=dt;G.hint='⚠️ 滑行！煞車太猛，放鬆一點或撒砂';if(G.skidT>.6&&!G.skidC){G.skidC=true;addPts(-5,'車輪滑行')}}
+ else{G.skidT=0;G.skidC=false}
+ if(!G.slip&&!G.skid)G.hint='';
+ if(G.v<-.05){G.roll+=-G.v*dt;G.hint='⚠️ 列車往後溜！快拉煞車';if(G.roll>1&&!G.rollC){G.rollC=true;addPts(-15,'坡道溜車（停在坡上要拉住煞車）')}}
+ else if(G.v>3){G.roll=0;G.rollC=false}
+ const sg=segAt(lg,Math.max(0,G.t)),kmh=G.v*3.6,key=G.leg+':'+sg.a;
+ if(kmh>sg.lim+2){G.overT+=dt;G.beepT-=dt;if(G.beepT<=0){snd('beep');G.beepT=.5}G.hint=G.hint||'⚠️ 超速！限速 '+sg.lim+' km/h';
+  if(G.overT>1&&G.overKey!==key){G.overKey=key;addPts(-10,'超過限速 '+sg.lim+' km/h')}}
+ else G.overT=0;
+ // 停車判定
+ const tg=L.stops[G.si];G.revReady=false;
+ if(tg&&tg.leg===G.leg){
+  if(tg.buf){const d=lg.len-G.t;
+   if(G.v===0&&G.notch<=0&&d<=8){if(!tg.done){tg.done=1;const p=d<=1?50:d<=3?40:d<=5?30:20;addPts(p,tg.name+' 停妥（離車擋 '+d.toFixed(1)+' m）');setTimeout(()=>G&&G.revReady&&say('列車尾端已進入尾軌，按「⇄ 換向」倒退爬坡！','#f2c14e',4),1400)}G.revReady=true}
+   else if(G.v===0&&d>8&&d<30&&!G.hint)G.hint='再往前開 '+(d-8).toFixed(0)+' m，列車尾端才能通過轉轍器';
+  }else{const e=G.t-tg.t;
+   if(G.v===0&&G.notch<=0&&Math.abs(e)<15){const a=Math.abs(e),p=a<=.5?50:a<=1.5?40:a<=3?30:a<=6?15:5;
+    addPts(p,tg.name+' 停車誤差 '+(e>=0?'+':'')+e.toFixed(1)+' m');G.si++;if(tg.end)finish()}
+   else if(e>15){addPts(0,'冒進 '+tg.name+'！沒有停在月台');G.si++;if(tg.end)finish()}
+  }
+ }
+ $('bRev').disabled=!G.revReady;$('bRev').classList.toggle('ready',G.revReady);
+ if(G.msgT>0)G.msgT-=dt;if(G.flash>0)G.flash-=dt;
+ engine();
+}
+function reverse(){
+ if(!G||!G.revReady)return;const tg=L.stops[G.si],old=legs[G.leg];
+ G.t=old.sw+TRAIN-G.t;G.leg++;G.si++;G.notch=-2;G.revReady=false;lever();
+ say('換向完成！機車改在後面推，往另一段爬坡','#5fd38a',3);snd('clunk');
+}
+function finish(){
+ G.done=true;if(G.pen===0)G.score+=50,G.log.push({n:50,txt:'零違規獎勵'});
+ const r=G.score/G.maxPts,stars=r>=.85?3:r>=.6?2:1;
+ prog.best[cur]=Math.max(prog.best[cur]||0,stars);prog.open=Math.max(prog.open,Math.min(LV.length,cur+2));save('prog',prog);
+ setTimeout(()=>showRes(stars),1600);
+}
+
+/* ---------- 控制 ---------- */
+const NL=['EB','B5','B4','B3','B2','B1','N','P1','P2','P3','P4'];
+$('lever').innerHTML=NL.map((n,i)=>'<span class="'+(i<6?'b':i>6?'p':'')+'">'+n+'</span>').join('');
+function lever(){[...$('lever').children].forEach((s,i)=>s.classList.toggle('on',G&&i===G.notch+6))}
+function notch(d){if(!G||G.done)return;G.notch=Math.max(-6,Math.min(4,G.notch+d));if(G.notch===-6&&d<0)G.notch=-5;lever();snd('tick')}
+function eb(){if(!G||G.done)return;G.notch=-6;lever();say('緊急煞車！','#ff6b5e');snd('bad')}
+function sand(){if(!G||G.done)return;if(G.sand<=0){say('砂箱用完了','#ff6b5e');return}G.sand--;G.sandT=5;say('撒砂！摩擦力提高 5 秒（剩 '+G.sand+' 次）','#f2c14e',2);snd('sand')}
+function hold(el,fn){let tm=null;const up=()=>{clearInterval(tm);tm=null;el.classList.remove('down')};
+ el.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();fn();el.classList.add('down');clearInterval(tm);tm=setInterval(fn,380)});
+ ['pointerup','pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,up))}
+hold($('bUp'),()=>{if(G&&G.notch===-6)G.notch=-5,lever(),snd('tick');else notch(1)});
+hold($('bDn'),()=>notch(-1));
+const tap=(id,fn)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();audioInit();fn()});
+tap('bSand',sand);tap('bRev',reverse);tap('bHorn',()=>{snd('horn');if(G)say('嗚——！','#fff',1)});tap('bEB',eb);
+addEventListener('keydown',e=>{if(!G||document.querySelector('.scr.show'))return;const k=e.key.toLowerCase();audioInit();
+ if(k==='arrowup'||k==='w'){if(G.notch===-6){G.notch=-5;lever()}else notch(1);e.preventDefault()}
+ else if(k==='arrowdown'||k==='s'){notch(-1);e.preventDefault()}
+ else if(k===' '){sand();e.preventDefault()}else if(k==='r')reverse();else if(k==='h')snd('horn');else if(k==='e')eb()});
+
+/* ---------- 畫面切換 ---------- */
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('show',s.id===id));if(G)G.run=!id}
+function renderSel(){
+ $('lvList').innerHTML=LV.map((l,i)=>{const s=prog.best[i]||0,ok=i<prog.open;
+  return '<button class="lv" data-i="'+i+'" '+(ok?'':'disabled')+'><span style="font-size:26px">'+(ok?['🌾','⛰️','🌀','🌧️','⚡'][i]:'🔒')+'</span><span>'+l.name+'<small>'+l.route+'｜海拔 '+l.e0+'→'+l.e1+' m</small></span><span class="st">'+'★'.repeat(s)+'☆'.repeat(3-s)+'</span></button>'}).join('');
+ $('lvList').querySelectorAll('.lv').forEach(b=>b.addEventListener('click',()=>intro(+b.dataset.i)));
+ show('sSel');
+}
+function intro(i){const l=LV[i];
+ $('introC').innerHTML='<h2>'+l.name+'</h2><p class="goal">'+l.route+'</p><p>海拔 '+l.e0+' m → '+l.e1+' m'+(l.rain?'｜🌧️ 雨天':'')+'｜🟤 砂 '+l.sand+' 次</p><div class="fact">💡 '+l.tip+'</div><button class="go" id="bGo">出發 ▶</button><button class="go alt" id="bBack">回選單</button>';
+ $('bGo').onclick=()=>{newGame(i);show(null)};$('bBack').onclick=renderSel;show('sIntro');
+}
+function showRes(stars){const last=cur===LV.length-1;
+ let h='<h2>'+(last?'🎉 登上阿里山！':'✅ 抵達 '+L.stops[L.stops.length-1].name)+'</h2><div class="stars">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</div><p class="big" style="text-align:center">本段得分 '+G.score+' / '+G.maxPts+'</p><ul class="log">'+G.log.map(x=>'<li class="'+(x.n<0?'m':'p')+'">'+(x.n>0?'+':'')+x.n+'　'+x.txt+'</li>').join('')+'</ul>';
+ h+='<div class="fact">📘 '+L.fact+'</div>';
+ if(last){const tot=prog.best.reduce((a,b)=>a+b,0);h+='<p class="big" style="text-align:center">全線最佳成績：'+tot+' / 15 顆星</p><p style="color:var(--dim)">你從嘉義一路開到阿里山，體驗了陡坡空轉、雨天撒砂、螺旋線與之字形折返。想想看：為什麼登山鐵路要繞圈、要折返，而不直接往上開？</p>'}
+ h+=(last?'':'<button class="go" id="bNext">下一段 ▶</button>')+'<button class="go alt" id="bAgain">🔁 再玩一次</button><button class="go alt" id="bSel2">選擇路段</button>';
+ $('resC').innerHTML=h;
+ if(!last)$('bNext').onclick=()=>intro(cur+1);
+ $('bAgain').onclick=()=>{newGame(cur);show(null)};$('bSel2').onclick=renderSel;show('sRes');
+}
+$('bStart').onclick=()=>{audioInit();renderSel()};$('bToTitle').onclick=()=>show('sTitle');
+$('bMenu').onclick=()=>renderSel();
+
+/* ---------- 音效（預設靜音） ---------- */
+let AC=null,muted=true,eng=null;
+function audioInit(){if(AC||muted)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';f.type='lowpass';f.frequency.value=300;g.gain.value=0;o.connect(f).connect(g).connect(AC.destination);o.start();eng={o,g}}catch(e){AC=null}}
+$('bMute').onclick=()=>{muted=!muted;$('bMute').textContent=muted?'🔇':'🔊';if(!muted){audioInit();if(AC&&AC.state==='suspended')AC.resume()}if(eng)eng.g.gain.value=0};
+function engine(){if(!eng||muted)return;eng.o.frequency.value=40+Math.max(0,G.notch)*14+Math.abs(G.v)*3;eng.g.gain.setTargetAtTime(G.run&&!G.done?.035+Math.max(0,G.notch)*.012:0,AC.currentTime,.1)}
+function tone(f,d,type,vol,f2){if(!AC||muted)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}
+function snd(k){if(!AC||muted)return;
+ if(k==='tick')tone(900,.05,'square',.05);else if(k==='ding'){tone(880,.3);setTimeout(()=>tone(1320,.4),120)}
+ else if(k==='bad')tone(220,.35,'square',.08,120);else if(k==='beep')tone(1500,.12,'square',.06);
+ else if(k==='horn'){tone(330,.9,'sawtooth',.09);tone(415,.9,'sawtooth',.07)}else if(k==='sand')tone(2000,.4,'triangle',.03,400);
+ else if(k==='crash')tone(90,.6,'sawtooth',.2,40);else if(k==='clunk')tone(160,.2,'square',.12,80)}
+
+/* ---------- 繪圖 ---------- */
+let W=0,H=0,DPR=1,camX=0,camY=0;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);const r=$('view').getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
+addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe($('view'));
+function rnd(n){const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function tree(x,y,s,type,k){cx.save();cx.translate(x,y);
+ if(type===0){cx.strokeStyle='#6f8f3a';cx.lineWidth=s*.12;cx.beginPath();cx.moveTo(0,0);cx.quadraticCurveTo(s*.1,-s*.6,0,-s*1.3);cx.stroke();cx.fillStyle='#4caf50';for(let i=0;i<5;i++){cx.beginPath();cx.ellipse(Math.cos(i*1.3)*s*.35,-s*1.3+Math.sin(i*1.3)*s*.12,s*.4,s*.1,i*1.3,0,7);cx.fill()}}
+ else if(type===1){cx.fillStyle='#6b4a2e';cx.fillRect(-s*.06,-s*.6,s*.12,s*.6);cx.fillStyle=k%2?'#2e8b4a':'#3c9d55';cx.beginPath();cx.arc(0,-s*.85,s*.42,0,7);cx.arc(-s*.25,-s*.65,s*.3,0,7);cx.arc(s*.25,-s*.65,s*.3,0,7);cx.fill()}
+ else{cx.fillStyle='#5a3d26';cx.fillRect(-s*.06,-s*.4,s*.12,s*.4);cx.fillStyle=k%2?'#1d5a3b':'#24694a';for(let i=0;i<3;i++){cx.beginPath();cx.moveTo(-s*.42+i*s*.08,-s*.3-i*s*.42);cx.lineTo(0,-s*.95-i*s*.42);cx.lineTo(s*.42-i*s*.08,-s*.3-i*s*.42);cx.fill()}}
+ cx.restore()}
+function draw(){
+ cx.setTransform(DPR,0,0,DPR,0,0);
+ if(!G){const gr=cx.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#4e8fd0');gr.addColorStop(1,'#204a30');cx.fillStyle=gr;cx.fillRect(0,0,W,H);return}
+ const ppm=Math.max(3,Math.min(W/90,H/40)),lg=legs[G.leg],fp=pos(G.leg,G.t);
+ const rev=lg.dir<0;const ahead=pos(G.leg,G.t+10);const sd=Math.sign(ahead.x-fp.x)||1;
+ const tx=fp.x+sd*W/ppm*.12,ty=fp.y+(L.zig?6:0);camX+=(tx-camX)*.08;camY+=(ty-camY)*.08;
+ if(Math.abs(tx-camX)>200)camX=tx,camY=ty;
+ const SX=x=>W/2+(x-camX)*ppm,SY=y=>H*.6-(y-camY)*ppm;
+ const el=elevNow(),z=zone(el);
+ // 天空
+ const gr=cx.createLinearGradient(0,0,0,H);gr.addColorStop(0,L.sky[0]);gr.addColorStop(1,L.sky[1]);cx.fillStyle=gr;cx.fillRect(0,0,W,H);
+ // 遠山
+ for(let ly=0;ly<2;ly++){cx.fillStyle=ly?'rgba(40,90,70,.55)':'rgba(90,130,150,.45)';cx.beginPath();cx.moveTo(0,H);
+  const par=ly?.25:.1;for(let x=0;x<=W+20;x+=20){const wx=x/ppm+camX*par;cx.lineTo(x,H*(ly?.42:.3)+Math.sin(wx*.05+ly)*H*.06+Math.sin(wx*.013)*H*.08)}cx.lineTo(W,H);cx.fill()}
+ // 每條軌道：地面、樹、軌道
+ legs.forEach((g,k)=>{
+  const p0=g.pts;cx.fillStyle='#5b4a33';cx.beginPath();cx.moveTo(SX(p0[0][0]),SY(p0[0][1]));
+  for(const p of p0)cx.lineTo(SX(p[0]),SY(p[1]));
+  const last=p0[p0.length-1],dep=legs.length>1?6:400;
+  cx.lineTo(SX(last[0]),SY(last[1]-dep));for(let i=p0.length-1;i>=0;i-=4)cx.lineTo(SX(p0[i][0]),SY(p0[i][1]-dep));cx.fill();
+  cx.fillStyle='#4f8f3f';cx.beginPath();for(let i=0;i<p0.length;i++){const p=p0[i];i?cx.lineTo(SX(p[0]),SY(p[1]-.6)):cx.moveTo(SX(p[0]),SY(p[1]-.6))}for(let i=p0.length-1;i>=0;i--)cx.lineTo(SX(p0[i][0]),SY(p0[i][1]-1.6));cx.fill();
+  // 樹（在軌道後方）
+  for(let t=4;t<g.len;t+=9){const p=pos(k,t);const X=SX(p.x);if(X<-60||X>W+60)continue;const s=segAt(g,t);if(s.tun)continue;
+   const e=L.e0+(L.e1-L.e0)*Math.min(1,(g.cum+t)/L.total),ty2=e<800?0:e<1800?1:2,r=rnd(t+k*1000);
+   tree(X+r*4*ppm,SY(p.y+1.5+r*3),(4+r*3)*ppm,ty2,Math.floor(r*10))}
+ });
+ // 月台、標誌
+ L.stops.forEach(s=>{if(s.buf)return;const p=pos(s.leg,s.t),X=SX(p.x);if(X<-400||X>W+400)return;const a=pos(s.leg,s.t-45);
+  cx.fillStyle='#cfc6ad';cx.beginPath();cx.moveTo(SX(a.x),SY(a.y)+2);cx.lineTo(X,SY(p.y)+2);cx.lineTo(X,SY(p.y)+1.2*ppm);cx.lineTo(SX(a.x),SY(a.y)+1.2*ppm);cx.fill();
+  const m=pos(s.leg,s.t-22);cx.fillStyle='#fff';const bw=Math.max(60,s.name.length*18+20);cx.fillRect(SX(m.x)-bw/2,SY(m.y+7*1)-6*ppm*.1-22,bw,26);cx.strokeStyle='#1d4d8f';cx.lineWidth=3;cx.strokeRect(SX(m.x)-bw/2,SY(m.y+7)-6*ppm*.1-22,bw,26);
+  cx.fillStyle='#1d4d8f';cx.font='bold 16px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(s.name,SX(m.x),SY(m.y+7)-6*ppm*.1-9);
+  cx.fillStyle='#333';cx.fillRect(X-1.5,SY(p.y)-5*ppm,3,5*ppm);cx.fillStyle='#ffd400';cx.fillRect(X-12,SY(p.y)-5*ppm-24,24,24);cx.fillStyle='#c00';cx.font='bold 17px sans-serif';cx.fillText('停',X,SY(p.y)-5*ppm-12)});
+ (L.pass||[]).forEach(s=>{const p=pos(s.leg,s.t),X=SX(p.x);cx.fillStyle='#fff';cx.fillRect(X-60,SY(p.y)-6*ppm-26,120,26);cx.fillStyle='#555';cx.font='bold 16px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(s.name,X,SY(p.y)-6*ppm-13)});
+ legs.forEach((g,k)=>{let prev=null;g.segs.forEach(s=>{if(!prev||prev.lim!==s.lim){const p=pos(k,s.a+1),X=SX(p.x),Y=SY(p.y);if(X>-30&&X<W+30){cx.fillStyle='#666';cx.fillRect(X-1.5,Y-4.5*ppm,3,4.5*ppm);cx.fillStyle='#fff';cx.beginPath();cx.arc(X,Y-4.5*ppm-15,15,0,7);cx.fill();cx.strokeStyle='#d22';cx.lineWidth=4;cx.stroke();cx.fillStyle='#111';cx.font='bold 15px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(s.lim,X,Y-4.5*ppm-15)}}prev=s});
+  if(g.buf){const p=pos(k,g.len),X=SX(p.x),Y=SY(p.y);for(let i=0;i<3;i++){cx.fillStyle=i%2?'#fff':'#d22';cx.fillRect(X-(g.dir>0?0:2*ppm),Y-1.8*ppm+i*.6*ppm,2*ppm,.6*ppm)}}});
+ // 軌道
+ legs.forEach(g=>{cx.strokeStyle='#3b2a1a';cx.lineWidth=Math.max(2,.45*ppm);cx.beginPath();g.pts.forEach((p,i)=>i?cx.lineTo(SX(p[0]),SY(p[1])):cx.moveTo(SX(p[0]),SY(p[1])));cx.stroke();
+  cx.strokeStyle='#999';cx.lineWidth=Math.max(1.5,.18*ppm);cx.beginPath();g.pts.forEach((p,i)=>i?cx.lineTo(SX(p[0]),SY(p[1]+.3)):cx.moveTo(SX(p[0]),SY(p[1]+.3)));cx.stroke()});
+ // 列車
+ const inTun=segAt(lg,Math.max(0,G.t)).tun;
+ for(let i=3;i>=0;i--){const c=G.t-CAR/2-i*CAR,p=pos(G.leg,c);const loco=(G.leg%2===0)?i===0:i===3;
+  cx.save();cx.translate(SX(p.x),SY(p.y));cx.rotate(-p.ang);const w=12*ppm,h=3.2*ppm;
+  cx.fillStyle=loco?'#7b1f1a':'#c8372d';cx.fillRect(-w/2,-h-.5*ppm,w,h);
+  cx.fillStyle='#f3e3b5';cx.fillRect(-w/2,-h*.45-.5*ppm,w,h*.16);
+  if(!loco){cx.fillStyle='#bfe3ff';for(let j=0;j<5;j++)cx.fillRect(-w/2+w*.08+j*w*.18,-h*.92-.5*ppm,w*.12,h*.35)}
+  else{cx.fillStyle='#ffd400';cx.fillRect(-w/2,-h-.5*ppm,w*.06,h);cx.fillRect(w/2-w*.06,-h-.5*ppm,w*.06,h);cx.fillStyle='#bfe3ff';cx.fillRect(-w*.15,-h*.92-.5*ppm,w*.3,h*.35)}
+  cx.fillStyle='#222';cx.fillRect(-w/2,-h-.9*ppm,w,.4*ppm);
+  for(const wx of[-w*.32,w*.32]){cx.save();cx.translate(wx,-.4*ppm);cx.rotate(G.wheel*1.2);cx.fillStyle='#333';cx.beginPath();cx.arc(0,0,.55*ppm,0,7);cx.fill();cx.strokeStyle='#bbb';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(-.5*ppm,0);cx.lineTo(.5*ppm,0);cx.stroke();cx.restore()}
+  if(loco&&(G.slip||G.skid)){cx.fillStyle='#ffde59';for(let j=0;j<5;j++)cx.fillRect((Math.random()-.5)*w*.8,-.1*ppm,2,2)}
+  if(i===0){cx.fillStyle=inTun?'rgba(255,240,150,.5)':'rgba(255,240,150,.25)';cx.beginPath();cx.moveTo(w/2*sd*Math.sign(Math.cos(p.ang)||1),-h*.6);cx.lineTo((w/2+14*ppm)*sd*Math.sign(Math.cos(p.ang)||1),-h*1.6);cx.lineTo((w/2+14*ppm)*sd*Math.sign(Math.cos(p.ang)||1),h*.6);cx.fill()}
+  cx.restore();
+  if(i===0&&G.sandT>0){cx.fillStyle='rgba(160,120,70,.7)';for(let j=0;j<6;j++)cx.fillRect(SX(p.x)+(Math.random()-.5)*20,SY(p.y)-Math.random()*6,3,3)}
+ }
+ // 隧道（蓋在列車上）
+ legs.forEach((g,k)=>g.segs.forEach(s=>{if(!s.tun)return;const a=pos(k,s.a),b=pos(k,s.b);if(Math.max(SX(a.x),SX(b.x))<-50||Math.min(SX(a.x),SX(b.x))>W+50)return;
+  cx.fillStyle='rgba(55,48,40,.93)';cx.beginPath();cx.moveTo(SX(a.x),SY(a.y));for(let t=s.a;t<=s.b;t+=4){const p=pos(k,t);cx.lineTo(SX(p.x),SY(p.y+6))}cx.lineTo(SX(b.x),SY(b.y));cx.lineTo(SX(b.x),SY(b.y-3));cx.lineTo(SX(a.x),SY(a.y-3));cx.fill();
+  cx.fillStyle='#6b5d4c';for(const p of[a,b]){cx.fillRect(SX(p.x)-.6*ppm,SY(p.y+6),1.2*ppm,6*ppm)}
+  cx.fillStyle='#5a7f4a';cx.beginPath();cx.moveTo(SX(a.x)-3*ppm,SY(a.y+6));for(let t=s.a;t<=s.b;t+=6){const p=pos(k,t);cx.lineTo(SX(p.x),SY(p.y+9+Math.sin(t*.07)*3))}cx.lineTo(SX(b.x)+3*ppm,SY(b.y+6));cx.fill();
+  const m=pos(k,(s.a+s.b)/2);cx.fillStyle='#fff';cx.font='bold 16px sans-serif';cx.textAlign='center';cx.fillText('隧道',SX(m.x),SY(m.y+3))}));
+ // 雨霧
+ if(L.rain){cx.fillStyle='rgba(210,220,225,.28)';cx.fillRect(0,0,W,H);cx.strokeStyle='rgba(220,235,255,.55)';cx.lineWidth=1;cx.beginPath();const tt=G.time*600;for(let i=0;i<70;i++){const x=(rnd(i)*W+tt*.3)%W,y=(rnd(i+50)*H+tt)%H;cx.moveTo(x,y);cx.lineTo(x-4,y+14)}cx.stroke()}
+ if(G.flash>0){cx.fillStyle='rgba(255,60,40,'+G.flash+')';cx.fillRect(0,0,W,H)}
+ hud(el,z);
+}
+function box(x,y,w,h){cx.fillStyle='rgba(10,25,18,.78)';cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,10):cx.rect(x,y,w,h);cx.fill()}
+function hud(el,z){
+ const lg=legs[G.leg],sg=segAt(lg,Math.max(0,G.t)),kmh=Math.max(0,G.v*3.6),fs=Math.max(16,Math.min(22,W/26));
+ cx.textAlign='left';cx.textBaseline='top';
+ // 速度
+ const bw=Math.max(160,fs*8);box(8,8,bw,fs*4.3);
+ cx.fillStyle=kmh>sg.lim+2?'#ff6b5e':'#fff';cx.font='bold '+(fs*1.9)+'px sans-serif';cx.fillText(kmh.toFixed(0),16,12);
+ const nw=cx.measureText(kmh.toFixed(0)).width;cx.font=fs*.8+'px sans-serif';cx.fillStyle='#b9c7b8';cx.fillText('km/h',22+nw,12+fs);
+ cx.fillStyle='#fff';cx.font=(fs*.85)+'px sans-serif';const g=gradeAt(G.leg,G.t);cx.fillText('坡度 '+(g>0?'↗ ':'— ')+g+'‰',16,14+fs*2.1);
+ cx.fillText('🟤 砂 '+G.sand+(G.sandT>0?'（撒砂中）':''),16,14+fs*3.1);
+ // 限速圓牌
+ const R=fs*1.3,cxp=8+bw-R-8,cyp=8+R+6;cx.fillStyle='#fff';cx.beginPath();cx.arc(cxp,cyp,R,0,7);cx.fill();cx.strokeStyle='#d22';cx.lineWidth=fs*.3;cx.stroke();cx.fillStyle='#111';cx.font='bold '+fs*1.05+'px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(sg.lim,cxp,cyp);
+ // 海拔、林相
+ const rw=Math.max(150,fs*8);box(W-rw-8,8,rw,fs*3.3);cx.textAlign='right';cx.textBaseline='top';cx.fillStyle='#fff';cx.font='bold '+fs*1.15+'px sans-serif';cx.fillText('海拔 '+el+' m',W-16,12);
+ cx.font=fs*.85+'px sans-serif';cx.fillStyle='#a8f0c0';cx.fillText('🌲 '+z[0],W-16,16+fs*1.2);cx.fillStyle='#b9c7b8';cx.fillText(z[1],W-16,18+fs*2.1);
+ // 小地圖
+ if(L.spiral)spiralMap(W-rw-8,16+fs*3.3,rw);
+ if(L.zig)zigMap(W-rw-8,16+fs*3.3,rw);
+ // 下一站
+ const tg=L.stops[G.si];
+ if(tg&&!G.done){let d=tg.leg===G.leg?tg.t-G.t:null;
+  let txt=d===null?'下一站：'+tg.name:(tg.buf?tg.name+'：離車擋 '+Math.max(0,legs[tg.leg].len-G.t).toFixed(1)+' m（8 m 內停好）':'到「停」標：'+(d>=0?d.toFixed(1)+' m':'超過 '+(-d).toFixed(1)+' m'));
+  cx.font='bold '+fs+'px sans-serif';const tw=cx.measureText(txt).width+24;const near=d!==null&&Math.abs(d)<40;
+  box(W/2-tw/2,H-fs*2.2-14,tw,fs*1.6);cx.fillStyle=near?'#f2c14e':'#fff';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(txt,W/2,H-fs*1.4-14)}
+ // 進度條
+ const px=12,pw=W-24,py=H-10;cx.fillStyle='rgba(0,0,0,.4)';cx.fillRect(px,py-4,pw,6);cx.fillStyle='#f2c14e';cx.fillRect(px,py-4,pw*Math.min(1,progress()/L.total),6);
+ // 訊息
+ const m=G.hint||(G.msgT>0?G.msg:'');
+ if(m){cx.font='bold '+fs+'px sans-serif';const lines=wrap(m,W*.86);const lh=fs*1.35,hh=lines.length*lh+12,yy=8+fs*4.3+10+(L.spiral||L.zig?fs*0:0);
+  const mw=Math.min(W-16,Math.max(...lines.map(l=>cx.measureText(l).width))+28);
+  const my=Math.max(yy,H-fs*2.2-22-hh);box(W/2-mw/2,my,mw,hh);cx.fillStyle=G.hint?'#ffd27a':G.msgC;cx.textAlign='center';cx.textBaseline='top';lines.forEach((l,i)=>cx.fillText(l,W/2,my+6+i*lh))}
+ // 握柄
+ cx.textAlign='left';
+}
+function wrap(s,mw){const out=[];let line='';for(const ch of s){if(cx.measureText(line+ch).width>mw&&line){out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out}
+let SP=null;
+function spiralMap(x,y,w){const h=w*.62;box(x,y,w,h+22);
+ if(!SP){SP=[];for(let a=0;a<=4*Math.PI;a+=.1){const r=.28+a*.012;SP.push([-.25+Math.cos(a)*r,Math.sin(a)*r*.8])}const lx=SP[SP.length-1];for(let a=0;a<=2*Math.PI;a+=.1)SP.push([.33-Math.cos(a)*.3+(lx[0]+.25-.33+.3)*0,-Math.sin(a)*.26]);for(let i=0;i<10;i++)SP.push([.33+i*.06,-i*.05])}
+ const f=Math.min(1,Math.max(0,G.t/legs[0].len)),n=Math.floor(f*(SP.length-1)),P=p=>[x+w/2+p[0]*w*.62,y+h/2+6+p[1]*h*.9];
+ cx.lineWidth=3;cx.strokeStyle='#777';cx.beginPath();SP.forEach((p,i)=>{const q=P(p);i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])});cx.stroke();
+ cx.strokeStyle='#f2c14e';cx.beginPath();SP.slice(0,n+1).forEach((p,i)=>{const q=P(p);i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])});cx.stroke();
+ const q=P(SP[n]);cx.fillStyle='#ff5a4a';cx.beginPath();cx.arc(q[0],q[1],5,0,7);cx.fill();
+ cx.fillStyle='#b9c7b8';cx.font='16px sans-serif';cx.textAlign='center';cx.textBaseline='bottom';cx.fillText('螺旋線示意圖',x+w/2,y+h+20)}
+function zigMap(x,y,w){const h=w*.55;box(x,y,w,h+22);const pts=[[.1,.9],[.85,.62],[.15,.36],[.9,.1]];
+ for(let i=0;i<3;i++){cx.strokeStyle=i===G.leg?'#f2c14e':i<G.leg?'#5fd38a':'#777';cx.lineWidth=i===G.leg?5:3;cx.beginPath();cx.moveTo(x+12+pts[i][0]*(w-24),y+8+pts[i][1]*h);cx.lineTo(x+12+pts[i+1][0]*(w-24),y+8+pts[i+1][1]*h);cx.stroke()}
+ cx.fillStyle='#b9c7b8';cx.font='16px sans-serif';cx.textAlign='center';cx.textBaseline='bottom';cx.fillText('之字形：第 '+(G.leg+1)+'/3 段'+(legs[G.leg].dir<0?'（後退）':''),x+w/2,y+h+20)}
+
+/* ---------- 主迴圈 ---------- */
+let lastT=0,acc=0;
+function loop(ts){const dt=Math.min(.1,(ts-lastT)/1000||0);lastT=ts;acc+=dt;while(acc>=1/60){step(1/60);acc-=1/60}if(W)draw();requestAnimationFrame(loop)}
+resize();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

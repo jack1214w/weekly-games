@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>圖表偵探社：數據破案五部曲</title>
+<style>
+:root{
+  --bg:#f7f1e3;--card:#fffdf7;--ink:#2b2a33;--sub:#6a6475;--line:#e2d7bf;
+  --a:#3c6fd1;--b:#e0803a;--ok:#2e8b57;--bad:#c0392b;--hl:#fff1b8;--brand:#6b3fa0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;font-size:17px;line-height:1.55;touch-action:manipulation;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;border:none;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:not-allowed}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 12px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+.top a{color:var(--brand);text-decoration:none;font-weight:700;min-height:44px;display:flex;align-items:center;padding:0 4px;white-space:nowrap}
+.top .info{font-weight:700;color:var(--sub);font-size:16px;text-align:center;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iconbtn{min-width:44px;min-height:44px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-size:20px}
+.wrap{max-width:1100px;margin:0 auto;padding:12px 16px 28px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 3px 0 var(--line)}
+h1{font-size:clamp(24px,6vw,36px);color:var(--brand);line-height:1.25;text-align:center}
+h2{font-size:20px;line-height:1.3}
+.goal{text-align:center;color:var(--sub);margin:8px 0 14px}
+.rules{list-style:none;display:grid;gap:10px;margin:8px 0 16px}
+.rules li{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.rules b{font-size:24px;line-height:1.2}
+.btn{min-height:48px;padding:10px 20px;border-radius:14px;background:var(--brand);color:#fff;font-weight:700;font-size:18px;box-shadow:0 3px 0 #48296d}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #48296d}
+.btn.ghost{background:#fff;color:var(--brand);border:2px solid var(--brand);box-shadow:none}
+.btn.small{min-height:44px;padding:8px 14px;font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.hidden{display:none!important}
+#game{display:grid;gap:12px}
+@media (min-width:760px) and (min-aspect-ratio:1/1){
+  #game{grid-template-columns:1.15fr 1fr;align-items:start}
+  #game .story{grid-column:1/-1}
+}
+.story{display:flex;gap:12px;align-items:flex-start}
+.story .face{font-size:40px;line-height:1}
+.story p{margin-top:4px}
+.chartbox{padding:10px}
+.ctitle{font-weight:700;text-align:center}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:16px;color:var(--sub)}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+svg{width:100%;height:auto;display:block;max-height:52vh}
+svg text{font-family:inherit}
+svg.reading{touch-action:none;cursor:ns-resize}
+.note{background:var(--hl);border-radius:10px;padding:6px 10px;margin-top:6px;font-size:16px}
+.tools{display:flex;justify-content:center;margin-top:8px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--sub);font-size:16px}
+.dots{display:flex;gap:6px}
+.dots span{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots span.on{background:var(--brand)}
+.dots span.done{background:var(--ok)}
+.q{font-size:19px;font-weight:700;margin:8px 0 10px}
+.claim{background:#f3ecff;border-left:6px solid var(--brand);padding:8px 12px;border-radius:8px;margin-bottom:10px;font-weight:700}
+.opts{display:grid;gap:10px}
+.opt{min-height:52px;border-radius:14px;background:#fff;border:2px solid var(--line);font-size:18px;font-weight:700;padding:8px 12px;text-align:left}
+.opt:active{background:var(--hl)}
+.opt.right{border-color:var(--ok);background:#e3f5ea}
+.opt.wrong{border-color:var(--bad);background:#fde8e5}
+.stepper{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.stepper .val{min-width:110px;text-align:center;font-size:30px;font-weight:800;background:#fff;border:2px solid var(--line);border-radius:14px;padding:4px 10px}
+.stepper button{min-width:52px;min-height:52px;border-radius:14px;background:#fff;border:2px solid var(--brand);color:var(--brand);font-weight:800;font-size:18px}
+.tip{color:var(--sub);font-size:16px;margin-bottom:8px}
+.fb{margin-top:12px;border-radius:12px;padding:10px 12px;font-size:17px}
+.fb.ok{background:#e3f5ea;border:2px solid var(--ok)}
+.fb.no{background:#fde8e5;border:2px solid var(--bad)}
+.fb.hint{background:var(--hl);border:2px solid #e5c64a}
+.actions{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:12px}
+.score{font-weight:800;color:var(--brand)}
+.endlist{display:grid;gap:8px;margin:12px 0}
+.endlist div{display:flex;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.big{font-size:44px;text-align:center;font-weight:800;color:var(--brand)}
+.badge{font-size:64px;text-align:center}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s ease-out}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="back" href="../../../">← 遊戲目錄</a>
+  <div class="info" id="info">圖表偵探社</div>
+  <button class="iconbtn" id="mute" aria-label="音效開關">🔇</button>
+</div>
+
+<div class="wrap">
+  <!-- 開始畫面 -->
+  <section id="start" class="card">
+    <div class="badge">🕵️📊</div>
+    <h1>圖表偵探社：數據破案五部曲</h1>
+    <p class="goal">讀懂長條圖、折線圖，判斷每一句「說法」有沒有證據，破解 5 個校園案件！</p>
+    <ul class="rules">
+      <li><b>👆</b><span>點圖表上的長條或圓點，找出答案藏在哪裡。</span></li>
+      <li><b>📏</b><span>在圖上上下拖動「讀數尺」，讀出正確的數值。</span></li>
+      <li><b>⚖️</b><span>判斷說法：證據「支持」、「不支持」，還是「資料不足」？</span></li>
+      <li><b>🔍</b><span>卡關時可以用放大鏡提示，但會少拿一些分數。</span></li>
+      <li><b>⭐</b><span>每案 3 關，一次答對 100 分，五案滿分 1500 分。</span></li>
+    </ul>
+    <div class="row">
+      <button class="btn" id="btnStart">開始辦案</button>
+      <button class="btn ghost hidden" id="btnResume">繼續辦案</button>
+    </div>
+  </section>
+
+  <!-- 遊戲畫面 -->
+  <section id="game" class="hidden">
+    <div class="card story">
+      <div class="face" id="face">🥛</div>
+      <div>
+        <h2 id="ctitle">案件</h2>
+        <p id="cstory"></p>
+      </div>
+    </div>
+    <div class="card chartbox">
+      <div class="ctitle" id="chTitle"></div>
+      <div class="legend" id="legend"></div>
+      <svg id="chart" viewBox="0 0 380 262" role="img" aria-label="統計圖表"></svg>
+      <div class="note hidden" id="note"></div>
+      <div class="tools hidden" id="tools"><button class="btn ghost small" id="btnFlat">📏 從 0 開始畫</button></div>
+    </div>
+    <div class="card">
+      <div class="qhead"><div class="dots" id="dots"></div><div>得分 <span class="score" id="score">0</span></div></div>
+      <div id="qarea"></div>
+      <div id="fb" class="fb hidden"></div>
+      <div class="actions">
+        <button class="btn ghost small" id="btnHint">🔍 提示（−30）</button>
+        <button class="btn small hidden" id="btnNext">下一關 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 結束畫面 -->
+  <section id="end" class="card hidden">
+    <div class="badge pop" id="endBadge">🏅</div>
+    <h1 id="endRank">數據偵探</h1>
+    <div class="big" id="endScore">0</div>
+    <p class="goal">滿分 1500 分</p>
+    <div class="endlist" id="endList"></div>
+    <div class="card" style="background:#fff;margin-bottom:14px">
+      <b>🧠 偵探守則回顧</b>
+      <ul style="margin:6px 0 0 20px">
+        <li>先看清楚標題、單位和縱軸從多少開始。</li>
+        <li>說法裡提到的事，圖表裡真的有資料嗎？沒有就是「資料不足」。</li>
+        <li>人數不同時，要比「平均每人」才公平。</li>
+        <li>不能用現有資料，硬說「一定」會發生超出範圍的事。</li>
+      </ul>
+    </div>
+    <div class="row"><button class="btn" id="btnAgain">再玩一次</button></div>
+  </section>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='wg-chart-detective-';
+function load(k){try{var v=localStorage.getItem(KEY+k);return v?JSON.parse(v):null;}catch(e){return null;}}
+function save(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));}catch(e){}}
+
+/* ---------- 音效（預設靜音） ---------- */
+var muted=true,actx=null;
+function beep(f,d,type,when){
+  if(muted)return;
+  try{
+    if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+    var t=actx.currentTime+(when||0),o=actx.createOscillator(),g=actx.createGain();
+    o.type=type||'sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.18,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+0.05);
+  }catch(e){}
+}
+function sGood(){beep(660,.12,'triangle');beep(880,.18,'triangle',.11);}
+function sBad(){beep(220,.25,'sawtooth');}
+function sTap(){beep(520,.05,'sine');}
+function sWin(){[523,659,784,1046].forEach(function(f,i){beep(f,.2,'triangle',i*.13);});}
+var muteBtn=document.getElementById('mute');
+muted=load('muted');if(muted===null)muted=true;
+function paintMute(){muteBtn.textContent=muted?'🔇':'🔊';}
+paintMute();
+muteBtn.addEventListener('click',function(){muted=!muted;save('muted',muted);paintMute();sTap();});
+
+/* ---------- 案件資料 ---------- */
+var BLUE='#3c6fd1',ORANGE='#e0803a';
+var CLAIM_OPTS=['✅ 證據支持','❌ 證據不支持','❓ 資料不足，無法判斷'];
+var CASES=[
+{title:'第 1 案：福利社的牛奶之謎',face:'🥛',
+ story:'福利社阿姨說：「這週的保久乳賣得好快！」她拿出一張紀錄圖，請偵探社幫忙分析。',
+ chart:{type:'bar',title:'星光國小福利社　保久乳每天賣出數量',unit:'瓶',labels:['週一','週二','週三','週四','週五'],
+  series:[{name:'賣出瓶數',color:BLUE,data:[18,24,35,22,27]}],yMin:0,yMax:40,yStep:5},
+ steps:[
+  {type:'tap',q:'哪一天賣出最多瓶？請直接點圖上的長條。',ans:{i:2},hint:'找最高的那一根長條。',why:'週三的長條最高，賣出最多。'},
+  {type:'read',q:'週五大約賣出幾瓶？請在圖上上下拖動紅色讀數尺，對準週五長條的頂端。',s:0,i:4,tol:1,snap:1,hint:'週五的長條頂端在 25 和 30 之間，比較靠近哪一條格線？',why:'週五的長條頂端在 25 和 30 之間，大約是 27 瓶。'},
+  {type:'claim',q:'判斷這個說法：',claim:'「週三賣最多，是因為週三天氣最熱。」',ans:2,hint:'這張圖裡有沒有「天氣」或「溫度」的資料？',why:'圖表只有「賣出瓶數」，完全沒有天氣資料。想知道原因，還要再蒐集證據，所以是「資料不足」。'}
+ ]},
+{title:'第 2 案：走廊溫度大追蹤',face:'🌡️',
+ story:'自然小老師在走廊掛了溫度計，每小時記錄一次。同學們吵著「什麼時候最熱？」快來調查！',
+ chart:{type:'line',title:'某一天　走廊氣溫變化',unit:'°C',labels:['8時','9時','10時','11時','12時','13時','14時','15時','16時'],
+  series:[{name:'氣溫',color:ORANGE,data:[22,24,26,28,30,31,29,27,25]}],yMin:20,yMax:32,yStep:2},
+ steps:[
+  {type:'tap',q:'哪一個時間氣溫最高？請點圖上的圓點。',ans:{i:5},hint:'找折線上「最高的那一個點」，再往下看時間。',why:'13 時的點最高，是 31°C。'},
+  {type:'num',q:'這一天最高氣溫和最低氣溫，相差幾度？',ans:9,unit:'度',hint:'最高點是 31°C，最低點是哪一個時間、幾度？',why:'最高 31°C（13 時），最低 22°C（8 時），31 − 22 = 9 度。'},
+  {type:'claim',q:'判斷這個說法：',claim:'「從早上 8 時到中午 12 時，氣溫一直在上升。」',ans:0,hint:'從 8 時到 12 時，每一個點都比前一個點高嗎？',why:'22 → 24 → 26 → 28 → 30，每小時都比前一小時高，所以證據支持這個說法。'}
+ ]},
+{title:'第 3 案：圖書館借書大調查',face:'📚',
+ story:'圖書館志工想知道三、四年級最愛借哪類書。圖是上個月的借書總本數，下面還有一張重要的小紙條！',
+ chart:{type:'group',title:'上個月　各類書借出本數',unit:'本',labels:['故事','科普','漫畫','歷史'],
+  series:[{name:'三年級',color:BLUE,data:[60,40,45,15]},{name:'四年級',color:ORANGE,data:[35,30,20,25]}],yMin:0,yMax:70,yStep:10},
+ note:'📝 小紙條：三年級共有 50 人，四年級共有 25 人。',
+ steps:[
+  {type:'tap',q:'哪一類書，四年級借的本數比三年級多？請點那一類的長條。',ans:{i:3},hint:'每一類都比比看：橘色（四年級）有沒有比藍色（三年級）高？',why:'只有「歷史」類，四年級（25 本）比三年級（15 本）多。'},
+  {type:'num',q:'三、四年級加起來，一共借了幾本科普書？',ans:70,unit:'本',hint:'三年級科普 40 本，四年級科普幾本？加起來！',why:'三年級 40 本 + 四年級 30 本 = 70 本。'},
+  {type:'claim',q:'判斷這個說法（記得看小紙條）：',claim:'「平均每個人借的科普書，四年級比三年級多。」',ans:0,hint:'人數不一樣時，要算「平均每人」：本數 ÷ 人數。',why:'三年級 40 ÷ 50 = 0.8 本，四年級 30 ÷ 25 = 1.2 本。四年級總本數比較少，但平均每人借得比較多，所以證據支持！'}
+ ]},
+{title:'第 4 案：豆苗實驗的預言',face:'🌱',
+ story:'實驗小組種了兩盆綠豆苗，一盆每天澆水，一盆都不澆，其他條件都一樣。每兩天量一次高度。',
+ chart:{type:'line',title:'兩盆綠豆苗的高度變化',unit:'公分',labels:['第0天','第2天','第4天','第6天','第8天'],
+  series:[{name:'每天澆水',color:BLUE,data:[1,3,6,10,13]},{name:'不澆水',color:ORANGE,data:[1,2,3,3,3]}],yMin:0,yMax:14,yStep:2},
+ steps:[
+  {type:'tap',q:'哪一天兩盆豆苗的高度相差最多？請點那一天的圓點。',ans:{i:4},hint:'兩條線之間的「距離」，哪一天拉得最開？',why:'第 8 天兩盆相差 13 − 3 = 10 公分，差距最大。'},
+  {type:'read',q:'「每天澆水」那盆，第 6 天大約幾公分？拖動讀數尺對準藍色圓點。',s:0,i:3,tol:0,snap:1,hint:'第 6 天的藍色點，剛好在一條格線上。',why:'第 6 天藍色圓點剛好在 10 公分的格線上。'},
+  {type:'claim',q:'判斷這個說法：',claim:'「到了第 12 天，每天澆水的豆苗一定會長到 20 公分。」',ans:2,hint:'圖表的資料記錄到第幾天？可以「確定」之後的事嗎？',why:'資料只到第 8 天，之後可能長得慢、可能倒伏。可以「預測」，但不能說「一定」，所以是資料不足。'}
+ ]},
+{title:'第 5 案：誇張廣告圖',face:'📢',
+ story:'「閃電果汁」貼出一張超大廣告圖，看起來把對手打得落花流水。真的有那麼厲害嗎？',
+ chart:{type:'bar',title:'三種果汁的試喝滿意分數（滿分 100）',unit:'分',labels:['閃電果汁','彩虹果汁','海浪果汁'],
+  series:[{name:'滿意分數',color:BLUE,data:[98,95,96]}],yMin:94,yMax:100,yStep:1,flatStep:20},
+ flat:true,
+ steps:[
+  {type:'choice',q:'仔細看縱軸（左邊的數字），這張圖是從多少開始畫的？',opts:['0 分','50 分','94 分','100 分'],ans:2,hint:'看縱軸最下面那個數字。',why:'縱軸從 94 分開始，不是從 0 開始，所以長條的差距被放大了。'},
+  {type:'choice',q:'按下圖表下方的「📏 從 0 開始畫」，現在閃電果汁和彩虹果汁的長條看起來？',opts:['差非常多','差不多高','彩虹果汁比較高'],ans:1,needFlat:true,hint:'先按「📏 從 0 開始畫」，再比比看兩根長條。',why:'從 0 開始畫之後，98 分和 95 分的長條幾乎一樣高。'},
+  {type:'claim',q:'判斷廣告上的這句話：',claim:'「閃電果汁的滿意度，是彩虹果汁的好幾倍！」',ans:1,hint:'98 分和 95 分，真的差了「好幾倍」嗎？',why:'98 分和 95 分只差 3 分，根本不是好幾倍。這張圖是故意把縱軸截掉，讓差距看起來很大，所以證據不支持。'}
+ ]}
+];
+
+/* ---------- 狀態 ---------- */
+var st={ci:0,si:0,scores:[],tries:0,hinted:false,done:false,flat:false,guide:null,num:0,hl:null};
+function fresh(){st={ci:0,si:0,scores:CASES.map(function(c){return c.steps.map(function(){return null;});}),tries:0,hinted:false,done:false,flat:false,guide:null,num:0,hl:null};}
+function total(){var t=0;st.scores.forEach(function(a){a.forEach(function(v){t+=v||0;});});return t;}
+function persist(){save('progress',{ci:st.ci,si:st.si,scores:st.scores});}
+
+var $=function(id){return document.getElementById(id);};
+var svg=$('chart'),NS='http://www.w3.org/2000/svg';
+var X0=48,X1=372,Y0=222,Y1=30;
+
+function show(id){['start','game','end'].forEach(function(s){$(s).classList.toggle('hidden',s!==id);});window.scrollTo(0,0);}
+
+/* ---------- 畫圖 ---------- */
+function el(tag,attrs,txt){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;}
+function range(c){
+  if(st.flat)return{min:0,max:100,step:c.flatStep||20};
+  return{min:c.yMin,max:c.yMax,step:c.yStep};
+}
+function yOf(v,r){return Y0-(v-r.min)/(r.max-r.min)*(Y0-Y1);}
+function draw(){
+  var c=CASES[st.ci].chart,r=range(c),n=c.labels.length,band=(X1-X0)/n;
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  // 格線與縱軸數字
+  for(var v=r.min;v<=r.max+1e-9;v+=r.step){
+    var y=yOf(v,r);
+    el('line',{x1:X0,x2:X1,y1:y,y2:y,stroke:v===r.min?'#8a8396':'#e7dfcc','stroke-width':v===r.min?2:1});
+    el('text',{x:X0-6,y:y+5,'text-anchor':'end','font-size':15,fill:'#6a6475'},String(Math.round(v*10)/10));
+  }
+  el('line',{x1:X0,x2:X0,y1:Y1,y2:Y0,stroke:'#8a8396','stroke-width':2});
+  if(r.min>0){ // 截斷記號
+    el('path',{d:'M'+(X0-8)+' '+(Y0-10)+' l16 -6 M'+(X0-8)+' '+(Y0-4)+' l16 -6',stroke:'#c0392b','stroke-width':2,fill:'none'});
+  }
+  el('text',{x:4,y:16,'font-size':14,fill:'#6a6475'},'（'+c.unit+'）');
+  c.labels.forEach(function(lb,i){el('text',{x:X0+band*(i+.5),y:Y0+24,'text-anchor':'middle','font-size':n>6?13:15,fill:'#2b2a33'},lb);});
+  var k=c.series.length;
+  if(c.type==='bar'||c.type==='group'){
+    var bw=band*0.7/k;
+    c.series.forEach(function(s,si){
+      s.data.forEach(function(v,i){
+        var x=X0+band*i+band*0.15+bw*si,y=yOf(Math.max(v,r.min),r);
+        var hl=st.hl&&st.hl.i===i&&(st.hl.s==null||st.hl.s===si);
+        el('rect',{x:x,y:y,width:bw-2,height:Math.max(0,Y0-y),rx:4,fill:s.color,opacity:st.hl&&!hl?.45:1,
+          stroke:hl?(st.hl.ok?'#2e8b57':'#c0392b'):'none','stroke-width':hl?4:0,'data-i':i,'data-s':si});
+      });
+    });
+    // 大一點的點擊區（整個欄位）
+    for(var i=0;i<n;i++)el('rect',{x:X0+band*i,y:Y1,width:band,height:Y0-Y1,fill:'transparent','data-i':i});
+  }else{
+    c.series.forEach(function(s,si){
+      var pts=s.data.map(function(v,i){return (X0+band*(i+.5))+','+yOf(v,r);}).join(' ');
+      el('polyline',{points:pts,fill:'none',stroke:s.color,'stroke-width':3,'stroke-linejoin':'round'});
+      s.data.forEach(function(v,i){
+        var hl=st.hl&&st.hl.i===i;
+        el('circle',{cx:X0+band*(i+.5),cy:yOf(v,r),r:hl?8:6,fill:hl?(st.hl.ok?'#2e8b57':'#c0392b'):s.color,stroke:'#fff','stroke-width':2});
+      });
+    });
+    for(var j=0;j<n;j++)el('rect',{x:X0+band*j,y:Y1,width:band,height:Y0-Y1,fill:'transparent','data-i':j});
+  }
+  // 讀數尺
+  if(st.guide!=null){
+    var gy=yOf(st.guide,r);
+    el('line',{x1:X0,x2:X1,y1:gy,y2:gy,stroke:'#c0392b','stroke-width':3,'stroke-dasharray':'8 5'});
+    var lbx=X1-70,lby=Math.max(Y1+2,gy-30);
+    el('rect',{x:lbx,y:lby,width:70,height:26,rx:6,fill:'#c0392b'});
+    el('text',{x:lbx+35,y:lby+19,'text-anchor':'middle','font-size':16,fill:'#fff','font-weight':700},st.guide+' '+c.unit);
+  }
+}
+
+/* ---------- 圖表互動 ---------- */
+function svgPt(e){var p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;var m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:0,y:0};}
+var dragging=false;
+function setGuideFrom(e){
+  var c=CASES[st.ci].chart,r=range(c),step=curStep(),p=svgPt(e);
+  var v=r.min+(Y0-p.y)/(Y0-Y1)*(r.max-r.min);
+  v=Math.max(r.min,Math.min(r.max,v));
+  v=Math.round(v/step.snap)*step.snap;
+  if(v!==st.guide){st.guide=v;draw();var rv=$('rv');if(rv)rv.textContent=v+' '+c.unit;}
+}
+svg.addEventListener('pointerdown',function(e){
+  if(st.done)return;
+  var step=curStep();
+  if(step.type==='read'){dragging=true;try{svg.setPointerCapture(e.pointerId);}catch(_){}setGuideFrom(e);e.preventDefault();return;}
+  if(step.type==='tap'){
+    var t=e.target.closest?e.target.closest('[data-i]'):null;if(!t)return;
+    var i=+t.getAttribute('data-i');
+    var ok=i===step.ans.i;
+    st.hl={i:i,s:null,ok:ok};draw();
+    judge(ok);
+  }
+});
+svg.addEventListener('pointermove',function(e){if(dragging)setGuideFrom(e);});
+function endDrag(){dragging=false;}
+svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+
+$('btnFlat').addEventListener('click',function(){
+  st.flat=!st.flat;sTap();
+  $('btnFlat').textContent=st.flat?'↩️ 改回廣告原圖':'📏 從 0 開始畫';
+  draw();
+});
+
+/* ---------- 題目 ---------- */
+function curCase(){return CASES[st.ci];}
+function curStep(){return CASES[st.ci].steps[st.si];}
+function renderCase(){
+  var c=curCase();
+  $('face').textContent=c.face;$('ctitle').textContent=c.title;$('cstory').textContent=c.story;
+  $('chTitle').textContent=c.chart.title;
+  $('legend').innerHTML=c.chart.series.length>1?c.chart.series.map(function(s){return '<span><i style="background:'+s.color+'"></i>'+s.name+'</span>';}).join(''):'';
+  $('note').classList.toggle('hidden',!c.note);$('note').textContent=c.note||'';
+  $('tools').classList.toggle('hidden',!c.flat);
+  $('info').textContent='第 '+(st.ci+1)+' / '+CASES.length+' 案';
+}
+function renderStep(){
+  var c=curCase(),s=curStep();
+  st.tries=0;st.hinted=false;st.done=false;st.hl=null;st.guide=null;
+  if(st.si===0){st.flat=false;$('btnFlat').textContent='📏 從 0 開始畫';}
+  if(s.type==='read'){var r=range(c.chart);st.guide=Math.round(((r.min+r.max)/2)/s.snap)*s.snap;}
+  svg.classList.toggle('reading',s.type==='read');
+  renderCase();draw();
+  $('dots').innerHTML=c.steps.map(function(_,i){return '<span class="'+(i<st.si?'done':i===st.si?'on':'')+'"></span>';}).join('');
+  $('score').textContent=total();
+  $('fb').className='fb hidden';$('btnNext').classList.add('hidden');$('btnHint').disabled=false;
+  var h='<p class="q">'+s.q+'</p>';
+  if(s.type==='claim'){
+    h+='<div class="claim">'+s.claim+'</div><div class="opts">'+CLAIM_OPTS.map(function(o,i){return '<button class="opt" data-o="'+i+'">'+o+'</button>';}).join('')+'</div>';
+  }else if(s.type==='choice'){
+    h+='<div class="opts">'+s.opts.map(function(o,i){return '<button class="opt" data-o="'+i+'">'+o+'</button>';}).join('')+'</div>';
+  }else if(s.type==='read'){
+    h+='<p class="tip">👉 手指在圖上上下拖動；或用下面的按鈕微調。</p><div class="stepper"><button data-d="-1">▼</button><div class="val" id="rv"></div><button data-d="1">▲</button></div><div class="row"><button class="btn small" id="btnOk">確認讀數</button></div>';
+  }else if(s.type==='num'){
+    st.num=0;
+    h+='<div class="stepper"><button data-n="-10">−10</button><button data-n="-1">−1</button><div class="val" id="nv">0</div><button data-n="1">+1</button><button data-n="10">+10</button></div><div class="row"><button class="btn small" id="btnOk">確認答案</button></div>';
+  }else{
+    h+='<p class="tip">👆 直接點上面圖表中的位置。</p>';
+  }
+  $('qarea').innerHTML=h;
+  if(s.type==='read'){
+    var upd=function(){$('rv').textContent=st.guide+' '+c.chart.unit;};upd();
+    $('qarea').querySelectorAll('[data-d]').forEach(function(b){b.addEventListener('click',function(){
+      if(st.done)return;var r=range(c.chart);st.guide=Math.max(r.min,Math.min(r.max,st.guide+(+b.getAttribute('data-d'))*s.snap));sTap();draw();upd();});});
+    $('btnOk').addEventListener('click',function(){if(st.done)return;judge(Math.abs(st.guide-c.chart.series[s.s].data[s.i])<=s.tol+1e-9);});
+  }
+  if(s.type==='num'){
+    $('qarea').querySelectorAll('[data-n]').forEach(function(b){b.addEventListener('click',function(){
+      if(st.done)return;st.num=Math.max(0,Math.min(999,st.num+(+b.getAttribute('data-n'))));$('nv').textContent=st.num;sTap();});});
+    $('btnOk').addEventListener('click',function(){if(st.done)return;judge(st.num===s.ans);});
+  }
+  if(s.type==='claim'||s.type==='choice'){
+    $('qarea').querySelectorAll('[data-o]').forEach(function(b){b.addEventListener('click',function(){
+      if(st.done||b.classList.contains('wrong'))return;
+      var o=+b.getAttribute('data-o');
+      if(s.needFlat&&!st.flat){fb('hint','先按圖表下方的「📏 從 0 開始畫」，看清楚再回答喔！');return;}
+      var ok=o===s.ans;b.classList.add(ok?'right':'wrong');judge(ok);});});
+  }
+}
+function fb(cls,html){var f=$('fb');f.className='fb '+cls+' pop';f.innerHTML=html;}
+function judge(ok){
+  var s=curStep();
+  if(ok){
+    var pts=st.tries===0?100:50;if(st.hinted)pts-=30;pts=Math.max(pts,10);
+    finish(pts,'🎉 答對了！+'+pts+' 分<br>'+s.why);sGood();
+  }else{
+    st.tries++;sBad();
+    if(st.tries>=2){
+      if(s.type==='tap'){st.hl={i:s.ans.i,s:null,ok:true};draw();}
+      if(s.type==='read'){st.guide=CASES[st.ci].chart.series[s.s].data[s.i];draw();}
+      if(s.type==='num'){$('nv').textContent=s.ans;}
+      if(s.type==='claim'||s.type==='choice'){var b=$('qarea').querySelector('[data-o="'+s.ans+'"]');if(b)b.classList.add('right');}
+      finish(0,'🧐 這題有點難，看看正確答案：<br>'+s.why);
+    }else{
+      fb('no','還不對喔，再仔細看一次圖表！還有 1 次機會。'+(st.hinted?'':' 可以按「🔍 提示」。'));
+    }
+  }
+}
+function finish(pts,msg){
+  st.done=true;st.scores[st.ci][st.si]=pts;
+  fb(pts>0?'ok':'no',msg);
+  $('score').textContent=total();$('btnHint').disabled=true;
+  var last=st.si===curCase().steps.length-1,lastCase=st.ci===CASES.length-1;
+  $('btnNext').textContent=last?(lastCase?'看破案成績 🏆':'下一案 →'):'下一關 →';
+  $('btnNext').classList.remove('hidden');
+  var d=$('dots').children[st.si];if(d)d.className='done';
+  // 存檔：記錄下一個要做的位置
+  var ni=st.ci,ns=st.si+1;if(ns>=curCase().steps.length){ni++;ns=0;}
+  save('progress',{ci:ni,si:ns,scores:st.scores});
+}
+$('btnHint').addEventListener('click',function(){
+  if(st.done)return;st.hinted=true;$('btnHint').disabled=true;sTap();
+  fb('hint','🔍 '+curStep().hint);
+});
+$('btnNext').addEventListener('click',function(){
+  sTap();
+  st.si++;
+  if(st.si>=curCase().steps.length){st.si=0;st.ci++;}
+  if(st.ci>=CASES.length){showEnd();return;}
+  renderStep();window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* ---------- 結束 ---------- */
+function showEnd(){
+  var t=total();
+  var best=load('best')||0;if(t>best){best=t;save('best',t);}
+  try{localStorage.removeItem(KEY+'progress');}catch(e){}
+  var rank=t>=1350?['🥇','金牌數據偵探']:t>=1050?['🥈','銀牌數據偵探']:t>=700?['🥉','銅牌數據偵探']:['🔎','見習數據偵探'];
+  $('endBadge').textContent=rank[0];$('endRank').textContent=rank[1];$('endScore').textContent=t+' 分';
+  $('endList').innerHTML=CASES.map(function(c,i){
+    var s=st.scores[i].reduce(function(a,b){return a+(b||0);},0);
+    var star=s>=270?'⭐⭐⭐':s>=180?'⭐⭐':s>0?'⭐':'—';
+    return '<div><span>'+c.face+' '+c.title.replace(/^第 \d 案：/,'')+'</span><b>'+star+' '+s+'</b></div>';
+  }).join('')+'<div><span>🏆 歷史最高分</span><b>'+best+'</b></div>';
+  $('info').textContent='破案完成';
+  show('end');sWin();
+}
+
+/* ---------- 開始 ---------- */
+var saved=load('progress');
+if(saved&&saved.scores&&saved.scores.length===CASES.length&&saved.ci<CASES.length){
+  $('btnResume').classList.remove('hidden');$('btnResume').textContent='繼續辦案（第 '+(saved.ci+1)+' 案）';
+}
+$('btnStart').addEventListener('click',function(){sTap();fresh();persist();show('game');renderStep();});
+$('btnResume').addEventListener('click',function(){
+  sTap();fresh();st.ci=saved.ci;st.si=saved.si;st.scores=saved.scores;show('game');renderStep();
+});
+$('btnAgain').addEventListener('click',function(){sTap();fresh();persist();show('game');renderStep();});
+window.addEventListener('resize',function(){if(!$('game').classList.contains('hidden'))draw();});
+})();
+</script>
+</body>
+</html>

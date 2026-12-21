@@ -1,6 +1,28 @@
 {
   "games": [
     {
+      "id": "chart-detective",
+      "title": "圖表偵探社：數據破案五部曲",
+      "emoji": "🕵️",
+      "category": "special",
+      "sub": "研究",
+      "grade": "3–5 年級",
+      "minutes": 12,
+      "players": "單人",
+      "mechanic": "偵探推理＋圖表互動判讀",
+      "date": "2026-12-21",
+      "desc": "化身圖表偵探，點選長條與折線、拖動讀數尺讀值，判斷每句說法是「證據支持、不支持或資料不足」，破解五個校園案件，學會資料判讀與看穿誇張的截斷縱軸。",
+      "tags": [
+        "資料判讀",
+        "長條圖",
+        "折線圖",
+        "證據",
+        "批判思考",
+        "獨立研究"
+      ],
+      "path": "games/special/chart-detective/"
+    },
+    {
       "id": "alishan-switchback-driver",
       "title": "阿里山小火車：登山司機員",
       "emoji": "🚂",

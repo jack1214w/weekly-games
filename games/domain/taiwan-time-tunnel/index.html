@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>時光隧道：臺灣歷史時間軸</title>
+<style>
+:root{--bg:#fbf5ea;--card:#fff;--ink:#3a2a1c;--sub:#7a6450;--line:#e6d7c0;--main:#b5562b;--mainD:#87391a;--ok:#2e8b57;--okbg:#ddf3e5;--bad:#cf3f3a;--sel:#2f6fd6;--selbg:#e1ecff;--gold:#e8a91c}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;font-size:17px;line-height:1.5;touch-action:manipulation;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.top{display:flex;align-items:center;gap:8px;padding:6px 12px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+.top a{color:var(--main);text-decoration:none;font-weight:700;min-height:44px;display:flex;align-items:center;white-space:nowrap}
+.top .info{flex:1;text-align:center;font-weight:700;color:var(--sub);font-size:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.iconbtn{min-width:44px;min-height:44px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-size:20px}
+.wrap{max-width:1100px;margin:0 auto;padding:12px clamp(10px,3vw,24px) 40px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+h1{font-size:clamp(24px,6vw,34px);text-align:center;color:var(--mainD);margin:6px 0}
+h2{font-size:clamp(19px,4.5vw,24px);color:var(--mainD)}
+.goal{text-align:center;color:var(--sub);margin-bottom:10px}
+.how{list-style:none;display:grid;gap:8px}
+.how li{display:flex;gap:10px;align-items:flex-start}
+.how li b{font-size:24px;line-height:1.2}
+.big{display:block;width:100%;min-height:56px;border-radius:16px;font-size:20px;font-weight:800;background:var(--main);color:#fff;margin-top:10px;box-shadow:0 4px 0 var(--mainD)}
+.big.alt{background:#fff;color:var(--main);border:2px solid var(--main);box-shadow:none}
+.big:disabled{opacity:.45;cursor:default}
+.hidden{display:none!important}
+.rhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;margin-bottom:6px}
+.pill{background:#f3e6d2;border-radius:999px;padding:4px 12px;font-weight:700;font-size:16px}
+.task{color:var(--sub);margin-bottom:8px}
+.arrow{font-weight:800;color:var(--main);font-size:16px;margin:4px 0}
+.timeline{display:flex;gap:8px;position:relative}
+.slot{flex:1 1 0;min-width:0;min-height:96px;border:3px dashed #d9c19e;border-radius:14px;background:#fffaf1;padding:6px;display:flex;flex-direction:column;gap:6px;transition:background .15s}
+.slot .lab{font-size:16px;font-weight:800;color:var(--sub);text-align:center}
+.slot.can{background:var(--selbg);border-color:var(--sel)}
+.slot.hover{background:#cfe0ff}
+.cardx{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 8px;display:flex;gap:6px;align-items:center;min-height:48px;cursor:pointer;box-shadow:0 2px 0 var(--line);font-size:16px;line-height:1.35;touch-action:none;position:relative}
+.cardx .em{font-size:26px;flex:0 0 auto}
+.cardx .tx b{display:block}
+.cardx .yr{display:block;color:var(--ok);font-weight:800}
+.cardx.sel{border-color:var(--sel);background:var(--selbg);box-shadow:0 0 0 3px var(--sel)}
+.cardx.lock{border-color:var(--ok);background:var(--okbg);cursor:default;box-shadow:none}
+.cardx.shake{animation:sh .45s}
+@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px;min-height:60px;padding:8px;border-radius:14px;background:#f6ead8;margin-top:10px}
+.hand .empty{color:var(--sub);font-size:16px;align-self:center}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btns .big{flex:1 1 160px}
+.msg{min-height:28px;font-weight:700;margin-top:8px;text-align:center}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.ghost{position:fixed;pointer-events:none;z-index:50;opacity:.9;transform:translate(-50%,-50%) rotate(-2deg);max-width:240px}
+.facts{display:grid;gap:6px;margin-top:8px}
+.facts div{background:#fff8ec;border-radius:10px;padding:6px 10px}
+.stars{font-size:34px;text-align:center;color:var(--gold);letter-spacing:4px}
+.res{display:grid;gap:6px;margin:10px 0}
+.res div{display:flex;justify-content:space-between;background:#fff8ec;border-radius:10px;padding:8px 12px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:60;max-width:90vw;text-align:center}
+@media (orientation:portrait),(max-width:700px){
+ .timeline{flex-direction:column}
+ .slot{min-height:64px;flex-direction:row;flex-wrap:wrap;align-items:center}
+ .slot .lab{flex:0 0 64px;text-align:left}
+ .slot .cardx{flex:1 1 180px}
+ .arrow.h{display:none}
+}
+@media (orientation:landscape) and (min-width:701px){.arrow.v{display:none}}
+</style>
+</head>
+<body>
+<div class="top">
+ <a href="../../../">← 遊戲目錄</a>
+ <div class="info" id="info">⏳ 時光隧道</div>
+ <button class="iconbtn" id="mute" aria-label="音效開關">🔇</button>
+</div>
+<div class="wrap">
+
+<section id="start">
+ <div class="panel">
+  <h1>⏳ 時光隧道：臺灣歷史時間軸</h1>
+  <p class="goal">修好被打亂的時光隧道，把事件放回正確的時間位置！</p>
+  <ul class="how">
+   <li><b>👆</b><span>點一張卡片，再點時間軸上的格子放進去（也可以直接拖曳）。</span></li>
+   <li><b>↩️</b><span>放錯了？點格子裡的卡片就能拿回來。</span></li>
+   <li><b>✅</b><span>全部放好後按「檢查」，放對的卡片會鎖定並顯示年代。</span></li>
+   <li><b>💡</b><span>卡關可以用提示，但會扣分；每放錯一張也扣 10 分。</span></li>
+   <li><b>⭐</b><span>共 5 關，從生活變遷、高雄故事到臺灣各時代，挑戰三顆星！</span></li>
+  </ul>
+  <button class="big" id="btnGo">開始挑戰</button>
+  <button class="big alt hidden" id="btnNew">從第 1 關重新開始</button>
+ </div>
+</section>
+
+<section id="game" class="hidden">
+ <div class="panel">
+  <div class="rhead"><h2 id="rTitle"></h2><span class="pill" id="rScore">本關 100 分</span></div>
+  <p class="task" id="rTask"></p>
+  <div class="arrow h">較早 ───────────────▶ 較晚</div>
+  <div class="arrow v">▼ 由上往下：較早 → 較晚</div>
+  <div class="timeline" id="tl"></div>
+  <div class="hand" id="hand"></div>
+  <div class="msg" id="msg"></div>
+  <div class="btns">
+   <button class="big alt" id="btnHint">💡 提示（-15）</button>
+   <button class="big" id="btnCheck" disabled>✅ 檢查</button>
+  </div>
+ </div>
+</section>
+
+<section id="clear" class="hidden">
+ <div class="panel">
+  <h2 id="cTitle"></h2>
+  <div class="stars" id="cStars"></div>
+  <p id="cScore" style="text-align:center;font-weight:800;font-size:20px"></p>
+  <div class="facts" id="cFacts"></div>
+  <button class="big" id="btnNext">下一關 ▶</button>
+ </div>
+</section>
+
+<section id="end" class="hidden">
+ <div class="panel">
+  <h1 id="eTitle"></h1>
+  <div class="stars" id="eStars"></div>
+  <p id="eScore" style="text-align:center;font-weight:800;font-size:22px"></p>
+  <div class="res" id="eRes"></div>
+  <p class="task" id="eTip"></p>
+  <button class="big" id="btnAgain">再玩一次</button>
+ </div>
+</section>
+</div>
+
+<script>
+'use strict';
+const KEY='wg-taiwan-time-tunnel-';
+const LEVELS=[
+ {title:'第 1 關：交通工具變變變',task:'從古到今，人們搭乘的交通工具越來越快。把它們依照出現的先後排好！',
+  slots:['最早','','','最近'],cap:1,
+  cards:[
+   {e:'🐂',t:'牛車',d:'靠牛拉著走，載稻米和貨物',y:'早年農村常見',a:0},
+   {e:'🚂',t:'蒸汽火車',d:'燒煤冒黑煙，清代開始修築鐵路',y:'1891 年基隆—臺北通車',a:1},
+   {e:'🚃',t:'電氣化火車',d:'用電力行駛，不再冒黑煙',y:'1979 年西部幹線電氣化完成',a:2},
+   {e:'🚄',t:'臺灣高鐵',d:'時速可達 300 公里，臺北到左營約一個半小時',y:'2007 年通車',a:3}
+  ]},
+ {title:'第 2 關：從打狗到高雄',task:'我們住的高雄，名字和樣貌一直在改變。依照時間先後排出高雄的故事！',
+  slots:['最早','','','','最近'],cap:1,
+  cards:[
+   {e:'🏹',t:'打狗社',d:'平埔族馬卡道族人在這裡生活，「打狗」的名字來自族語',y:'很久很久以前',a:0},
+   {e:'⛵',t:'打狗港開港',d:'清朝時開放外國商船來貿易，糖和樟腦從這裡運出',y:'1864 年',a:1},
+   {e:'🏗️',t:'開始興建現代港口',d:'日本時代開始築港，挖深港灣、蓋碼頭',y:'1908 年',a:2},
+   {e:'📛',t:'「打狗」改名「高雄」',d:'日本時代改了地名，日語讀音和「打狗」相近',y:'1920 年',a:3},
+   {e:'🚇',t:'高雄捷運通車',d:'紅線、橘線陸續通車，交通更方便',y:'2008 年',a:4}
+  ]},
+ {title:'第 3 關：臺灣時代列車',task:'臺灣的歷史可以分成好幾個時代。讀卡片上的線索，把六個時代依序排好！',
+  slots:['1','2','3','4','5','6'],cap:1,
+  cards:[
+   {e:'🪨',t:'史前時代',d:'還沒有文字紀錄，考古學家從遺址挖到石器和陶器',y:'數萬年前起',a:0},
+   {e:'⛵',t:'荷西時期',d:'荷蘭人在臺南蓋城堡，西班牙人到北部雞籠、淡水',y:'1624—1662 年',a:1},
+   {e:'🏯',t:'鄭氏時期',d:'鄭成功趕走荷蘭人，在臺南建立政權',y:'1662—1683 年',a:2},
+   {e:'🏮',t:'清領時期',d:'大批移民渡海來臺開墾，劉銘傳擔任首任臺灣巡撫',y:'1683—1895 年',a:3},
+   {e:'🏭',t:'日治時期',d:'興建縱貫鐵路和嘉南大圳，學校教日語',y:'1895—1945 年',a:4},
+   {e:'🏙️',t:'戰後時期',d:'推動九年國教、十大建設，人民可以投票選總統',y:'1945 年—現在',a:5}
+  ]},
+ {title:'第 4 關：事件回到正確時代',task:'這次格子變成「時代」，每個時代要放 2 件事。想想看是誰做的、那時候有什麼？',
+  slots:['荷西時期','清領時期','日治時期','戰後時期'],cap:2,
+  cards:[
+   {e:'🏰',t:'興建熱蘭遮城',d:'就是今天臺南的安平古堡',y:'荷蘭人，1624 年開始興建',a:0},
+   {e:'🧱',t:'興建普羅民遮城',d:'就是今天臺南的赤崁樓',y:'荷蘭人，1653 年',a:0},
+   {e:'🛡️',t:'興建億載金城',d:'沈葆楨為了加強海防，在安平蓋砲臺',y:'1876 年',a:1},
+   {e:'🚂',t:'劉銘傳興建鐵路',d:'臺灣第一條鐵路從基隆開始修',y:'1887 年開工',a:1},
+   {e:'🛤️',t:'縱貫鐵路全線通車',d:'從基隆到打狗，南北一條鐵路連起來',y:'1908 年',a:2},
+   {e:'💧',t:'嘉南大圳完工',d:'八田與一設計，灌溉嘉南平原的大水利工程',y:'1930 年',a:2},
+   {e:'📚',t:'實施九年國民義務教育',d:'國小加國中，每個孩子都能讀九年書',y:'1968 年',a:3},
+   {e:'🏥',t:'全民健康保險開辦',d:'看病有健保卡，醫療費用大家一起分擔',y:'1995 年',a:3}
+  ]},
+ {title:'第 5 關：時光偵探大挑戰',task:'最難的一關！這些事件跨越好幾個時代。先想它屬於哪個時代，再排出精確先後。',
+  slots:['1','2','3','4','5','6'],cap:1,
+  cards:[
+   {e:'🏯',t:'鄭成功來臺',d:'鄭成功的船隊登陸，荷蘭人投降離開',y:'1662 年（鄭氏時期）',a:0},
+   {e:'🛡️',t:'沈葆楨來臺加強防務',d:'牡丹社事件後，清朝開始重視臺灣',y:'1874 年（清領時期）',a:1},
+   {e:'🚂',t:'基隆到臺北的鐵路通車',d:'劉銘傳主持，臺灣有了火車',y:'1891 年（清領時期）',a:2},
+   {e:'🛤️',t:'縱貫鐵路全線通車',d:'南北一條鐵路，從基隆到打狗',y:'1908 年（日治時期）',a:3},
+   {e:'🛣️',t:'中山高速公路全線通車',d:'十大建設之一，汽車可以快速南北往來',y:'1978 年（戰後時期）',a:4},
+   {e:'🗼',t:'臺北 101 完工',d:'曾經是世界最高的大樓',y:'2004 年（戰後時期）',a:5}
+  ]}
+];
+
+/* ---------- 音效 ---------- */
+let muted=true,ac=null;
+function beep(f,d,type,delay){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sfx={pick:()=>beep(660,.08,'triangle'),drop:()=>beep(440,.1,'triangle'),ok:()=>{beep(523,.15);beep(659,.15,'sine',.12);beep(784,.25,'sine',.24)},bad:()=>beep(180,.3,'sawtooth'),win:()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.25,'sine',i*.14))}};
+const $=id=>document.getElementById(id);
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';save();if(!muted)sfx.pick()};
+
+/* ---------- 存檔 ---------- */
+let st={lv:0,scores:[],best:0};
+function save(){try{localStorage.setItem(KEY+'state',JSON.stringify({lv:st.lv,scores:st.scores,best:st.best,muted}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY+'state')||'null');if(s){st.lv=s.lv|0;st.scores=Array.isArray(s.scores)?s.scores:[];st.best=s.best|0;muted=s.muted!==false;}}catch(e){}$('mute').textContent=muted?'🔇':'🔊'}
+
+/* ---------- 關卡狀態 ---------- */
+let cards=[],place=[],locked=[],sel=-1,score=100,L=null;
+function show(id){['start','game','clear','end'].forEach(s=>$(s).classList.toggle('hidden',s!==id));window.scrollTo(0,0)}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function startLevel(i){
+ L=LEVELS[i];st.lv=i;save();
+ cards=L.cards.map((c,k)=>Object.assign({id:k},c));
+ // 打亂順序，且避免剛好就是正確順序
+ let order;do{order=shuffle(cards.map((c,k)=>k))}while(order.every((v,k)=>k===0||cards[order[k-1]].a<=cards[v].a));
+ cards=order.map(k=>cards[k]);
+ place=cards.map(()=>-1);locked=cards.map(()=>false);sel=-1;score=100;
+ $('rTitle').textContent=L.title;$('rTask').textContent=L.task;$('info').textContent='⏳ 第 '+(i+1)+' / 5 關';
+ msg('','');render();show('game');
+}
+function used(s){return place.filter(p=>p===s).length}
+function msg(t,c){const m=$('msg');m.textContent=t;m.className='msg '+(c||'')}
+function cardEl(k){
+ const c=cards[k],d=document.createElement('div');
+ d.className='cardx'+(locked[k]?' lock':'')+(sel===k?' sel':'');d.dataset.k=k;
+ d.innerHTML='<span class="em">'+c.e+'</span><span class="tx"><b>'+c.t+'</b>'+c.d+(locked[k]?'<span class="yr">📅 '+c.y+'</span>':'')+'</span>';
+ return d;
+}
+function render(){
+ const tl=$('tl');tl.innerHTML='';
+ L.slots.forEach((lab,s)=>{
+  const d=document.createElement('div');d.className='slot';d.dataset.s=s;
+  if(sel>=0&&used(s)<L.cap)d.classList.add('can');
+  const l=document.createElement('div');l.className='lab';l.textContent=lab||('第 '+(s+1)+' 格');d.appendChild(l);
+  cards.forEach((c,k)=>{if(place[k]===s)d.appendChild(cardEl(k))});
+  tl.appendChild(d);
+ });
+ const h=$('hand');h.innerHTML='';
+ let n=0;cards.forEach((c,k)=>{if(place[k]===-1){h.appendChild(cardEl(k));n++}});
+ if(!n){const e=document.createElement('div');e.className='empty';e.textContent='卡片都放好了！按「檢查」看看對不對。';h.appendChild(e)}
+ $('btnCheck').disabled=n>0;
+ $('btnHint').disabled=locked.every(x=>x);
+ $('rScore').textContent='本關 '+score+' 分';
+}
+function putCard(k,s){
+ if(locked[k])return;
+ if(s===-1){place[k]=-1;sel=-1;sfx.drop();render();return}
+ if(used(s)>=L.cap){
+  // 格子滿了：把裡面未鎖定的卡換回手牌
+  const o=cards.findIndex((c,j)=>place[j]===s&&!locked[j]&&j!==k);
+  if(o<0){toast('這一格已經放滿了');return}
+  place[o]=place[k];
+ }
+ place[k]=s;sel=-1;sfx.drop();render();
+}
+
+/* ---------- 點擊與拖曳（Pointer Events） ---------- */
+let drag=null;
+document.addEventListener('pointerdown',e=>{
+ if($('game').classList.contains('hidden'))return;
+ const c=e.target.closest('.cardx');
+ if(c&&!c.classList.contains('lock')){drag={k:+c.dataset.k,x:e.clientX,y:e.clientY,moved:false,src:c,g:null,id:e.pointerId};return}
+ const s=e.target.closest('.slot');
+ if(s&&sel>=0){putCard(sel,+s.dataset.s);return}
+ if(e.target.closest('#hand')&&sel>=0&&place[sel]!==-1){putCard(sel,-1)}
+});
+document.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10){
+  drag.moved=true;const g=drag.src.cloneNode(true);g.classList.add('ghost');g.style.width=Math.min(240,drag.src.offsetWidth)+'px';document.body.appendChild(g);drag.g=g;drag.src.style.opacity='.35';sfx.pick();
+ }
+ if(drag.moved){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';
+  document.querySelectorAll('.slot.hover').forEach(x=>x.classList.remove('hover'));
+  const t=document.elementFromPoint(e.clientX,e.clientY),s=t&&t.closest('.slot');if(s)s.classList.add('hover');e.preventDefault()}
+},{passive:false});
+function endDrag(e){
+ if(!drag||e.pointerId!==drag.id)return;
+ const d=drag;drag=null;
+ if(d.moved){
+  d.g.remove();d.src.style.opacity='';
+  const t=document.elementFromPoint(e.clientX,e.clientY);
+  const s=t&&t.closest('.slot'),h=t&&t.closest('#hand');
+  if(s)putCard(d.k,+s.dataset.s);else if(h)putCard(d.k,-1);else render();
+ }else{
+  // 點擊：手牌→選取；格子裡的卡→拿回手牌
+  if(place[d.k]!==-1&&sel<0){putCard(d.k,-1);return}
+  if(place[d.k]!==-1&&sel>=0&&sel!==d.k){putCard(sel,place[d.k]);return}
+  sel=(sel===d.k)?-1:d.k;if(sel>=0)sfx.pick();render();
+ }
+}
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',e=>{if(drag&&drag.moved){drag.g.remove();drag.src.style.opacity=''}drag=null;render()});
+
+/* ---------- 檢查、提示 ---------- */
+$('btnCheck').onclick=()=>{
+ let wrong=0;
+ cards.forEach((c,k)=>{if(!locked[k]){if(place[k]===c.a)locked[k]=true;else{wrong++;place[k]=-1}}});
+ if(wrong){
+  score=Math.max(30,score-10*wrong);sfx.bad();render();
+  document.querySelectorAll('#hand .cardx').forEach(x=>{x.classList.add('shake')});
+  msg('有 '+wrong+' 張放錯了，已經退回下方。綠色的卡片是對的，看看它們的年代再想想！','bad');
+  try{$('msg').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
+ }else{
+  sfx.ok();render();msg('全部正確！','ok');setTimeout(levelClear,700);
+ }
+};
+$('btnHint').onclick=()=>{
+ const free=cards.map((c,k)=>k).filter(k=>!locked[k]);if(!free.length)return;
+ const k=free[Math.random()*free.length|0],c=cards[k];
+ // 若目標格被其他未鎖定卡片佔住就退回
+ cards.forEach((x,j)=>{if(place[j]===c.a&&!locked[j]&&used(c.a)>=L.cap&&j!==k)place[j]=-1});
+ place[k]=c.a;locked[k]=true;sel=-1;score=Math.max(30,score-15);sfx.drop();render();
+ msg('💡 「'+c.t+'」已經放進正確位置：'+c.y,'');
+ if(locked.every(x=>x)){sfx.ok();setTimeout(levelClear,900)}
+};
+function starsOf(s){return s>=90?3:s>=70?2:1}
+function levelClear(){
+ if($('game').classList.contains('hidden'))return;
+ const i=st.lv;st.scores[i]=score;st.lv=i+1;save();
+ $('cTitle').textContent='🎉 '+L.title+' 完成！';
+ $('cStars').textContent='★'.repeat(starsOf(score))+'☆'.repeat(3-starsOf(score));
+ $('cScore').textContent='本關得分：'+score+' 分';
+ const f=$('cFacts');f.innerHTML='';
+ L.cards.slice().sort((a,b)=>a.a-b.a).forEach(c=>{const d=document.createElement('div');d.textContent=c.e+' '+c.t+'：'+c.y;f.appendChild(d)});
+ $('btnNext').textContent=i+1<LEVELS.length?'下一關 ▶':'看總成績 🏆';
+ sfx.win();show('clear');
+}
+$('btnNext').onclick=()=>{if(st.lv<LEVELS.length)startLevel(st.lv);else showEnd()};
+function showEnd(){
+ const tot=st.scores.reduce((a,b)=>a+(b||0),0),stars=st.scores.reduce((a,b)=>a+starsOf(b||0),0);
+ if(tot>st.best)st.best=tot;save();
+ $('eTitle').textContent=tot>=450?'🏆 時光大師':tot>=350?'🧭 時光探險家':'🎒 時光小導遊';
+ $('eStars').textContent='★ × '+stars+' / 15';
+ $('eScore').textContent='總分 '+tot+' / 500　（最佳紀錄 '+st.best+'）';
+ const r=$('eRes');r.innerHTML='';
+ LEVELS.forEach((l,i)=>{const d=document.createElement('div');d.innerHTML='<span>'+l.title.replace(/：.*/,'')+' '+l.title.replace(/.*：/,'')+'</span><span>'+(st.scores[i]||0)+' 分</span>';r.appendChild(d)});
+ $('eTip').textContent='小訣竅：先判斷事件屬於哪個時代（史前→荷西→鄭氏→清領→日治→戰後），再比較同一時代裡的先後，排時間軸就會又快又準！';
+ sfx.win();show('end');
+}
+$('btnAgain').onclick=()=>{st.lv=0;st.scores=[];save();startLevel(0)};
+$('btnGo').onclick=()=>{if(st.lv>=LEVELS.length)showEnd();else startLevel(st.lv)};
+$('btnNew').onclick=()=>{st.lv=0;st.scores=[];save();startLevel(0)};
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1600)}
+
+load();
+if(st.lv>0){$('btnGo').textContent=st.lv>=LEVELS.length?'查看上次成績':'繼續第 '+(st.lv+1)+' 關';$('btnNew').classList.remove('hidden')}
+</script>
+</body>
+</html>

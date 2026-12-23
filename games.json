@@ -1,6 +1,30 @@
 {
   "games": [
     {
+      "id": "taiwan-time-tunnel",
+      "title": "時光隧道：臺灣歷史時間軸",
+      "emoji": "⏳",
+      "category": "domain",
+      "sub": "社會",
+      "grade": "4–6 年級",
+      "minutes": 12,
+      "players": "單人",
+      "mechanic": "時間軸排序解謎（拖曳歸位）",
+      "date": "2026-12-23",
+      "desc": "把打亂的事件卡拖回時間軸，從交通工具古今變遷、打狗改名高雄，到史前、荷西、鄭氏、清領、日治、戰後六個時代，五關練習時序推理與臺灣歷史分期。",
+      "tags": [
+        "社會",
+        "臺灣歷史",
+        "時間軸",
+        "歷史分期",
+        "高雄",
+        "打狗",
+        "生活變遷",
+        "時序推理"
+      ],
+      "path": "games/domain/taiwan-time-tunnel/"
+    },
+    {
       "id": "chart-detective",
       "title": "圖表偵探社：數據破案五部曲",
       "emoji": "🕵️",

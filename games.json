@@ -1,6 +1,28 @@
 {
   "games": [
     {
+      "id": "yushan-resilience-team",
+      "title": "齊心登玉山：挫折復原小隊",
+      "emoji": "🏔️",
+      "category": "special",
+      "sub": "情意",
+      "grade": "3–6 年級",
+      "minutes": 12,
+      "players": "單人 或 2–4 人",
+      "mechanic": "合作闖關（同機輪流）＋策略卡選擇",
+      "date": "2026-12-28",
+      "desc": "從塔塔加一路登上玉山主峰，途中遇到下雨、跌倒、想放棄等挫折。先說出感受，再挑最適合的復原力卡帶隊前進，學會辨識情緒、求助與調整想法。",
+      "tags": [
+        "挫折復原",
+        "情緒辨識",
+        "求助",
+        "正向自我對話",
+        "合作",
+        "玉山"
+      ],
+      "path": "games/special/yushan-resilience-team/"
+    },
+    {
       "id": "freeway-sign-driver",
       "title": "國道小駕駛：看路標下交流道",
       "emoji": "🛣️",

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>齊心登玉山：挫折復原小隊</title>
+<style>
+:root{--bg:#eef5f1;--card:#fff;--ink:#23312b;--sub:#5e6f67;--line:#d5e3db;--a:#2f8f6a;--ad:#216b4f;--b:#4f7fd8;--ok:#2f9e6e;--mid:#d89b23;--no:#c4473a;--soft:#f2f8f4;--hl:#fff4c7}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;font-size:17px;line-height:1.55;touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;border:none;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:not-allowed}
+.top{display:flex;align-items:center;gap:8px;padding:4px 12px;padding-top:max(4px,env(safe-area-inset-top));position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+.top a{color:var(--ad);text-decoration:none;font-weight:700;min-height:44px;display:flex;align-items:center;padding:0 4px;white-space:nowrap}
+.top .info{flex:1;text-align:center;font-weight:700;color:var(--sub);font-size:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.iconbtn{min-width:44px;min-height:44px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-size:20px}
+.wrap{max-width:1000px;margin:0 auto;padding:12px clamp(10px,3vw,24px) 40px}
+.card{background:var(--card);border-radius:20px;padding:clamp(14px,3vw,22px);box-shadow:0 4px 0 var(--line);margin-bottom:14px}
+h1{font-size:clamp(26px,6vw,40px);line-height:1.2;text-align:center}
+h2{font-size:clamp(20px,4.5vw,26px);margin-bottom:6px}
+.goal{text-align:center;color:var(--sub);margin:8px 0 12px;font-size:18px}
+.hero{text-align:center;font-size:clamp(52px,13vw,84px);line-height:1.1}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin:12px 0}
+.how div{background:var(--soft);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.how b{font-size:28px}
+.big{display:block;width:100%;min-height:56px;border-radius:16px;background:var(--a);color:#fff;font-weight:800;font-size:20px;box-shadow:0 4px 0 var(--ad);margin-top:10px}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ad)}
+.big.alt{background:var(--b);box-shadow:0 4px 0 #3760ad}
+.big.ghost{background:var(--soft);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.pick button{min-width:56px;min-height:56px;border-radius:14px;background:var(--soft);border:3px solid var(--line);font-size:26px;padding:4px 10px}
+.pick button.on{border-color:var(--a);background:#dff3e9}
+.names{display:grid;gap:8px;margin-top:8px}
+.names label{display:flex;gap:8px;align-items:center}
+.names input{flex:1;min-width:0;min-height:44px;font:inherit;border-radius:12px;border:2px solid var(--line);padding:4px 10px;font-size:18px}
+.names span{font-size:28px}
+.game{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:760px) and (orientation:landscape){.game{grid-template-columns:minmax(280px,.9fr) 1.3fr}.mapcard{position:sticky;top:60px;align-self:start}}
+.mapcard{padding:10px}
+.mapcard svg{width:100%;height:auto;display:block}
+.stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:6px;font-weight:700}
+.stat{background:var(--soft);border-radius:12px;padding:4px 10px;font-size:16px}
+.bar{height:14px;background:#e4ece8;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#57c08f,#2f8f6a);border-radius:99px;transition:width .5s}
+.bar.en i{background:linear-gradient(90deg,#f0a24a,#e8735a)}
+.lbl{font-size:16px;color:var(--sub);margin-top:6px;display:flex;justify-content:space-between}
+.turn{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.turn .av{font-size:34px}
+.ev{background:var(--hl);border-radius:16px;padding:12px 14px;font-size:clamp(18px,2.6vw,21px);margin:8px 0;font-weight:600}
+.step{font-weight:800;color:var(--ad);margin-top:6px}
+.feels{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
+.feels button{min-height:52px;border-radius:14px;background:var(--soft);border:2px solid var(--line);font-size:18px;font-weight:700}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:8px;margin-top:8px}
+.sc{min-height:110px;border-radius:16px;background:#fff;border:3px solid var(--line);padding:8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;box-shadow:0 3px 0 var(--line);transition:transform .15s}
+.sc:active{transform:scale(.96)}
+.sc .e{font-size:32px;line-height:1.1}
+.sc .n{font-weight:800;font-size:17px;line-height:1.25}
+.sc .d{font-size:16px;color:var(--sub);line-height:1.3}
+.sc.glow{border-color:#f0b429;box-shadow:0 0 0 4px #ffe08a;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 7px #ffe08a}}
+.res{border-radius:16px;padding:12px 14px;margin-top:8px;font-size:18px}
+.res.g{background:#dcf3e6}.res.m{background:#fdf0d2}.res.x{background:#fbe0dc}
+.res b{font-size:20px}
+.pop{animation:pop .4s}
+@keyframes pop{40%{transform:scale(1.06)}}
+.ov{position:fixed;inset:0;background:rgba(20,40,32,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.ov .card{max-width:480px;width:100%;text-align:center}
+.tips{font-size:16px;color:var(--sub);margin-top:6px}
+.stars{font-size:44px;text-align:center;letter-spacing:4px}
+.list{display:grid;gap:6px;margin:8px 0}
+.list div{background:var(--soft);border-radius:12px;padding:8px 12px}
+.hidden{display:none!important}
+.small{font-size:16px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="../../../">← 遊戲目錄</a>
+  <div class="info" id="info">🏔️ 齊心登玉山</div>
+  <button class="iconbtn" id="mute" aria-label="音效開關">🔇</button>
+</div>
+<div class="wrap" id="app"></div>
+<div class="ov hidden" id="ov"><div class="card" id="ovc"></div></div>
+<script>
+'use strict';
+var SLUG='yushan-resilience-team',KS='wg-'+SLUG+'-save',KB='wg-'+SLUG+'-best';
+function ld(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function rm(k){try{localStorage.removeItem(k)}catch(e){}}
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+/* ---------- 音效（預設靜音） ---------- */
+var muted=true,ac=null;
+function tone(f,d,t,v){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+(t||0);o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v||.15,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}}
+function sGood(){tone(523,.15);tone(659,.15,.1);tone(784,.25,.2)}
+function sMid(){tone(523,.18);tone(587,.22,.12)}
+function sBad(){tone(330,.2);tone(247,.35,.15)}
+function sTap(){tone(700,.06,0,.08)}
+function sWin(){[523,659,784,1047,784,1047].forEach(function(f,i){tone(f,.25,i*.13)})}
+$('mute').onclick=function(){muted=!muted;this.textContent=muted?'🔇':'🔊';sTap()};
+
+/* ---------- 資料 ---------- */
+var C={
+ breath:{n:'深呼吸，先冷靜',e:'🌬️',d:'吸氣 4 秒、吐氣 6 秒'},
+ talk:{n:'對自己說打氣的話',e:'💬',d:'「我做得到，慢慢來」'},
+ split:{n:'把目標切成小步',e:'🪜',d:'先走到下一個轉角就好'},
+ plan:{n:'換個方法試試',e:'🔄',d:'這招不行，想別的辦法'},
+ help:{n:'開口向人求助',e:'🙋',d:'告訴隊友或大人你需要幫忙'},
+ rest:{n:'休息補充能量',e:'🍙',d:'喝水、吃東西、坐一下'},
+ learn:{n:'找出原因再出發',e:'🔍',d:'想想哪裡出錯，下次改進'},
+ care:{n:'關心身邊的隊友',e:'🫂',d:'問他還好嗎、陪著他'},
+ quit:{n:'放棄算了',e:'🏳️',d:'反正一定不行……',bad:1,m:'想放棄的念頭很正常，但先試試別的方法，常常會有轉機！'},
+ blame:{n:'都是別人害的',e:'👉',d:'怪隊友、怪運氣',bad:1,m:'怪別人不會讓問題消失，還可能讓隊友難過。'},
+ fake:{n:'假裝沒事硬撐',e:'😶',d:'不說出來，自己悶著',bad:1,m:'把感受和問題藏起來硬撐，事情反而可能變得更嚴重。'},
+ angry:{n:'大發脾氣',e:'💢',d:'踢石頭、大聲吼叫',bad:1,m:'發脾氣會消耗大家的能量，也可能傷到人。'}
+};
+var IDS=Object.keys(C);
+var ST=[
+ {name:'塔塔加登山口',h:'約 2600 m'},
+ {name:'孟祿亭',h:''},
+ {name:'白木林',h:''},
+ {name:'大峭壁',h:''},
+ {name:'排雲山莊',h:'3402 m'},
+ {name:'玉山主峰',h:'3952 m'}
+];
+var NEED=[3,4,4,5,5];
+var EV=[
+ [
+  {t:'出發才 10 分鐘，背包帶子一直滑下來，你越走越煩。',f:['😣 煩躁','😤 不耐煩','😕 困擾','😐 還好'],b:['plan'],o:['help','breath'],w:'問題出在背包：停下來調整背帶，或請隊友幫忙調，比一直忍耐更有用。'},
+  {t:'告示牌寫著到排雲山莊還有 8.5 公里，你心裡一沉：「好遠喔！」',f:['😩 洩氣','😟 擔心','😮 驚訝','💪 興奮'],b:['split'],o:['talk'],w:'把長路切成小段：「先走到孟祿亭！」每完成一段就有成就感。'},
+  {t:'隊友小安不小心踩到你的腳，還把你的水壺撞掉了。',f:['😠 生氣','😣 痛','😒 不高興','🙂 沒關係'],b:['breath'],o:['talk','care'],w:'先冷靜一下，小安不是故意的；冷靜後好好說，比生氣更能解決問題。'},
+  {t:'你想幫大家拍合照，但相機一直對不到焦，大家等得有點急。',f:['😰 緊張','😣 著急','😳 尷尬','😐 還好'],b:['plan','help'],o:['breath'],w:'換個角度試試，或請會用的隊友幫忙，事情就順利了。'}
+ ],[
+  {t:'上坡又陡又長，你的腿開始痠，呼吸也越來越喘。',f:['😫 好累','😓 辛苦','😟 擔心','😤 不服輸'],b:['rest'],o:['split','talk'],w:'身體累了就需要休息補給。休息不是偷懶，是為了走得更遠。'},
+  {t:'你走太快，回頭才發現跟隊伍拉得好遠，心裡有點慌。',f:['😨 害怕','😟 慌張','😕 不安','😮 驚訝'],b:['breath'],o:['help','learn'],w:'先停下來深呼吸，留在原地等隊友；記得下次要跟緊隊伍。'},
+  {t:'隊友阿凱坐在石頭上低著頭說：「我好累，我不想走了……」',f:['😟 擔心他','😕 不知所措','😥 難過','😤 有點急'],b:['care'],o:['rest','talk'],w:'先關心他的感受、陪他休息一下，比催他快走更有幫助。'},
+  {t:'你把地圖看反了，帶大家多走了一小段冤枉路。',f:['😳 丟臉','😞 自責','😣 懊惱','😅 尷尬'],b:['learn'],o:['talk','breath'],w:'犯錯很正常！找出看錯的原因（地圖方向沒對準），下次就會更準確。'}
+ ],[
+  {t:'天空突然下起大雨，鞋子濕了，步道變得很滑。',f:['😩 沮喪','😨 害怕','😒 掃興','😐 還好'],b:['plan'],o:['breath','rest'],w:'換個方法應對：穿上雨衣、放慢腳步、每一步都踩穩。'},
+  {t:'你在濕滑的石頭上滑了一跤，膝蓋擦破皮，好痛又好丟臉。',f:['😣 好痛','😳 丟臉','😢 想哭','😠 生氣'],b:['help'],o:['breath','talk'],w:'受傷要讓隊友或領隊知道，及早處理傷口。被幫助一點也不丟臉！'},
+  {t:'你想自己背全隊的水，結果背包太重，走得越來越慢。',f:['😓 吃力','😤 不想認輸','😞 失望','😟 擔心'],b:['help'],o:['learn','plan'],w:'把重量分給隊友，團隊合作才能走得又穩又遠。'},
+  {t:'雲霧好濃，前面什麼都看不清楚，你開始擔心：「會不會迷路？」',f:['😨 害怕','😟 擔心','😰 緊張','🤔 好奇'],b:['breath'],o:['talk','help'],w:'擔心時先深呼吸，再跟緊隊伍、注意步道上的標示。'}
+ ],[
+  {t:'大峭壁旁邊就是深谷，你看了一眼，腳開始發抖。',f:['😨 害怕','😰 緊張','😵 頭暈','😟 不安'],b:['breath'],o:['talk','help'],w:'害怕是保護自己的正常反應。深呼吸、眼睛看前方的路，一步一步慢慢走。'},
+  {t:'你一直想著「還要多久？」越想越累，覺得自己一定走不到。',f:['😞 灰心','😩 疲倦','😔 失望','😟 焦慮'],b:['talk'],o:['split'],w:'把「我一定不行」換成「我已經走這麼遠了，再加油一下」，想法會影響力氣。'},
+  {t:'隊友們為了要不要先休息吵了起來，氣氛變得好僵。',f:['😟 不安','😣 煩躁','😥 難過','😠 生氣'],b:['breath'],o:['plan','care'],w:'先讓大家冷靜下來，再輪流說想法、一起決定，吵架就能變成討論。'},
+  {t:'你發現自己忘了帶手套，手被冷風吹得好冰。',f:['😖 好冷','😣 懊惱','😞 自責','😟 擔心'],b:['help'],o:['plan','learn'],w:'問問隊友有沒有多的手套，或先把手放進口袋；回家把它加進裝備清單。'}
+ ],[
+  {t:'凌晨摸黑出發攻頂，你好睏、好冷，只想鑽回睡袋。',f:['😪 好睏','🥶 好冷','😩 不想動','😤 想拚拚看'],b:['talk'],o:['split','rest'],w:'對自己說：「看日出的機會很難得，我可以再撐一下！」給自己一個出發的理由。'},
+  {t:'高山上空氣稀薄，你覺得頭有點痛、有點想吐。',f:['😵 不舒服','😨 害怕','😟 擔心','😞 失望'],b:['help'],o:['rest'],w:'高山症不能硬撐！要馬上告訴領隊或大人，必要時休息或往下撤退。'},
+  {t:'最後一段碎石坡，你走兩步就滑下一步，好挫折！',f:['😫 挫折','😠 生氣','😩 洩氣','😰 緊張'],b:['plan'],o:['split','breath'],w:'換個方法：先踩穩再移動、手扶好鐵鍊，慢慢來反而比較快。'},
+  {t:'快到山頂了，你看到別隊的人早就在山頂拍照，覺得自己好慢。',f:['😔 自卑','😒 羨慕','😤 不服氣','😐 還好'],b:['talk'],o:['care'],w:'每個人的步調不同。跟昨天的自己比，你已經進步很多了！'}
+ ]
+];
+var AV=['🐻','🐰','🦊','🐼'],DN=['小熊','小兔','小狐','貓熊'];
+
+/* ---------- 狀態 ---------- */
+var S=null,setupN=1,phase='',curEv=null,feelPick=null,lastRes=null,hint=null;
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}return a}
+function newGame(players){
+ S={p:players,turn:0,stage:0,prog:0,en:10,cheer:3,hand:[],queue:[],used:{},bestN:0,okN:0,plays:0,log:[]};
+ refillQueue();S.hand=shuffle(IDS.slice()).slice(0,5);save();
+}
+function refillQueue(){S.queue=shuffle(EV[S.stage].map(function(_,i){return i}))}
+function save(){sv(KS,{S:S})}
+function ensureHand(ev){
+ var h=S.hand,has=h.some(function(id){return ev.b.indexOf(id)>=0});
+ if(!has){var cand=[];h.forEach(function(id,i){if(!C[id].bad)cand.push(i)});var bi=cand.length?cand[Math.random()*cand.length|0]:0;h[bi]=ev.b[Math.random()*ev.b.length|0]}
+ if(!h.some(function(id){return C[id].bad})){var bad=IDS.filter(function(id){return C[id].bad&&h.indexOf(id)<0});var idx=-1;h.forEach(function(id,i){if(idx<0&&ev.b.indexOf(id)<0&&ev.o.indexOf(id)<0)idx=i});if(idx<0)idx=h.findIndex(function(id){return ev.b.indexOf(id)<0});if(idx>=0)h[idx]=bad[Math.random()*bad.length|0]}
+}
+function nextEvent(){
+ if(!S.queue.length)refillQueue();
+ S.ei=S.queue.shift();curEv=EV[S.stage][S.ei];ensureHand(curEv);feelPick=null;hint=null;phase='feel';save();
+}
+
+/* ---------- 畫面：開始 ---------- */
+function home(){
+ S=null;hidOv();$('info').textContent='🏔️ 齊心登玉山';
+ var sav=ld(KS),best=ld(KB);
+ var h='<div class="card"><div class="hero">🏔️🧗</div><h1>齊心登玉山<br>挫折復原小隊</h1>'+
+ '<p class="goal">一路上會遇到各種挫折，用對「復原力卡」，帶全隊平安登上玉山主峰！</p>'+
+ '<div class="how"><div><b>😮</b>先說說看：遇到這件事，你會有什麼感覺？</div>'+
+ '<div><b>🃏</b>從手牌選一張最適合的復原力卡，幫隊伍前進</div>'+
+ '<div><b>⚠️</b>小心「放棄、怪別人、發脾氣」這類卡，會消耗隊伍能量</div>'+
+ '<div><b>🤝</b>想不出來？按「求助錦囊」，隊友會給你提示</div>'+
+ '<div><b>👥</b>1–4 人同一台平板輪流上場，大家可以一起討論</div></div>'+
+ (best?'<p class="small" style="text-align:center">🏅 最佳紀錄：'+'⭐'.repeat(best.stars)+'（最適合的卡 '+best.bestN+' 次）</p>':'')+
+ (sav&&sav.S?'<button class="big alt" id="cont">▶ 繼續上次的登山（'+ST[sav.S.stage].name+'出發）</button>':'')+
+ '<button class="big" id="go">🎒 組隊出發</button></div>';
+ $('app').innerHTML=h;
+ $('go').onclick=function(){sTap();setup()};
+ if($('cont'))$('cont').onclick=function(){sTap();S=sav.S;phase='feel';curEv=null;startTurn(true)};
+}
+function setup(){
+ var h='<div class="card"><h2>👥 有幾位隊員？</h2><div class="pick" id="np">';
+ for(var i=1;i<=4;i++)h+='<button data-n="'+i+'" class="'+(i===setupN?'on':'')+'">'+i+' 人</button>';
+ h+='</div><div class="names" id="nm"></div><p class="tips">💡 多人時，平板依序傳給下一位隊員。輪到誰，誰就做最後決定，其他人可以給建議。</p>'+
+ '<button class="big" id="ok">⛰️ 從塔塔加登山口出發</button><button class="big ghost" id="bk">返回</button></div>';
+ $('app').innerHTML=h;
+ function names(){var s='';for(var i=0;i<setupN;i++)s+='<label><span>'+AV[i]+'</span><input maxlength="8" id="n'+i+'" value="'+DN[i]+'" aria-label="隊員'+(i+1)+'名字"></label>';$('nm').innerHTML=s}
+ names();
+ $('np').onclick=function(e){var b=e.target.closest('button');if(!b)return;sTap();setupN=+b.dataset.n;[].forEach.call(this.children,function(c){c.classList.toggle('on',c===b)});names()};
+ $('ok').onclick=function(){var p=[];for(var i=0;i<setupN;i++){var v=($('n'+i).value||'').trim()||DN[i];p.push({a:AV[i],n:v})}sTap();newGame(p);startTurn(false)};
+ $('bk').onclick=home;
+}
+
+/* ---------- 地圖 ---------- */
+var PTS=[[20,170],[85,148],[150,122],[210,98],[262,70],[318,22]];
+function mapSVG(){
+ var st=S.stage,f=Math.min(1,S.prog/NEED[Math.min(st,4)]);
+ var a=PTS[Math.min(st,5)],b=PTS[Math.min(st+1,5)];
+ var x=st>=5?PTS[5][0]:a[0]+(b[0]-a[0])*f,y=st>=5?PTS[5][1]:a[1]+(b[1]-a[1])*f;
+ var path=PTS.map(function(p){return p.join(',')}).join(' ');
+ var s='<svg viewBox="0 0 340 200" role="img" aria-label="玉山登山路線圖"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f7"/><stop offset="1" stop-color="#eaf6fb"/></linearGradient></defs>'+
+ '<rect width="340" height="200" rx="14" fill="url(#sky)"/>'+
+ '<polygon points="0,200 0,175 60,150 120,128 175,108 230,82 280,52 318,14 336,40 340,60 340,200" fill="#7fb592"/>'+
+ '<polygon points="300,32 318,14 333,34 322,30 312,38" fill="#fff"/>'+
+ '<polyline points="'+path+'" fill="none" stroke="#8a5a2b" stroke-width="3" stroke-dasharray="6 5"/>';
+ PTS.forEach(function(p,i){var done=i<=st;s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="'+(done?'#2f8f6a':'#fff')+'" stroke="#216b4f" stroke-width="2"/>';
+  var lx=i===0?6:i===5?p[0]-12:p[0],ly=i===5?p[1]+5:p[1]+(i%2?-12:22);
+  s+='<text x="'+lx+'" y="'+ly+'" font-size="12" font-weight="700" fill="#23312b" text-anchor="'+(i===0?'start':i===5?'end':'middle')+'" paint-order="stroke" stroke="#fff" stroke-width="3">'+ST[i].name+'</text>'});
+ s+='<text x="'+(x+10)+'" y="'+(y+4)+'" font-size="20" text-anchor="middle">🚩</text><text x="326" y="196" font-size="11" fill="#23312b" text-anchor="end">主峰 3952 m</text></svg>';
+ return s;
+}
+function statusHTML(){
+ var st=Math.min(S.stage,4);
+ return mapSVG()+'<div class="lbl"><span>📍 '+ST[st].name+' → '+ST[st+1].name+'</span><span>'+S.prog+' / '+NEED[st]+'</span></div><div class="bar"><i style="width:'+(Math.min(1,S.prog/NEED[st])*100)+'%"></i></div>'+
+ '<div class="lbl"><span>❤️ 隊伍能量</span><span>'+S.en+' / 10</span></div><div class="bar en"><i style="width:'+(S.en*10)+'%"></i></div>'+
+ '<div class="stats"><span class="stat">🤝 錦囊 × '+S.cheer+'</span><span class="stat">🌟 最適合 '+S.bestN+'</span><span class="stat">第 '+(st+1)+' / 5 段</span></div>';
+}
+
+/* ---------- 回合 ---------- */
+function cur(){return S.p[S.turn%S.p.length]}
+function startTurn(resume){
+ if(!resume||!curEv)nextEvent();
+ if(S.p.length>1){var c=cur();showOv('<div class="hero">'+c.a+'</div><h2>換 '+esc(c.n)+' 上場！</h2><p>請把平板交給 '+esc(c.n)+'。<br>大家可以一起討論，但由 '+esc(c.n)+' 做決定喔！</p><button class="big" id="rd">我準備好了</button>');$('rd').onclick=function(){sTap();hidOv();render()}}
+ render();
+}
+function render(){
+ var c=cur(),st=Math.min(S.stage,4);
+ $('info').textContent='🏔️ '+ST[st].name+' → '+ST[st+1].name;
+ var h='<div class="game"><div class="card mapcard">'+statusHTML()+'</div><div class="card"><div class="turn"><span class="av">'+c.a+'</span>'+esc(c.n)+' 遇到狀況了！</div><div class="ev">'+esc(curEv.t)+'</div>';
+ if(phase==='feel'){
+  h+='<div class="step">① 如果是你，可能會有什麼感覺？</div><div class="feels" id="fs">'+curEv.f.map(function(x,i){return '<button data-i="'+i+'">'+x+'</button>'}).join('')+'</div>';
+ }else if(phase==='card'){
+  h+='<div class="res g" style="padding:8px 12px">'+esc(curEv.f[feelPick])+'——感覺沒有對錯，能說出來就很棒！</div>';
+  h+='<div class="step">② 選一張復原力卡來面對它</div><div class="hand" id="hd">'+S.hand.map(function(id,i){var k=C[id];return '<button class="sc'+(hint===id?' glow':'')+'" data-i="'+i+'"><span class="e">'+k.e+'</span><span class="n">'+k.n+'</span><span class="d">'+k.d+'</span></button>'}).join('')+'</div>'+
+  '<button class="big ghost" id="ht" '+(S.cheer<=0||hint?'disabled':'')+'>🤝 求助錦囊（剩 '+S.cheer+' 個）</button>';
+ }else{
+  var r=lastRes;
+  h+='<div class="res '+r.cls+' pop"><b>'+r.title+'</b><br>'+r.msg+'</div><button class="big" id="nx">'+r.btn+'</button>';
+ }
+ h+='</div></div>';
+ $('app').innerHTML=h;
+ if(phase==='feel')$('fs').onclick=function(e){var b=e.target.closest('button');if(!b)return;sTap();feelPick=+b.dataset.i;phase='card';render()};
+ if(phase==='card'){
+  $('hd').onclick=function(e){var b=e.target.closest('button');if(!b)return;play(+b.dataset.i)};
+  $('ht').onclick=function(){if(S.cheer<=0||hint)return;S.cheer--;var bs=S.hand.filter(function(id){return curEv.b.indexOf(id)>=0});hint=bs[0];sTap();save();render()};
+ }
+ if(phase==='res')$('nx').onclick=function(){sTap();after()};
+}
+function play(i){
+ var id=S.hand[i],k=C[id],ev=curEv,high=S.stage>=3,r={};
+ S.plays++;S.used[id]=(S.used[id]||0)+1;
+ if(ev.b.indexOf(id)>=0){S.prog+=2;S.bestN++;r={cls:'g',title:'🌟 最適合！前進 2 步',msg:ev.w};sGood()}
+ else if(ev.o.indexOf(id)>=0){S.prog+=1;S.okN++;r={cls:'m',title:'👍 有幫助！前進 1 步',msg:'這也是個好方法。還有更適合的嗎？<br>💡 '+ev.w};sMid()}
+ else if(k.bad){var lose=high?3:2;S.en=Math.max(0,S.en-lose);r={cls:'x',title:'😵 隊伍能量 −'+lose,msg:k.m+'<br>💡 '+ev.w};sBad()}
+ else{r={cls:'m',title:'🤔 好方法，但不太對症',msg:'「'+k.n+'」本身不錯，但這個狀況不太需要它。<br>💡 '+ev.w};sMid()}
+ if(high&&ev.b.indexOf(id)<0&&!k.bad){S.en=Math.max(0,S.en-1);r.title+='（高山寒冷，能量 −1）'}
+ S.log.push({s:S.stage,id:id});
+ // 換掉打出的卡
+ var pool=IDS.filter(function(x){return S.hand.indexOf(x)<0&&x!==id});S.hand[i]=pool[Math.random()*pool.length|0];
+ r.btn='繼續 ▶';
+ if(S.en<=0)r.btn='看看發生什麼事 ▶';
+ else if(S.prog>=NEED[S.stage])r.btn=S.stage===4?'🏔️ 登頂！':'📍 抵達'+ST[S.stage+1].name+'！';
+ lastRes=r;phase='res';curEv=ev;save();render();
+}
+function after(){
+ if(S.en<=0)return finish(false);
+ if(S.prog>=NEED[S.stage]){
+  S.stage++;S.prog=0;
+  if(S.stage>=5)return finish(true);
+  S.cheer++;var bonus=S.stage===4?3:1;S.en=Math.min(10,S.en+bonus);refillQueue();S.turn++;curEv=null;save();
+  showOv('<div class="hero">📍</div><h2>抵達'+ST[S.stage].name+'！</h2>'+(ST[S.stage].h?'<p>海拔 '+ST[S.stage].h+'</p>':'')+
+  '<p>'+(S.stage===4?'在山莊吃熱食、好好睡一覺，隊伍能量 +3！明天凌晨攻頂，挑戰更難了。':'大家互相擊掌！隊伍能量 +1、求助錦囊 +1。')+(S.stage===3?'<br>⚠️ 前方進入高山路段：沒選到「最適合」的卡，會因寒冷多消耗 1 點能量。':'')+'</p><button class="big" id="go2">繼續往上爬 ⛰️</button>');
+  $('go2').onclick=function(){sTap();hidOv();startTurn(false)};return;
+ }
+ S.turn++;curEv=null;startTurn(false);
+}
+function finish(win){
+ rm(KS);var rate=S.plays?S.bestN/S.plays:0;
+ var stars=win?(1+(S.en>=5?1:0)+(rate>=.6?1:0)):0;
+ if(win){sWin();var b=ld(KB);if(!b||stars>b.stars||(stars===b.stars&&S.bestN>b.bestN))sv(KB,{stars:stars,bestN:S.bestN})}else sBad();
+ var top=Object.keys(S.used).filter(function(id){return!C[id].bad}).sort(function(a,b){return S.used[b]-S.used[a]}).slice(0,3);
+ var badN=Object.keys(S.used).filter(function(id){return C[id].bad}).reduce(function(t,id){return t+S.used[id]},0);
+ var h='<div class="card"><div class="hero">'+(win?'🏔️🎉':'🏕️')+'</div><h1>'+(win?'登頂成功！':'安全下撤')+'</h1>'+
+ '<p class="goal">'+(win?'全隊站上海拔 3952 公尺的玉山主峰，看見雲海和日出！':'隊伍能量用完了，領隊決定先下山。知道何時撤退，也是一種勇敢！')+'</p>'+
+ (win?'<div class="stars">'+'⭐'.repeat(stars)+'<span style="opacity:.25">'+'⭐'.repeat(3-stars)+'</span></div>':'')+
+ '<div class="list"><div>🌟 選到最適合的卡：<b>'+S.bestN+'</b> / '+S.plays+' 次</div><div>👍 有幫助的卡：<b>'+S.okN+'</b> 次</div><div>⚠️ 消耗能量的卡：<b>'+badN+'</b> 次</div><div>❤️ 剩下能量：<b>'+S.en+'</b> / 10</div>'+
+ (top.length?'<div>🎒 隊伍最常用：'+top.map(function(id){return C[id].e+' '+C[id].n}).join('、')+'</div>':'')+'</div>'+
+ '<h2>🪞 想一想</h2><div class="list"><div>最近一次遇到挫折是什麼時候？你可以用哪一張卡？</div><div>今天有隊友幫到你嗎？想對他說什麼？</div></div>'+
+ (win?'':'<p class="tips">💡 小提醒：下次遇到「放棄、怪別人、發脾氣、硬撐」的念頭時，先深呼吸，再找找看別的卡！</p>')+
+ '<button class="big" id="again">🔁 再玩一次</button><button class="big ghost" id="hm">回到首頁</button></div>';
+ $('info').textContent='🏔️ 齊心登玉山';
+ $('app').innerHTML=h;
+ $('again').onclick=function(){sTap();newGame(S.p);startTurn(false)};
+ $('hm').onclick=function(){sTap();home()};
+}
+function showOv(h){$('ovc').innerHTML=h;$('ov').classList.remove('hidden')}
+function hidOv(){$('ov').classList.add('hidden')}
+home();
+</script>
+</body>
+</html>

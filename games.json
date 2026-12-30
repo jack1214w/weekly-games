@@ -1,6 +1,29 @@
 {
   "games": [
     {
+      "id": "idiom-diner",
+      "title": "成語小吃店：點餐大作戰",
+      "emoji": "🍜",
+      "category": "domain",
+      "sub": "國語",
+      "grade": "3–6 年級",
+      "minutes": 12,
+      "players": "單人",
+      "mechanic": "時間管理（餐廳經營）",
+      "date": "2026-12-30",
+      "desc": "經營成語小吃店，聽懂客人說的情境，在耐心耗盡前送上正確的成語料理。五天從動物成語、校園情境、近義反義、錯字補字到易混淆成語，學會成語意思與正確寫法。",
+      "tags": [
+        "國語",
+        "成語",
+        "近義詞",
+        "反義詞",
+        "錯別字",
+        "語境理解",
+        "時間管理"
+      ],
+      "path": "games/domain/idiom-diner/"
+    },
+    {
       "id": "yushan-resilience-team",
       "title": "齊心登玉山：挫折復原小隊",
       "emoji": "🏔️",

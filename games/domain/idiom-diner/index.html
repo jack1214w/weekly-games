@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>成語小吃店：點餐大作戰</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;background:#fff6e8;color:#3b2a1a;font-size:17px;touch-action:manipulation;-webkit-user-select:none;user-select:none;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+#app{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#c0392b;color:#fff;min-height:56px;flex-wrap:wrap}
+header a{color:#fff;text-decoration:none;font-weight:bold;padding:10px 8px;min-height:44px;display:flex;align-items:center;border-radius:10px;background:rgba(0,0,0,.15)}
+#hudDay{font-weight:bold;flex:1;min-width:90px;font-size:17px}
+.hud{background:rgba(255,255,255,.2);border-radius:10px;padding:6px 10px;font-weight:bold;white-space:nowrap}
+.ibtn{min-width:44px;min-height:44px;border:none;border-radius:10px;background:rgba(255,255,255,.25);font-size:20px}
+#awning{height:14px;background:repeating-linear-gradient(90deg,#e74c3c 0 28px,#fff 28px 56px);border-bottom:3px solid #b03a2e;flex:none}
+main{flex:1;display:flex;flex-direction:column;gap:10px;padding:10px;min-height:0;overflow:auto}
+#seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.seat{position:relative;background:#fff;border:3px solid #e8c9a0;border-radius:16px;padding:10px 10px 12px;min-height:118px;display:flex;gap:10px;align-items:flex-start;transition:transform .15s,border-color .15s,box-shadow .15s}
+.seat.has{cursor:pointer}
+.seat.sel{border-color:#2e86de;box-shadow:0 0 0 4px rgba(46,134,222,.3)}
+.seat.target{border-color:#27ae60;border-style:dashed}
+.seat .face{font-size:42px;line-height:1;flex:none;width:52px;text-align:center}
+.seat .bubble{flex:1;font-size:17px;line-height:1.45}
+.seat .bubble b{color:#c0392b}
+.seat .fill{font-size:30px;font-weight:bold;letter-spacing:4px;color:#8e44ad;display:block;margin:2px 0}
+.seat .hint{font-size:16px;color:#7a5c3e}
+.seat .bar{position:absolute;left:10px;right:10px;bottom:5px;height:6px;border-radius:3px;background:#f0e2cf;overflow:hidden}
+.seat .bar i{display:block;height:100%;width:100%;background:#27ae60;border-radius:3px}
+.seat.empty{opacity:.55;justify-content:center;align-items:center;font-size:18px;color:#a08060}
+.seat.shake{animation:shake .4s}
+.seat.happy{background:#eafaf1;border-color:#27ae60}
+.seat.angry{background:#fdecea;border-color:#e74c3c}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#tipLine{text-align:center;color:#7a5c3e;font-size:16px;min-height:22px}
+#counterWrap{background:#8b5a2b;border-radius:16px;padding:10px;box-shadow:inset 0 4px 0 rgba(0,0,0,.15)}
+#counterWrap h3{color:#ffe9c7;font-size:16px;margin-bottom:8px}
+#counter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,150px),1fr));gap:8px}
+.dish{min-height:56px;border:3px solid #f5d6a8;border-radius:14px;background:#fffaf2;font-size:19px;font-weight:bold;padding:6px;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s}
+.dish.big{font-size:30px}
+.dish:active{transform:scale(.96)}
+.dish.sel{border-color:#2e86de;background:#e8f3fd;box-shadow:0 0 0 4px rgba(46,134,222,.35);transform:translateY(-3px)}
+.dish.new{animation:pop .35s}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+#toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,560px);background:#3b2a1a;color:#fff;border-radius:14px;padding:12px 16px;font-size:17px;line-height:1.5;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
+#toast.show{opacity:.96}
+.float{position:fixed;font-weight:bold;font-size:22px;color:#e67e22;pointer-events:none;animation:up 1s forwards;z-index:25}
+@keyframes up{to{transform:translateY(-50px);opacity:0}}
+.overlay{position:fixed;inset:0;background:rgba(59,42,26,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:40}
+.overlay.hide{display:none}
+.card{background:#fffaf2;border-radius:20px;padding:20px;width:min(96vw,620px);max-height:94vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.card h1{font-size:clamp(24px,6vw,34px);color:#c0392b;text-align:center}
+.card h2{font-size:clamp(20px,5vw,26px);color:#c0392b;text-align:center;margin-bottom:8px}
+.card .goal{text-align:center;margin:8px 0 12px;font-size:17px}
+.card ul{list-style:none;display:grid;gap:8px;margin:10px 0}
+.card li{display:flex;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:8px 10px;font-size:17px}
+.card li span{font-size:26px;flex:none}
+.big-btn{display:block;width:100%;min-height:54px;border:none;border-radius:14px;background:#e67e22;color:#fff;font-size:20px;font-weight:bold;margin-top:10px;box-shadow:0 4px 0 #b9651b}
+.big-btn.alt{background:#7f8c8d;box-shadow:0 4px 0 #5d6d6e}
+.big-btn.blue{background:#2e86de;box-shadow:0 4px 0 #1f5f9e}
+.big-btn:active{transform:translateY(3px);box-shadow:none}
+#daySel{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-top:10px}
+.dayBtn{min-height:64px;border:3px solid #e8c9a0;border-radius:14px;background:#fff;font-size:16px;padding:6px;line-height:1.3}
+.dayBtn.lock{opacity:.45}
+.dayBtn .st{color:#f39c12;display:block}
+.notes{display:grid;gap:6px;margin:10px 0}
+.notes div{background:#fff;border-radius:10px;padding:8px 10px;font-size:16px;line-height:1.5}
+.notes b{color:#c0392b;font-size:18px}
+.ok{color:#27ae60}.ng{color:#e74c3c}
+.stars{font-size:40px;text-align:center;letter-spacing:6px}
+.stat{text-align:center;font-size:18px;margin:6px 0}
+@media (max-width:600px){#hudDay{order:9;flex-basis:100%;min-width:0;font-size:16px}#hudCoin{margin-left:auto}}
+@media (orientation:landscape) and (min-width:900px){#counter{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header>
+  <a href="../../../">← 遊戲目錄</a>
+  <div id="hudDay">🍜 成語小吃店</div>
+  <div class="hud" id="hudCoin">💰 0</div>
+  <div class="hud" id="hudLeft">👥 0</div>
+  <button class="ibtn" id="btnPause" aria-label="暫停">⏸</button>
+  <button class="ibtn" id="btnMute" aria-label="音效開關">🔇</button>
+ </header>
+ <div id="awning"></div>
+ <main>
+  <div id="seats"></div>
+  <div id="tipLine">先點一道菜，再點要送給哪位客人</div>
+  <div id="counterWrap"><h3>🍳 出菜檯（點一下選菜）</h3><div id="counter"></div></div>
+ </main>
+</div>
+<div id="toast"></div>
+
+<div class="overlay" id="ovStart">
+ <div class="card">
+  <h1>🍜 成語小吃店<br>點餐大作戰</h1>
+  <p class="goal">聽懂客人說的情境，在他們等不及之前送上正確的「成語料理」！</p>
+  <ul>
+   <li><span>🗣️</span>客人會說一段情境，想想哪個成語最貼切</li>
+   <li><span>👆</span>先點出菜檯的成語菜，再點那位客人送餐（反過來點也可以）</li>
+   <li><span>⏳</span>客人下方的綠色條是耐心，越快送對小費越多</li>
+   <li><span>❌</span>送錯會扣耐心，還會看到那個成語真正的意思</li>
+   <li><span>⭐</span>五天營業：動物成語 → 校園情境 → 近義反義 → 錯字主廚 → 易混淆大考驗</li>
+  </ul>
+  <button class="big-btn" id="btnGo">開店營業！</button>
+  <div id="daySel"></div>
+ </div>
+</div>
+
+<div class="overlay hide" id="ovIntro">
+ <div class="card">
+  <h2 id="inTitle"></h2>
+  <p class="goal" id="inDesc"></p>
+  <div class="notes" id="inEx"></div>
+  <button class="big-btn" id="btnIntroGo">開門迎客</button>
+  <button class="big-btn alt" id="btnIntroBack">回開始畫面</button>
+ </div>
+</div>
+
+<div class="overlay hide" id="ovPause">
+ <div class="card">
+  <h2>⏸ 暫停營業中</h2>
+  <p class="goal">客人會乖乖等你回來。</p>
+  <button class="big-btn" id="btnResume">繼續營業</button>
+  <button class="big-btn alt" id="btnQuit">回開始畫面</button>
+ </div>
+</div>
+
+<div class="overlay hide" id="ovEnd">
+ <div class="card">
+  <h2 id="endTitle"></h2>
+  <div class="stars" id="endStars"></div>
+  <p class="stat" id="endStat"></p>
+  <p class="goal" id="endMsg"></p>
+  <h3 style="color:#8b5a2b">📒 今日成語筆記</h3>
+  <div class="notes" id="endNotes"></div>
+  <button class="big-btn blue" id="btnNext">下一天 →</button>
+  <button class="big-btn" id="btnAgain">再玩一次</button>
+  <button class="big-btn alt" id="btnHome">回開始畫面</button>
+ </div>
+</div>
+
+<script>
+'use strict';
+// ===== 成語意思 =====
+const M={
+'畫蛇添足':'做了多餘的事，反而把事情弄糟。',
+'守株待兔':'不想努力，只想等好運自己送上門；也指死守舊方法不知變通。',
+'亡羊補牢':'出錯以後趕快補救，還來得及。',
+'對牛彈琴':'對聽不懂的人講道理，白費力氣。',
+'井底之蛙':'比喻見識狹小的人。',
+'狐假虎威':'仗著別人的勢力來嚇唬人。',
+'杯弓蛇影':'疑神疑鬼，自己嚇自己。',
+'虎頭蛇尾':'開頭很有氣勢，後來卻草草結束。',
+'如魚得水':'到了很適合自己的環境，非常自在。',
+'雞飛狗跳':'形容一片慌亂、吵吵鬧鬧。',
+'半途而廢':'事情做到一半就放棄。',
+'全神貫注':'把全部精神集中在一件事上。',
+'津津有味':'吃得很香，或看得、聽得很有興趣。',
+'手忙腳亂':'做事慌張，沒有條理。',
+'異口同聲':'很多人說出同樣的話。',
+'一舉兩得':'做一件事，同時得到兩種好處。',
+'七上八下':'心裡不安，忐忑不定。',
+'迫不及待':'急得不能再等。',
+'腳踏實地':'做事踏實、認真，一步一步來。',
+'有始有終':'做事從開始到結束都堅持下去。',
+'興高采烈':'興致很高，情緒熱烈。',
+'無精打采':'沒有精神、提不起勁。',
+'寥寥無幾':'數量非常少。',
+'川流不息':'行人、車輛像河水一樣不停地來往。',
+'亂七八糟':'非常雜亂，沒有秩序。',
+'有條不紊':'做事有條理，一點也不亂。',
+'大失所望':'結果很不理想，非常失望。',
+'心花怒放':'心裡高興得像花朵盛開一樣。',
+'東張西望':'到處看來看去，不專心。',
+'截然不同':'完全不一樣。',
+'如出一轍':'像同一個車輪壓出來的痕跡，形容非常相像。',
+'粗心大意':'做事馬虎，不仔細。',
+'戰戰兢兢':'非常害怕、小心謹慎的樣子。',
+'眾說紛紜':'大家說法很多，意見不一致。',
+'不約而同':'事先沒有約好，想法或行動卻一樣。',
+'一鼓作氣':'趁著勇氣最旺盛時，一口氣把事情做完。古代打仗擂第一通鼓時士氣最旺。',
+'再接再厲':'一次又一次繼續努力。「厲」同「礪」，是磨利的意思。',
+'按部就班':'按照順序，一步一步做。「部」是門類，「班」是次序。',
+'世外桃源':'比喻安寧美好、與世隔絕的地方，出自陶淵明〈桃花源記〉。',
+'金榜題名':'考試被錄取。「題」是寫上名字。',
+'名列前茅':'名次排在前面。「茅」是古代軍隊前鋒拿的茅草旗號。',
+'不假思索':'不用思考，馬上就說出或做出。「假」是借助的意思。',
+'甘拜下風':'真心佩服別人，承認自己比不上。',
+'錦上添花':'在美好的事物上再增添美好。',
+'雪中送炭':'在別人困難、急需的時候給予幫助。',
+'一知半解':'懂得不多，也不透徹。',
+'一竅不通':'完全不懂。',
+'杞人憂天':'擔心不必要、不會發生的事。',
+'未雨綢繆':'事先做好準備，以免事情發生時措手不及。',
+'舉一反三':'學會一件事，就能推想到其他類似的事。',
+'熟能生巧':'練習熟練了，就能做得又快又好。',
+'班門弄斧':'在專家面前賣弄本領。',
+'自相矛盾':'說的話或做的事前後互相衝突。'
+};
+
+// ===== 五天關卡 =====
+const DAYS=[
+{name:'動物成語',tables:2,pat:55,type:'mean',
+ desc:'今天的客人都愛「動物成語」。看懂客人說的情境，送上最貼切的那一道！只有 2 張桌子，慢慢來。',
+ orders:[
+ {q:'我的海報已經很漂亮了，又在上面亂貼一堆貼紙，結果變得好亂。',a:'畫蛇添足'},
+ {q:'哥哥都不讀書，只希望考試剛好考到他會的題目。',a:'守株待兔'},
+ {q:'我發現作業有寫錯，趕快在交出去之前訂正好。',a:'亡羊補牢'},
+ {q:'我跟三歲的弟弟解釋分數加法，他一個字都聽不懂。',a:'對牛彈琴'},
+ {q:'他以為全世界最高的山，就是學校後面那座小山。',a:'井底之蛙'},
+ {q:'小明跟在班長後面，到處兇別人：「班長會罵你喔！」',a:'狐假虎威'},
+ {q:'晚上看到窗簾的影子，就以為有小偷，嚇得不敢睡。',a:'杯弓蛇影'},
+ {q:'他說要每天寫日記，結果只寫了三天就停了。',a:'虎頭蛇尾'},
+ {q:'小美轉到有游泳隊的學校，每天開心練習，覺得超適合自己。',a:'如魚得水'}
+ ],extra:['雞飛狗跳']},
+{name:'校園情境',tables:3,pat:50,type:'mean',
+ desc:'學校附近的客人來了！他們說的都是校園生活。今天有 3 張桌子，要同時照顧更多客人。',
+ orders:[
+ {q:'我學鋼琴學了一個月，覺得太難就不學了。',a:'半途而廢'},
+ {q:'下棋的時候，他眼睛盯著棋盤，旁邊有人叫他都沒聽見。',a:'全神貫注'},
+ {q:'阿嬤煮的滷肉飯好香，我一口接一口吃得好開心。',a:'津津有味'},
+ {q:'鬧鐘沒響，我起床後急著穿衣、找書包，襪子還穿反了。',a:'手忙腳亂'},
+ {q:'老師問：「誰想去校外教學？」全班一起大喊：「我！」',a:'異口同聲'},
+ {q:'我騎腳踏車上學，既能運動，又能省下車錢。',a:'一舉兩得'},
+ {q:'等老師發考卷的時候，我的心一直跳，好緊張。',a:'七上八下'},
+ {q:'新買的拼圖一到家，我連鞋子都還沒脫就打開來玩。',a:'迫不及待'},
+ {q:'她每天認真練一點點，一步一步把字練得更漂亮。',a:'腳踏實地'}
+ ]},
+{name:'近義反義',tables:3,pat:50,type:'mean',
+ desc:'今天的客人很挑剔：有人要「意思相反」的成語，有人要「意思相近」的。看清楚他要相反還是相近！',
+ orders:[
+ {q:'請給我一道和「半途而廢」意思<b>相反</b>的成語。',a:'有始有終',opts:['虎頭蛇尾']},
+ {q:'請給我一道和「垂頭喪氣」意思<b>相反</b>的成語。',a:'興高采烈',opts:['無精打采']},
+ {q:'請給我一道和「人山人海」意思<b>相反</b>的成語。',a:'寥寥無幾',opts:['川流不息']},
+ {q:'請給我一道和「井然有序」意思<b>相反</b>的成語。',a:'亂七八糟',opts:['有條不紊']},
+ {q:'請給我一道和「喜出望外」意思<b>相反</b>的成語。',a:'大失所望',opts:['心花怒放']},
+ {q:'請給我一道和「目不轉睛」意思<b>相近</b>的成語。',a:'全神貫注',opts:['東張西望']},
+ {q:'請給我一道和「一模一樣」意思<b>相反</b>的成語。',a:'截然不同',opts:['如出一轍']},
+ {q:'請給我一道和「小心翼翼」意思<b>相反</b>的成語。',a:'粗心大意',opts:['戰戰兢兢']},
+ {q:'請給我一道和「異口同聲」意思<b>相反</b>的成語。',a:'眾說紛紜',opts:['不約而同']}
+ ]},
+{name:'錯字主廚',tables:3,pat:45,type:'fill',
+ desc:'菜單上的成語少了一個字！出菜檯變成一個個「字」，請送上正確的那個字。小心長得像、音很像的陷阱字。',
+ orders:[
+ {q:'一＿作氣',a:'鼓',full:'一鼓作氣',opts:['股','古']},
+ {q:'再接再＿',a:'厲',full:'再接再厲',opts:['勵','力']},
+ {q:'按＿就班',a:'部',full:'按部就班',opts:['步','布']},
+ {q:'世外桃＿',a:'源',full:'世外桃源',opts:['園','原']},
+ {q:'金榜＿名',a:'題',full:'金榜題名',opts:['提','體']},
+ {q:'名列前＿',a:'茅',full:'名列前茅',opts:['矛','毛']},
+ {q:'不＿思索',a:'假',full:'不假思索',opts:['加','價']},
+ {q:'甘＿下風',a:'拜',full:'甘拜下風',opts:['敗','排']}
+ ]},
+{name:'易混淆大考驗',tables:3,pat:45,type:'mean',
+ desc:'最後一天！出菜檯上會出現長得很像、意思卻不一樣的成語。仔細分辨情境，別被陷阱騙了。',
+ orders:[
+ {q:'我已經拿到作文比賽冠軍，學校又送我一張圖書禮券，真開心！',a:'錦上添花',opts:['雪中送炭']},
+ {q:'同學忘了帶午餐，正在發愁，我馬上分他一半便當。',a:'雪中送炭',opts:['錦上添花']},
+ {q:'他只看過一篇恐龍文章，就自以為什麼都懂，結果講錯好多。',a:'一知半解',opts:['一竅不通']},
+ {q:'我完全不會下圍棋，連棋子要放哪裡都不知道。',a:'一竅不通',opts:['一知半解']},
+ {q:'天氣明明很好，他卻一直擔心天空會塌下來。',a:'杞人憂天',opts:['未雨綢繆']},
+ {q:'颱風還沒來，爸爸就先準備好手電筒、清好水溝。',a:'未雨綢繆',opts:['杞人憂天']},
+ {q:'老師教了一題雞兔同籠，他自己就會解好幾種類似的題目。',a:'舉一反三',opts:['熟能生巧']},
+ {q:'我每天練習跳繩，現在可以一口氣跳兩百下。',a:'熟能生巧',opts:['舉一反三']},
+ {q:'我在書法老師面前，得意地表演我剛學會的毛筆字。',a:'班門弄斧',opts:['自相矛盾']},
+ {q:'他說自己從來不說謊，又說昨天騙了媽媽。',a:'自相矛盾',opts:['班門弄斧']}
+ ]}
+];
+const PER_DAY=6, COUNTER=6;
+const FACES=['👦','👧','🧒','👩','👨','👵','👴','🧑‍🎓','👩‍🦱','🧔','👱‍♀️','🧕'];
+const FOODS=['🍜','🍙','🥟','🍲','🍡','🧋','🍢','🥮','🍚','🥠'];
+
+// ===== 存檔 =====
+const KEY='wg-idiom-diner-progress';
+let save={unlocked:1,stars:[0,0,0,0,0],best:[0,0,0,0,0]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.stars))save=Object.assign(save,s);}catch(e){}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
+
+// ===== 音效（預設靜音） =====
+let muted=true,actx=null;
+function beep(f,d,type,vol){if(muted)return;try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol||.15,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){}}
+function sfx(k){if(k==='ok'){beep(660,.12,'triangle');setTimeout(()=>beep(880,.18,'triangle'),110);}else if(k==='ng'){beep(200,.25,'sawtooth',.1);}else if(k==='bell'){beep(1200,.3,'sine',.1);}else if(k==='tap'){beep(500,.05,'square',.05);}else if(k==='angry'){beep(160,.35,'square',.08);}}
+
+// ===== DOM =====
+const $=id=>document.getElementById(id);
+const seatsEl=$('seats'),counterEl=$('counter'),toastEl=$('toast');
+
+// ===== 遊戲狀態 =====
+let G=null,raf=0,lastT=0,toastTimer=0;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+function fullOf(o){return o.full||o.a;}
+function foodOf(s){let h=0;for(const c of s)h=(h*31+c.codePointAt(0))%997;return FOODS[h%FOODS.length];}
+
+function startDay(d){
+ const D=DAYS[d];
+ const pool=new Set();D.orders.forEach(o=>{pool.add(o.a);(o.opts||[]).forEach(x=>pool.add(x));});(D.extra||[]).forEach(x=>pool.add(x));
+ G={d,D,pool:[...pool],queue:shuffle(D.orders).slice(0,PER_DAY),seats:[],counter:[],sel:null,coins:0,correct:0,wrong:0,combo:0,log:[],running:true,paused:false,ending:false,faces:shuffle(FACES)};
+ seatsEl.innerHTML='';
+ for(let i=0;i<D.tables;i++){
+  const el=document.createElement('div');el.className='seat empty';
+  el.addEventListener('pointerup',()=>tapSeat(i));
+  seatsEl.appendChild(el);
+  G.seats.push({el,o:null,pat:0,max:D.pat,wait:i===0?.4:1.6+i*2.2,state:'empty',leaveT:0,wrongs:0});
+  renderSeat(i);
+ }
+ counterEl.innerHTML='';
+ const init=shuffle(G.pool).slice(0,COUNTER);
+ for(let i=0;i<COUNTER;i++){
+  const b=document.createElement('button');b.className='dish'+(D.type==='fill'?' big':'');
+  b.addEventListener('pointerup',()=>tapDish(i));
+  counterEl.appendChild(b);G.counter.push(init[i]||G.pool[i%G.pool.length]);renderDish(i);
+ }
+ $('hudDay').textContent='📅 第 '+(d+1)+' 天：'+D.name;
+ $('tipLine').textContent='先點一道菜，再點要送給哪位客人';
+ updHud();
+ lastT=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+
+function renderSeat(i){
+ const s=G.seats[i],el=s.el;
+ el.classList.remove('sel','target');
+ if(!s.o){el.className='seat empty';el.innerHTML='🪑 空位'+(G.queue.length?'，客人快來了…':'');return;}
+ el.className='seat has'+(s.state==='happy'?' happy':s.state==='angry'?' angry':'');
+ let face=s.state==='happy'?'😋':s.state==='angry'?'😤':s.face;
+ let body;
+ if(G.D.type==='fill'){body='老闆，我要這道：<span class="fill">'+s.o.q+'</span><span class="hint">缺了哪個字？意思：'+M[s.o.full].split('。')[0]+'。</span>';}
+ else body=s.o.q;
+ if(s.state==='happy')body='✅ 「'+fullOf(s.o)+'」好好吃！謝謝老闆！';
+ if(s.state==='angry')body='等太久了，我先走了…（答案：「'+fullOf(s.o)+'」）';
+ el.innerHTML='<div class="face">'+face+'</div><div class="bubble">'+body+'</div><div class="bar"><i></i></div>';
+ s.barEl=el.querySelector('.bar i');updBar(s);
+ if(G.sel&&G.sel.t==='seat'&&G.sel.i===i)el.classList.add('sel');
+ if(G.sel&&G.sel.t==='dish'&&s.state==='wait')el.classList.add('target');
+}
+function updBar(s){if(!s.barEl)return;const r=Math.max(0,s.pat/s.max);s.barEl.style.width=(r*100)+'%';s.barEl.style.background=r>.5?'#27ae60':r>.25?'#f39c12':'#e74c3c';}
+function renderDish(i){
+ const b=counterEl.children[i],v=G.counter[i];
+ b.innerHTML=(G.D.type==='fill'?'':'<span>'+foodOf(v)+'</span>')+v;
+ b.classList.toggle('sel',!!(G.sel&&G.sel.t==='dish'&&G.sel.i===i));
+}
+function renderAll(){G.seats.forEach((s,i)=>renderSeat(i));G.counter.forEach((v,i)=>renderDish(i));}
+function updHud(){$('hudCoin').textContent='💰 '+G.coins;const left=G.queue.length+G.seats.filter(s=>s.o&&s.state==='wait').length;$('hudLeft').textContent='👥 '+left;}
+
+// 出菜檯：確保答案與陷阱菜在檯上
+function needed(){return new Set(G.seats.filter(s=>s.o&&s.state==='wait').map(s=>s.o.a));}
+function ensure(card,protect){
+ if(G.counter.includes(card))return;
+ const need=needed();
+ let idx=[];G.counter.forEach((v,i)=>{if(!need.has(v)&&!(protect&&protect.includes(v)))idx.push(i);});
+ if(!idx.length)G.counter.forEach((v,i)=>{if(!need.has(v))idx.push(i);});
+ if(!idx.length)return;
+ const i=idx[Math.random()*idx.length|0];
+ if(G.sel&&G.sel.t==='dish'&&G.sel.i===i)G.sel=null;
+ G.counter[i]=card;renderDish(i);
+ const b=counterEl.children[i];b.classList.remove('new');void b.offsetWidth;b.classList.add('new');b.onanimationend=()=>b.classList.remove('new');
+}
+function arrive(i){
+ const s=G.seats[i];const o=G.queue.shift();if(!o)return;
+ s.o=o;s.pat=s.max;s.state='wait';s.wrongs=0;s.face=G.faces[(G.log.length+i)%G.faces.length];
+ ensure(o.a);
+ const opts=shuffle(o.opts||[]);
+ if(opts.length)ensure(opts[0],[o.a]);
+ else{const others=shuffle(G.pool.filter(x=>!G.counter.includes(x)));if(others.length&&Math.random()<.6)ensure(others[0],[o.a]);}
+ if(G.D.type==='fill'&&opts[1]&&Math.random()<.5)ensure(opts[1],[o.a,opts[0]]);
+ sfx('bell');renderSeat(i);updHud();
+}
+
+// ===== 點擊 =====
+function tapDish(i){
+ if(!G||!G.running||G.paused)return;sfx('tap');
+ if(G.sel&&G.sel.t==='seat'){const si=G.sel.i;G.sel=null;serve(si,i);return;}
+ if(G.sel&&G.sel.t==='dish'&&G.sel.i===i)G.sel=null;else G.sel={t:'dish',i};
+ $('tipLine').textContent=G.sel?'送給哪位客人？點一下客人的桌子':'先點一道菜，再點要送給哪位客人';
+ renderAll();
+}
+function tapSeat(i){
+ if(!G||!G.running||G.paused)return;const s=G.seats[i];if(!s.o||s.state!=='wait')return;sfx('tap');
+ if(G.sel&&G.sel.t==='dish'){const di=G.sel.i;G.sel=null;serve(i,di);return;}
+ if(G.sel&&G.sel.t==='seat'&&G.sel.i===i)G.sel=null;else G.sel={t:'seat',i};
+ $('tipLine').textContent=G.sel?'要送哪一道菜？點出菜檯上的菜':'先點一道菜，再點要送給哪位客人';
+ renderAll();
+}
+function serve(si,di){
+ const s=G.seats[si],card=G.counter[di];
+ $('tipLine').textContent='先點一道菜，再點要送給哪位客人';
+ if(!s.o||s.state!=='wait'){renderAll();return;}
+ const full=fullOf(s.o);
+ if(card===s.o.a){
+  G.combo++;G.correct++;
+  const gain=10+Math.round(10*s.pat/s.max)+Math.min(15,5*(G.combo-1));
+  G.coins+=gain;floatAt(s.el,'+'+gain+(G.combo>1?' 連續'+G.combo+'！':''));
+  G.log.push({full,ok:s.wrongs===0,miss:false});
+  s.state='happy';s.leaveT=1.3;sfx('ok');
+  toast('✅ 「'+full+'」：'+M[full]);
+ }else{
+  G.combo=0;G.wrong++;s.wrongs++;s.pat-=s.max*.25;sfx('ng');
+  s.el.classList.remove('shake');void s.el.offsetWidth;s.el.classList.add('shake');
+  if(G.D.type==='fill')toast('❌ 「'+s.o.q.replace('＿',card)+'」寫錯囉！「'+card+'」不是這個成語的字，想想意思再選一次。');
+  else toast('❌ 「'+card+'」的意思是：'+(M[card]||'')+' 和客人說的不一樣，再想想！');
+ }
+ renderAll();updHud();
+}
+function floatAt(el,txt){const r=el.getBoundingClientRect();const f=document.createElement('div');f.className='float';f.textContent=txt;f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top+10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000);}
+function toast(t,ms){toastEl.textContent=t;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),ms||3800);}
+
+// ===== 主迴圈 =====
+function loop(t){
+ raf=requestAnimationFrame(loop);
+ const dt=Math.min(.1,(t-lastT)/1000);lastT=t;
+ if(!G||!G.running||G.paused)return;
+ G.seats.forEach((s,i)=>{
+  if(!s.o){if(G.queue.length){s.wait-=dt;if(s.wait<=0)arrive(i);}return;}
+  if(s.state==='wait'){
+   s.pat-=dt;updBar(s);
+   if(s.pat<=0){s.state='angry';s.leaveT=2.2;G.combo=0;sfx('angry');G.log.push({full:fullOf(s.o),ok:false,miss:true});
+    if(G.sel&&G.sel.t==='seat'&&G.sel.i===i)G.sel=null;
+    toast('😤 客人等太久走了。答案是「'+fullOf(s.o)+'」：'+M[fullOf(s.o)]);renderSeat(i);updHud();}
+  }else{
+   s.leaveT-=dt;
+   if(s.leaveT<=0){s.o=null;s.state='empty';s.barEl=null;s.wait=1.4;renderSeat(i);updHud();}
+  }
+ });
+ if(!G.ending&&!G.queue.length&&G.seats.every(s=>!s.o)){G.ending=true;setTimeout(endDay,700);}
+}
+
+// ===== 結算 =====
+function starsOf(c){return c>=6?3:c>=4?2:c>=3?1:0;}
+function endDay(){
+ G.running=false;cancelAnimationFrame(raf);
+ const st=starsOf(G.correct),d=G.d;
+ if(st>save.stars[d])save.stars[d]=st;
+ if(G.coins>save.best[d])save.best[d]=G.coins;
+ if(st>=1&&d+1<DAYS.length&&save.unlocked<d+2)save.unlocked=d+2;
+ store();
+ const last=d===DAYS.length-1;
+ $('endTitle').textContent=last&&st>=1?'🎉 五天營業完成！':'📅 第 '+(d+1)+' 天打烊';
+ $('endStars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+ $('endStat').textContent='送對 '+G.correct+' / '+PER_DAY+' 位客人　💰 '+G.coins+' 元（最佳 '+save.best[d]+'）';
+ let msg;
+ if(st===3)msg=G.wrong===0?'完美營業！每道成語都一次送對，你是成語大廚！':'全部送對！送錯 '+G.wrong+' 次，下次挑戰一次就送對。';
+ else if(st>=1)msg='不錯喔！看看下面的成語筆記，把沒送對的記起來。';
+ else msg='至少送對 3 位客人才能開下一天，先讀讀筆記再試一次！';
+ if(last&&st>=1){const tot=save.stars.reduce((a,b)=>a+b,0);msg+=' 五天總共 '+tot+' / 15 顆星。';}
+ $('endMsg').textContent=msg;
+ $('endNotes').innerHTML=G.log.map(l=>'<div><span class="'+(l.ok?'ok':'ng')+'">'+(l.ok?'✔':l.miss?'⌛':'△')+'</span> <b>'+l.full+'</b>：'+M[l.full]+'</div>').join('');
+ const canNext=d+1<DAYS.length&&save.unlocked>=d+2;
+ $('btnNext').style.display=canNext?'block':'none';
+ $('ovEnd').classList.remove('hide');
+}
+
+// ===== 畫面切換 =====
+let pickDay=0;
+function buildDaySel(){
+ const box=$('daySel');box.innerHTML='';
+ DAYS.forEach((D,i)=>{
+  const b=document.createElement('button');const lock=i+1>save.unlocked;
+  b.className='dayBtn'+(lock?' lock':'');
+  b.innerHTML=(lock?'🔒 ':'')+'第 '+(i+1)+' 天<br>'+D.name+'<span class="st">'+'★'.repeat(save.stars[i])+'☆'.repeat(3-save.stars[i])+'</span>';
+  b.addEventListener('click',()=>{if(lock){toast('先在前一天至少拿到 1 顆星，才能開這一天喔！',2500);return;}showIntro(i);});
+  box.appendChild(b);
+ });
+ pickDay=Math.min(save.unlocked,DAYS.length)-1;
+ $('btnGo').textContent='開店營業！（第 '+(pickDay+1)+' 天）';
+}
+function showStart(){
+ if(G){G.running=false;}cancelAnimationFrame(raf);
+ ['ovIntro','ovPause','ovEnd'].forEach(id=>$(id).classList.add('hide'));
+ buildDaySel();$('ovStart').classList.remove('hide');
+}
+function showIntro(d){
+ pickDay=d;const D=DAYS[d];
+ $('ovStart').classList.add('hide');$('ovEnd').classList.add('hide');
+ $('inTitle').textContent='📅 第 '+(d+1)+' 天：'+D.name;
+ $('inDesc').textContent=D.desc+'（'+D.tables+' 張桌子、'+PER_DAY+' 位客人）';
+ const ex=D.orders[0];
+ $('inEx').innerHTML='<div>🗣️ 例：'+(D.type==='fill'?'客人點「'+ex.q+'」→ 送上「'+ex.a+'」字':ex.q.replace(/<\/?b>/g,'')+' → 送上「'+ex.a+'」')+'</div><div>⭐ 送對 6 位得 3 星、4 位得 2 星、3 位得 1 星（拿到 1 星就能開下一天）</div>';
+ $('ovIntro').classList.remove('hide');
+}
+$('btnGo').addEventListener('click',()=>showIntro(pickDay));
+$('btnIntroGo').addEventListener('click',()=>{$('ovIntro').classList.add('hide');startDay(pickDay);});
+$('btnIntroBack').addEventListener('click',showStart);
+$('btnNext').addEventListener('click',()=>showIntro(G.d+1));
+$('btnAgain').addEventListener('click',()=>{$('ovEnd').classList.add('hide');startDay(G.d);});
+$('btnHome').addEventListener('click',showStart);
+function pause(){if(!G||!G.running||G.paused)return;G.paused=true;$('ovPause').classList.remove('hide');}
+$('btnPause').addEventListener('click',pause);
+$('btnResume').addEventListener('click',()=>{G.paused=false;lastT=performance.now();$('ovPause').classList.add('hide');});
+$('btnQuit').addEventListener('click',showStart);
+$('btnMute').addEventListener('click',()=>{muted=!muted;$('btnMute').textContent=muted?'🔇':'🔊';if(!muted)sfx('bell');});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+document.addEventListener('keydown',e=>{
+ if(!G||!G.running||G.paused)return;
+ const n=parseInt(e.key,10);
+ if(n>=1&&n<=COUNTER)tapDish(n-1);
+ else if(e.key==='q'||e.key==='w'||e.key==='e'){const i='qwe'.indexOf(e.key);if(i<G.seats.length)tapSeat(i);}
+ else if(e.key==='Escape')pause();
+});
+buildDaySel();
+</script>
+</body>
+</html>

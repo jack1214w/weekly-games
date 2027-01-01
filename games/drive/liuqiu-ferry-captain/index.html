@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>琉球交通船：海流小船長</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0b3a5c;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:#fff;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.back{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));z-index:50;background:rgba(0,0,0,.55);color:#fff;text-decoration:none;font-size:16px;padding:10px 14px;border-radius:22px;min-height:44px;display:flex;align-items:center}
+#hud{position:fixed;left:0;right:0;top:0;z-index:10;padding:calc(60px + env(safe-area-inset-top)) 8px 0 8px;display:none;pointer-events:none}
+#hud .row{display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 118px)}
+.chip{background:rgba(0,20,40,.62);border-radius:10px;padding:5px 9px;font-size:16px;line-height:1.25;white-space:nowrap}
+.chip b{font-size:18px}
+.chip.warn{background:rgba(200,40,40,.85)}
+#lvname{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:11;font-size:16px;background:rgba(0,20,40,.62);padding:6px 12px;border-radius:14px;display:none;max-width:calc(100% - 330px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topbtns{position:fixed;right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));z-index:50;display:flex;gap:6px}
+.ib{min-width:44px;min-height:44px;border:none;border-radius:22px;background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer;padding:0 10px;font-family:inherit}
+#msg{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:12;font-size:clamp(18px,4.5vw,26px);font-weight:700;text-align:center;pointer-events:none;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .3s;max-width:90%}
+#ctrl{position:fixed;left:0;right:0;bottom:0;z-index:10;display:none;justify-content:space-between;align-items:flex-end;padding:0 calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));pointer-events:none}
+.pad{display:flex;gap:8px;align-items:flex-end;pointer-events:auto}
+.big{width:clamp(64px,17vw,86px);height:clamp(64px,17vw,86px);border-radius:18px;border:3px solid rgba(255,255,255,.7);background:rgba(0,30,60,.7);color:#fff;font-size:clamp(16px,4vw,20px);font-weight:700;cursor:pointer;font-family:inherit;touch-action:none;line-height:1.15}
+.big:active,.big.on{background:#f6b93b;color:#222}
+#thr{display:flex;flex-direction:column;gap:6px;align-items:center}
+#thrbar{display:flex;flex-direction:column-reverse;gap:2px;background:rgba(0,20,40,.7);padding:5px;border-radius:10px}
+#thrbar span{font-size:14px;padding:2px 6px;border-radius:5px;color:#9bb;text-align:center;min-width:46px}
+#thrbar span.act{background:#f6b93b;color:#222;font-weight:700}
+.tb{width:clamp(58px,15vw,74px);height:52px;font-size:22px}
+.ov{position:fixed;inset:0;z-index:40;background:rgba(5,30,55,.93);display:none;align-items:center;justify-content:center;padding:70px 14px 14px;overflow:auto}
+.card{background:#fff;color:#123;border-radius:18px;padding:clamp(16px,4vw,28px);max-width:620px;width:100%;margin:auto;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.card h1{font-size:clamp(24px,6vw,34px);margin-bottom:6px;color:#0b4f7c}
+.card h2{font-size:clamp(20px,5vw,26px);margin-bottom:8px;color:#0b4f7c}
+.card p{font-size:17px;line-height:1.6;margin:6px 0}
+.card ul{list-style:none;margin:10px 0}
+.card li{font-size:17px;line-height:1.5;padding:6px 0;border-bottom:1px dashed #cde;display:flex;gap:8px}
+.card li .e{font-size:22px;flex:none;width:30px;text-align:center}
+.btn{display:inline-block;min-height:50px;padding:10px 22px;border:none;border-radius:25px;background:#f6b93b;color:#222;font-size:19px;font-weight:700;cursor:pointer;margin:8px 6px 0 0;font-family:inherit}
+.btn.sec{background:#dde8f0}
+.lvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.lv{min-height:60px;border-radius:12px;border:2px solid #9cc3de;background:#eef6fc;font-size:16px;padding:6px;cursor:pointer;font-family:inherit;color:#123;text-align:left}
+.lv:disabled{opacity:.45;cursor:default}
+.stars{color:#e6a200;font-size:18px;letter-spacing:2px}
+.stat{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:17px;margin:10px 0;background:#f2f7fb;border-radius:10px;padding:10px}
+.lesson{background:#fff6dd;border-left:5px solid #f6b93b;padding:8px 12px;border-radius:6px;font-size:17px;line-height:1.6;margin-top:8px}
+@media (max-width:640px){#lvname{display:none!important}}
+.big-stars{font-size:40px;color:#e6a200;text-align:center;letter-spacing:6px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<a class="back" href="../../../">← 遊戲目錄</a>
+<div id="lvname"></div>
+<div id="topbtns"><button class="ib" id="bMute" aria-label="音效">🔇</button><button class="ib" id="bPause" aria-label="暫停" style="display:none">⏸</button></div>
+<div id="hud"><div class="row">
+<div class="chip">航速 <b id="hSpd">0</b> 節</div>
+<div class="chip">航向 <b id="hHdg">0</b>°</div>
+<div class="chip" style="color:#7ff">實際航跡 <b id="hCog">0</b>°</div>
+<div class="chip" style="color:#ffe066" id="cTgt">目標方位 <b id="hBrg">0</b>° <span id="hDist"></span></div>
+<div class="chip">⏱ <b id="hTime">0</b> 秒</div>
+<div class="chip">分數 <b id="hScore">1000</b></div>
+<div class="chip" id="cLimit" style="display:none">速限 <b id="hLimit">10</b> 節</div>
+<div class="chip" id="cSick" style="display:none">🤢 暈船 <b id="hSick">0</b>%</div>
+<div class="chip" id="cLane" style="display:none">航道內 <b id="hLane">100</b>%</div>
+</div></div>
+<div id="msg"></div>
+<div id="ctrl">
+<div class="pad"><button class="big" id="bL">◀<br>左舵</button><button class="big" id="bR">右舵<br>▶</button></div>
+<div class="pad" id="thr"><button class="big tb" id="bUp">▲</button><div id="thrbar"></div><button class="big tb" id="bDn">▼</button></div>
+</div>
+
+<div class="ov" id="ovStart"><div class="card">
+<h1>⛴️ 琉球交通船：海流小船長</h1>
+<p><b>目標：</b>駕駛交通船從東港出發，穿過霧、海流和大浪，平安停靠小琉球白沙尾港。</p>
+<ul>
+<li><span class="e">🎮</span><span>按住「左舵／右舵」轉彎，按 ▲▼ 換檔：倒車、停、慢速、半速、全速。鍵盤可用方向鍵。</span></li>
+<li><span class="e">🧭</span><span>航向用「度」表示：北 0°、東 90°、南 180°、西 270°。小琉球在東港的西南方。</span></li>
+<li><span class="e">🌊</span><span>海流會把船推偏！看<b style="color:#0aa">青色線（實際航跡）</b>，把船頭偏向海流來的方向。</span></li>
+<li><span class="e">🚫</span><span>船沒有煞車：要提早收油門，必要時倒車。港內要守速限、從浮標中間通過。</span></li>
+<li><span class="e">⭐</span><span>5 關，每關依時間、碰撞、超速等算分並給 1–3 顆星，進度會自動存檔。</span></li>
+</ul>
+<button class="btn" id="bStart">⚓ 開始航行</button>
+<div class="lvs" id="lvList"></div>
+<p style="font-size:15px;color:#567;margin-top:10px">東港到小琉球實際航程約 30 分鐘；遊戲把距離縮短了。船名、人物為虛構。</p>
+</div></div>
+
+<div class="ov" id="ovBrief"><div class="card" id="briefCard"></div></div>
+<div class="ov" id="ovResult"><div class="card" id="resCard"></div></div>
+
+<script>
+(function(){
+'use strict';
+var SK='wg-liuqiu-ferry-captain-';
+function load(k,d){try{var v=localStorage.getItem(SK+k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(SK+k,JSON.stringify(v));}catch(e){}}
+var prog=load('progress',{unlocked:1,best:[0,0,0,0,0]});
+if(!prog||!prog.best||prog.best.length!==5)prog={unlocked:1,best:[0,0,0,0,0]};
+
+var $=function(id){return document.getElementById(id);};
+var cv=$('cv'),ctx=cv.getContext('2d'),W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(window.devicePixelRatio||1,2.5);W=window.innerWidth;H=window.innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);}
+window.addEventListener('resize',resize);resize();
+
+var D2R=Math.PI/180;
+function norm(a){a%=360;return a<0?a+360:a;}
+function adiff(a,b){var d=norm(a-b);return d>180?d-360:d;}
+function brg(dx,dy){return norm(Math.atan2(dx,dy)/D2R);}
+function vdir(h){return {x:Math.sin(h*D2R),y:Math.cos(h*D2R)};}
+function polar(x,y,b,d){var v=vdir(b);return {x:x+v.x*d,y:y+v.y*d};}
+var KN=1.944;
+
+/* ---------- 關卡 ---------- */
+var THR=['倒車','停','慢速','半速','全速'],THV=[-2.5,0,4,6.5,11];
+function netFloats(){var c={x:-672,y:-672},p=vdir(135),a=[];for(var i=-6;i<=14;i++){a.push({x:c.x+p.x*i*25,y:c.y+p.y*i*25,r:6});}return a;}
+var WP2a=polar(0,0,210,800),WP2b=polar(WP2a.x,WP2a.y,180,520),WP3=polar(0,0,210,1200),WP4=polar(0,0,225,1400);
+var LV=[
+{name:'第 1 關　東港出港',place:'東港漁港航道',start:{x:40,y:0,h:270,t:1},par:130,
+ goal:'慢慢駛出東港，從 3 對浮標中間通過，離開港口。',
+ tips:[['🐢','港內速限 10 節：用「慢速」就好，開太快會被扣分。'],['🔴','出港時紅色浮標在左邊、綠色在右邊（台灣屬 IALA B 區，回港時「紅右」）。'],['⚓','船有慣性：舵放開後船還會繼續轉一點，提早回正。']],
+ land:[{x1:-480,x2:300,y1:70,y2:500},{x1:-480,x2:300,y1:-500,y2:-70},{x1:150,x2:300,y1:-70,y2:70}],
+ gates:[{x:-120},{x:-260},{x:-400}].map(function(g){return {a:{x:g.x,y:-42,c:'r'},b:{x:g.x,y:42,c:'g'}};}),
+ limit:{kn:10,test:function(p){return p.x>-480;}},
+ finish:function(p){return p.x<-560;},finishPt:{x:-600,y:0},
+ lesson:'船和汽車不一樣，沒有煞車、轉向也比較慢。提早收油門、提早回舵，是船長最重要的習慣。出港時紅色浮標在左邊，回港時紅色在右邊（紅右回港）。'},
+{name:'第 2 關　起霧了！看羅盤找航點',place:'東港外海',start:{x:0,y:0,h:270,t:3},par:150,fog:230,
+ goal:'濃霧中看不到遠方，只能靠羅盤：先往方位 210° 找到 1 號航點，再往 180° 找 2 號航點。',
+ tips:[['🧭','把「航向」的數字轉到和黃色「目標方位」一樣，船就會對準航點。'],['🔢','北 0°、東 90°、南 180°、西 270°；210° 是「西南偏南」。'],['🟡','羅盤上的黃色三角形，就是航點的方向。']],
+ wps:[WP2a,WP2b],
+ lesson:'方位角從正北開始順時針量，0°～360°。看不到目標時，只要知道「方位」和「距離」，就能靠羅盤找到它，這就是航海的基本功。'},
+{name:'第 3 關　海流把船推走了',place:'臺灣海峽東側',start:{x:0,y:0,h:210,t:4},par:135,cur:{x:0,y:2.6},lane:80,
+ goal:'這段海流由南往北流。沿著虛線航道（方位 210°）前往航點，盡量待在航道裡。',
+ tips:[['🌊','船頭對著 210°，青色的「實際航跡」卻會被推向北邊。'],['↙️','把船頭偏向海流來的方向（南邊，航向約 195°），讓青色線對準航點。'],['📏','船頭方向＋海流＝真正走的路線（兩個方向合起來）。']],
+ wps:[WP3],
+ lesson:'船的實際航跡＝自己的速度＋海流的速度。海流從南邊來，船頭就要偏南一點去「抵銷」它，這個偏的角度叫做「修正角」。船開得越慢，海流的影響越大。'},
+{name:'第 4 關　大浪區與定置網',place:'小琉球北方海域',start:{x:0,y:0,h:225,t:4},par:240,cur:{x:1.2,y:0},
+ waves:{from:270,a0:350,a1:1150,half:650},nets:netFloats(),
+ goal:'穿過西邊來的大浪區、繞過漁民的定置網，到達航點。別讓乘客暈船！',
+ tips:[['🤢','浪從側面打來船會左右搖晃；全速衝浪船會上下拍打。進大浪區改「半速」或「慢速」。'],['🎣','一排浮球是定置網，撞上會纏住螺槳，要繞過網的尾端。'],['🌊','這裡還有往東的海流，記得看青色航跡修正。']],
+ wps:[WP4],
+ lesson:'大浪時減速，並避免讓浪正對船的側面（橫浪），乘客會舒服很多。定置網是漁民的生計，繞開它也是海上禮貌與安全。'},
+{name:'第 5 關　進白沙尾港靠碼頭',place:'小琉球白沙尾港',start:{x:360,y:0,h:210,t:3},par:200,cur:{x:1.0,y:0},curTest:function(p){return p.y>-900;},
+ goal:'從兩個浮標中間進港（紅色在右邊），在港內減到 5 節以下，停進黃色碼頭框。',
+ tips:[['🔴','回港「紅右」：進港時紅色浮標在你的右手邊。'],['🅿️','停在黃框裡、速度低於 1.5 節、船頭朝南或朝北，才算靠好。'],['↩️','快撞到時用「倒車」把船停下來。']],
+ land:[{x1:-1600,x2:-120,y1:-2200,y2:-900},{x1:120,x2:1600,y1:-2200,y2:-900},{x1:-120,x2:120,y1:-2200,y2:-1230},{x1:-420,x2:-120,y1:-900,y2:-860},{x1:120,x2:420,y1:-900,y2:-860}],
+ gates:[{a:{x:-55,y:-840,c:'r'},b:{x:55,y:-840,c:'g'}}],
+ limit:{kn:5,test:function(p){return p.y<-800;}},
+ berth:{x1:60,x2:116,y1:-1160,y2:-1060},
+ lesson:'靠碼頭要「慢、準、穩」：遠遠就減速，用小舵角修正，最後用倒車把船停住。進港時紅色浮標在右邊，是台灣（IALA B 區）的規則。'}
+];
+
+/* ---------- 音效 ---------- */
+var muted=load('muted',true),AC=null,eng=null,engG=null;
+function initAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();eng=AC.createOscillator();eng.type='sawtooth';eng.frequency.value=55;var f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=260;engG=AC.createGain();engG.gain.value=0;eng.connect(f);f.connect(engG);engG.connect(AC.destination);eng.start();}catch(e){AC=null;}}
+function beep(fr,du,ty,vo){if(muted||!AC)return;try{var o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.value=fr;g.gain.setValueAtTime(vo||.15,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+du);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+du);}catch(e){}}
+function good(){beep(660,.15);setTimeout(function(){beep(880,.2);},120);}
+function bad(){beep(160,.35,'square',.12);}
+function horn(){beep(220,.6,'triangle',.2);beep(277,.6,'triangle',.12);}
+function setMuteBtn(){$('bMute').textContent=muted?'🔇':'🔊';}
+setMuteBtn();
+$('bMute').addEventListener('click',function(){initAudio();muted=!muted;save('muted',muted);setMuteBtn();if(AC&&AC.state==='suspended')AC.resume();if(!muted)beep(520,.12);});
+
+/* ---------- 遊戲狀態 ---------- */
+var S=null,state='menu',paused=false,keys={},held={L:false,R:false},msgT=0;
+function showMsg(t,d){var m=$('msg');m.textContent=t;m.style.opacity=1;msgT=d||2;}
+function newState(i){var L=LV[i];return {i:i,L:L,x:L.start.x,y:L.start.y,h:L.start.h,v:L.start.t>=3?THV[L.start.t]*0.8:0,t:L.start.t,rud:0,time:0,score:1000,
+ hits:0,hitCd:0,speedT:0,laneIn:0,laneAll:0,sick:0,sickN:0,gateOK:0,gateMiss:0,gates:(L.gates||[]).map(function(g){return {a:g.a,b:g.b,done:0};}),
+ wp:0,trail:[],done:false,doneT:0,warnT:0,cog:L.start.h,sog:0,roll:0,parts:[]};}
+
+function buildThrBar(){var b=$('thrbar');b.innerHTML='';for(var i=0;i<THR.length;i++){var s=document.createElement('span');s.textContent=THR[i];b.appendChild(s);}}
+buildThrBar();
+function updThr(){var sp=$('thrbar').children;for(var i=0;i<sp.length;i++)sp[i].className=(S&&S.t===i)?'act':'';}
+function thr(d){if(!S||S.done)return;var n=Math.max(0,Math.min(4,S.t+d));if(n!==S.t){S.t=n;updThr();beep(300+n*80,.06);}}
+
+function holdBtn(el,key){
+ el.addEventListener('pointerdown',function(e){e.preventDefault();initAudio();held[key]=true;el.classList.add('on');try{el.setPointerCapture(e.pointerId);}catch(_){}});
+ var up=function(){held[key]=false;el.classList.remove('on');};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);
+}
+holdBtn($('bL'),'L');holdBtn($('bR'),'R');
+$('bUp').addEventListener('pointerdown',function(e){e.preventDefault();initAudio();thr(1);});
+$('bDn').addEventListener('pointerdown',function(e){e.preventDefault();initAudio();thr(-1);});
+['bL','bR','bUp','bDn'].forEach(function(id){$(id).addEventListener('contextmenu',function(e){e.preventDefault();});});
+window.addEventListener('keydown',function(e){
+ if(state!=='play')return;var k=e.key;
+ if(k==='ArrowLeft'||k==='a'||k==='A'){keys.L=true;e.preventDefault();}
+ else if(k==='ArrowRight'||k==='d'||k==='D'){keys.R=true;e.preventDefault();}
+ else if(k==='ArrowUp'||k==='w'||k==='W'){if(!e.repeat)thr(1);e.preventDefault();}
+ else if(k==='ArrowDown'||k==='s'||k==='S'){if(!e.repeat)thr(-1);e.preventDefault();}
+ else if(k==='p'||k==='P'||k===' '){togglePause();e.preventDefault();}
+});
+window.addEventListener('keyup',function(e){var k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A')keys.L=false;if(k==='ArrowRight'||k==='d'||k==='D')keys.R=false;});
+function togglePause(){if(S&&S.done)return;if(state!=='play'&&state!=='pause')return;if(state==='play'){state='pause';$('bPause').textContent='▶';showPauseCard();}else{state='play';$('bPause').textContent='⏸';$('ovResult').style.display='none';last=performance.now();}}
+$('bPause').addEventListener('click',togglePause);
+function showPauseCard(){var c=$('resCard');c.innerHTML='<h2>⏸ 暫停中</h2><p>'+S.L.name+'</p><button class="btn" id="rgo">▶ 繼續</button><button class="btn sec" id="rre">↻ 重來本關</button><button class="btn sec" id="rmenu">☰ 關卡選單</button>';$('ovResult').style.display='flex';
+ $('rgo').onclick=togglePause;$('rre').onclick=function(){brief(S.i);};$('rmenu').onclick=menu;}
+
+/* ---------- 畫面切換 ---------- */
+function show(id){['ovStart','ovBrief','ovResult'].forEach(function(o){$(o).style.display=o===id?'flex':'none';});var p=(state==='play'||state==='pause');$('hud').style.display=p?'block':'none';$('ctrl').style.display=p?'flex':'none';$('lvname').style.display=p?'block':'none';$('bPause').style.display=p?'block':'none';}
+function starsOf(sc){return sc>=850?3:sc>=650?2:sc>0?1:0;}
+function starStr(n){return '★★★'.slice(0,n)+'☆☆☆'.slice(0,3-n);}
+function menu(){state='menu';S=null;show('ovStart');var l=$('lvList');l.innerHTML='';
+ LV.forEach(function(L,i){var b=document.createElement('button');b.className='lv';b.disabled=i>=prog.unlocked;
+  b.innerHTML=(i<prog.unlocked?'':'🔒 ')+L.name.replace('　','<br>')+'<br><span class="stars">'+starStr(starsOf(prog.best[i]))+'</span>';
+  b.onclick=function(){brief(i);};l.appendChild(b);});
+ $('bStart').textContent=prog.unlocked>1?'⚓ 從第 '+Math.min(prog.unlocked,5)+' 關繼續':'⚓ 開始航行';
+}
+$('bStart').addEventListener('click',function(){initAudio();brief(Math.min(prog.unlocked,5)-1);});
+function brief(i){state='brief';var L=LV[i];var c=$('briefCard');
+ c.innerHTML='<h2>'+L.name+'</h2><p>📍 '+L.place+'</p><p><b>任務：</b>'+L.goal+'</p><ul>'+L.tips.map(function(t){return '<li><span class="e">'+t[0]+'</span><span>'+t[1]+'</span></li>';}).join('')+'</ul><button class="btn" id="bGo">🚢 出航！</button><button class="btn sec" id="bBk">☰ 關卡選單</button>';
+ show('ovBrief');$('bGo').onclick=function(){initAudio();play(i);};$('bBk').onclick=menu;}
+function play(i){held.L=held.R=false;keys={};S=newState(i);state='play';paused=false;show(null);$('lvname').textContent=S.L.name;updThr();
+ $('cLimit').style.display=S.L.limit?'':'none';if(S.L.limit)$('hLimit').textContent=S.L.limit.kn;
+ $('cSick').style.display=S.L.waves?'':'none';$('cLane').style.display=S.L.lane?'':'none';
+ $('cTgt').style.display=(S.L.wps||S.L.berth||S.L.finishPt)?'':'none';
+ for(var k=0;k<70;k++)S.parts.push({x:S.x+(Math.random()-.5)*900,y:S.y+(Math.random()-.5)*900,a:Math.random()});
+ horn();showMsg('出航！',1.5);last=performance.now();}
+
+/* ---------- 物理 ---------- */
+var BL=30,BB=8;
+function hullPts(x,y,h){var f=vdir(h),r={x:f.y,y:-f.x};var P=[[BL/2,0],[BL/4,BB/2],[-BL/2,BB/2],[-BL/2,-BB/2],[BL/4,-BB/2]];return P.map(function(p){return {x:x+f.x*p[0]+r.x*p[1],y:y+f.y*p[0]+r.y*p[1]};});}
+function inRect(p,r){return p.x>r.x1&&p.x<r.x2&&p.y>r.y1&&p.y<r.y2;}
+function curAt(p){var L=S.L;if(!L.cur)return {x:0,y:0};if(L.curTest&&!L.curTest(p))return {x:0,y:0};return L.cur;}
+function segX(p1,p2,p3,p4){var d=(p2.x-p1.x)*(p4.y-p3.y)-(p2.y-p1.y)*(p4.x-p3.x);if(Math.abs(d)<1e-9)return -1;var u=((p3.x-p1.x)*(p4.y-p3.y)-(p3.y-p1.y)*(p4.x-p3.x))/d,t=((p3.x-p1.x)*(p2.y-p1.y)-(p3.y-p1.y)*(p2.x-p1.x))/d;return (u>=0&&u<=1)?t:-1;}
+function target(){var L=S.L;if(L.wps&&S.wp<L.wps.length)return L.wps[S.wp];if(L.berth){var g=S.gates[0];if(g&&!g.done)return {x:0,y:-860};return {x:(L.berth.x1+L.berth.x2)/2,y:(L.berth.y1+L.berth.y2)/2};}if(L.finishPt){for(var i=0;i<S.gates.length;i++)if(!S.gates[i].done)return {x:S.gates[i].a.x,y:0};return L.finishPt;}return null;}
+function penalty(n,t){S.score-=n;showMsg(t+'（-'+n+'）',1.8);bad();}
+
+function step(dt){
+ var L=S.L;S.time+=dt;
+ var rl=held.L||keys.L,rr=held.R||keys.R,tr=(rr?1:0)-(rl?1:0);
+ S.rud+=(tr*35-S.rud)*Math.min(1,dt*3);
+ var tv=THV[S.t],tau=Math.abs(tv)>Math.abs(S.v)?4:5.5;S.v+=(tv-S.v)*Math.min(1,dt/tau);
+ var eff=Math.max(.15,Math.min(1,Math.abs(S.v)/5))*(S.v<-0.1?-1:1);
+ S.h=norm(S.h+S.rud/35*14*eff*dt);
+ var f=vdir(S.h),c=curAt(S),vx=f.x*S.v+c.x,vy=f.y*S.v+c.y;
+ S.sog=Math.hypot(vx,vy);if(S.sog>0.3)S.cog=brg(vx,vy);
+ var ph=S.h-S.rud/35*14*eff*dt,px=S.x,py=S.y,nx=S.x+vx*dt,ny=S.y+vy*dt;
+ // 碰撞
+ S.hitCd-=dt;var hit=null,pts=hullPts(nx,ny,S.h);
+ if(L.land)for(var i=0;i<pts.length&&!hit;i++)for(var j=0;j<L.land.length;j++)if(inRect(pts[i],L.land[j])){hit='碰到岸邊或防波堤！';break;}
+ var buoys=[];S.gates.forEach(function(g){buoys.push(g.a,g.b);});
+ if(!hit)for(i=0;i<pts.length&&!hit;i++){for(j=0;j<buoys.length;j++)if(Math.hypot(pts[i].x-buoys[j].x,pts[i].y-buoys[j].y)<6){hit='擦撞浮標！';break;}
+  if(!hit&&L.nets)for(j=0;j<L.nets.length;j++)if(Math.hypot(pts[i].x-L.nets[j].x,pts[i].y-L.nets[j].y)<L.nets[j].r+2){hit='撞上定置網，螺槳被纏住了！';break;}}
+ if(hit){if(S.hitCd<=0){S.hits++;penalty(120,hit);S.hitCd=1.5;}S.v=-S.v*0.25;if(S.t>1){S.t=1;updThr();}nx=px;ny=py;S.h=norm(ph);}
+ S.x=nx;S.y=ny;
+ // 浮標門
+ S.gates.forEach(function(g){if(g.done)return;var t=segX(g.a,g.b,{x:px,y:py},{x:S.x,y:S.y});
+  if(t>=0&&t<=1){g.done=1;S.gateOK++;S.score+=30;showMsg('漂亮！從浮標中間通過（+30）',1.5);good();}
+  else{var mx=(g.a.x+g.b.x)/2,my=(g.a.y+g.b.y)/2,dx=g.b.x-g.a.x,dy=g.b.y-g.a.y,n={x:-dy,y:dx};
+   var s1=(px-mx)*n.x+(py-my)*n.y,s2=(S.x-mx)*n.x+(S.y-my)*n.y;
+   if(s1*s2<0&&Math.hypot(S.x-mx,S.y-my)<500){g.done=2;S.gateMiss++;penalty(120,'沒有從浮標中間通過');}}});
+ // 速限
+ var kn=Math.abs(S.v)*KN;S.over=false;
+ if(L.limit&&L.limit.test(S)&&kn>L.limit.kn+0.5){S.over=true;S.speedT+=dt;S.score-=15*dt;S.warnT-=dt;if(S.warnT<=0){showMsg('超速了！港內限速 '+L.limit.kn+' 節',1.5);beep(900,.1,'square',.08);S.warnT=3;}}
+ // 航道
+ if(L.lane&&S.wp<L.wps.length){var A={x:L.start.x,y:L.start.y},B=L.wps[L.wps.length-1],ux=B.x-A.x,uy=B.y-A.y,len=Math.hypot(ux,uy);
+  var along=((S.x-A.x)*ux+(S.y-A.y)*uy)/len,lat=Math.abs(((S.x-A.x)*uy-(S.y-A.y)*ux)/len);
+  if(along>30&&along<len-30){S.laneAll+=dt;if(lat<L.lane)S.laneIn+=dt;}}
+ // 大浪
+ S.inWave=false;
+ if(L.waves){var wv=L.waves,tb=vdir(225),al=S.x*tb.x+S.y*tb.y,lt=Math.abs(S.x*tb.y-S.y*tb.x);
+  if(al>wv.a0&&al<wv.a1&&lt<wv.half){S.inWave=true;var rel=adiff(S.h,wv.from)*D2R,sp=Math.abs(S.v)/11;
+   var rate=(Math.abs(Math.sin(rel))*1.0+sp*sp*1.5)*sp*10-5;S.sick=Math.max(0,S.sick+rate*dt);
+   S.roll=Math.sin(S.time*2.2)*Math.abs(Math.sin(rel))*sp*12;
+   if(S.sick>=100){S.sickN++;S.sick=30;penalty(60,'乘客暈船吐了！快減速');}}
+  else{S.sick=Math.max(0,S.sick-6*dt);S.roll*=0.95;}}
+ // 航點
+ if(L.wps&&S.wp<L.wps.length){var w=L.wps[S.wp];if(Math.hypot(S.x-w.x,S.y-w.y)<55){S.wp++;S.score+=30;good();
+  if(S.wp<L.wps.length)showMsg('到達 '+S.wp+' 號航點！下一個：方位 '+Math.round(brg(L.wps[S.wp].x-S.x,L.wps[S.wp].y-S.y))+'°',2.5);else finish();}}
+ if(L.finish&&L.finish(S))finish();
+ if(L.berth){var b=L.berth,hd=Math.abs(adiff(S.h,180));if(inRect(S,b)&&kn<1.5&&(hd<25||hd>155)){finish();}
+  else if(inRect(S,b)&&S.time-(S.btip||0)>3){S.btip=S.time;showMsg(kn>=1.5?'再慢一點（低於 1.5 節）':'船頭要朝南或朝北',1.5);}}
+ // 航跡
+ if(!S.tr||S.time-S.tr>0.35){S.tr=S.time;S.trail.push({x:S.x,y:S.y});if(S.trail.length>90)S.trail.shift();}
+ // 水流粒子
+ var cc=curAt(S),R=Math.max(W,H)/scale()*0.7;
+ S.parts.forEach(function(p){p.x+=cc.x*dt*4;p.y+=cc.y*dt*4;p.a+=dt*0.4;
+  if(Math.abs(p.x-S.x)>R||Math.abs(p.y-S.y)>R){p.x=S.x+(Math.random()-.5)*2*R;p.y=S.y+(Math.random()-.5)*2*R;p.a=0;}});
+ if(engG&&AC){try{engG.gain.value=muted?0:0.02+0.05*Math.abs(S.v)/11;eng.frequency.value=45+Math.abs(S.v)*6;}catch(e){}}
+}
+
+function finish(){if(S.done)return;S.done=true;S.doneT=0;horn();showMsg('任務完成！',2);
+ var L=S.L,over=Math.max(0,S.time-L.par),tp=Math.min(250,Math.round(over*3));S.timePen=tp;S.score-=tp;
+ S.lanePct=S.laneAll>0?Math.round(S.laneIn/S.laneAll*100):100;if(L.lane){S.lanePen=Math.round((100-S.lanePct)*4);S.score-=S.lanePen;}
+ if(L.berth){var b=L.berth,cx=(b.x1+b.x2)/2,cy=(b.y1+b.y2)/2,e=Math.hypot(S.x-cx,S.y-cy);S.dockBonus=Math.max(0,Math.round(100-e*2.5));S.score+=S.dockBonus;}
+ S.score=Math.max(1,Math.min(1200,Math.round(S.score)));
+ setTimeout(result,1400);}
+
+function result(){state='result';if(engG)try{engG.gain.value=0;}catch(e){}
+ var i=S.i,L=S.L,st=starsOf(S.score);if(S.score>prog.best[i])prog.best[i]=S.score;if(prog.unlocked<i+2)prog.unlocked=Math.min(5,i+2);if(i===4)prog.done=true;save('progress',prog);
+ var rows=[['用時',Math.round(S.time)+' 秒（標準 '+L.par+' 秒）'],['碰撞',S.hits+' 次']];
+ if(S.gates.length)rows.push(['浮標門',S.gateOK+' / '+S.gates.length+' 正確通過']);
+ if(L.limit)rows.push(['超速時間',Math.round(S.speedT)+' 秒']);
+ if(L.lane)rows.push(['待在航道內',S.lanePct+'%']);
+ if(L.waves)rows.push(['乘客暈船',S.sickN+' 次']);
+ if(L.berth)rows.push(['靠泊精準加分','+'+S.dockBonus]);
+ rows.push(['本關分數','<b>'+S.score+'</b>']);
+ var last5=i===4,c=$('resCard');
+ var tip=advice();
+ c.innerHTML='<h2>'+(last5?'🏝️ 平安抵達小琉球！':'✅ '+L.name+' 完成')+'</h2><div class="big-stars">'+starStr(st)+'</div><div class="stat">'+rows.map(function(r){return '<span>'+r[0]+'</span><span>'+r[1]+'</span>';}).join('')+'</div>'+
+  (tip?'<p>💡 '+tip+'</p>':'')+'<div class="lesson">📘 '+L.lesson+'</div>'+
+  (last5?'<p style="margin-top:10px">五關總分：<b>'+prog.best.reduce(function(a,b){return a+b;},0)+'</b>（每關取最佳）</p>':'')+
+  (last5?'':'<button class="btn" id="rNext">下一關 ▶</button>')+'<button class="btn sec" id="rAgain">↻ 再玩一次</button><button class="btn sec" id="rMenu">☰ 關卡選單</button>';
+ show('ovResult');
+ if(!last5)$('rNext').onclick=function(){brief(i+1);};
+ $('rAgain').onclick=function(){brief(i);};$('rMenu').onclick=menu;}
+function advice(){var L=S.L;
+ if(S.hits>0)return '碰撞 '+S.hits+' 次：靠近障礙前先換到慢速，轉彎時提早回舵。';
+ if(S.speedT>3)return '港內超速了，記得在進入限速區前就先收油門，船要好幾秒才會慢下來。';
+ if(L.lane&&S.lanePct<80)return '試著讓青色「實際航跡」線對準航點，而不是讓白色船頭對準。';
+ if(L.waves&&S.sickN>0)return '進入大浪區就換半速，浪從側面來時船搖得最厲害。';
+ if(S.time>L.par+15)return '有點慢喔，開闊海面可以放心用全速。';
+ return '航行得很穩，已經是合格的小船長了！';}
+
+/* ---------- 繪圖 ---------- */
+function scale(){return Math.min(W,H)/(W<H?360:420);}
+var camX=0,camY=0;
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ if(!S){drawIdle();return;}
+ var sc=scale(),L=S.L,f=vdir(S.h);
+ var tx=S.x+f.x*S.v*3,ty=S.y+f.y*S.v*3;camX+=(tx-camX)*0.08;camY+=(ty-camY)*0.08;
+ if(!S.camInit){camX=tx;camY=ty;S.camInit=1;}
+ function X(x){return (x-camX)*sc+W/2;}function Y(y){return -(y-camY)*sc+H/2;}
+ // 海
+ var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#15669a');g.addColorStop(1,'#0d4f7e');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // 格線
+ ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=1;var gs=100,x0=Math.floor((camX-W/2/sc)/gs)*gs,y0=Math.floor((camY-H/2/sc)/gs)*gs;
+ ctx.beginPath();for(var gx=x0;gx<camX+W/2/sc;gx+=gs){ctx.moveTo(X(gx),0);ctx.lineTo(X(gx),H);}for(var gy=y0;gy<camY+H/2/sc;gy+=gs){ctx.moveTo(0,Y(gy));ctx.lineTo(W,Y(gy));}ctx.stroke();
+ // 海流粒子
+ var cc=curAt(S);if(cc.x||cc.y){var cl=Math.hypot(cc.x,cc.y),ux=cc.x/cl,uy=cc.y/cl;ctx.strokeStyle='rgba(160,240,255,.45)';ctx.lineWidth=2;ctx.beginPath();
+  S.parts.forEach(function(p){var a=Math.min(1,p.a);if(a<.2)return;ctx.moveTo(X(p.x),Y(p.y));ctx.lineTo(X(p.x-ux*18),Y(p.y-uy*18));});ctx.stroke();}
+ // 大浪
+ if(L.waves){var wv=L.waves,tb=vdir(225),nb={x:tb.y,y:-tb.x};function Z(a,l){return {x:tb.x*a+nb.x*l,y:tb.y*a+nb.y*l};}
+  var q=[Z(wv.a0,-wv.half),Z(wv.a1,-wv.half),Z(wv.a1,wv.half),Z(wv.a0,wv.half)];
+  ctx.save();ctx.beginPath();q.forEach(function(p,k){k?ctx.lineTo(X(p.x),Y(p.y)):ctx.moveTo(X(p.x),Y(p.y));});ctx.closePath();ctx.fillStyle='rgba(20,60,100,.35)';ctx.fill();ctx.clip();
+  ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;var off=(S.time*8)%40;
+  for(var wx=Math.floor((camX-W/2/sc)/40)*40;wx<camX+W/2/sc+40;wx+=40){ctx.beginPath();for(var wy=camY-H/2/sc;wy<camY+H/2/sc;wy+=8){var xx=wx+off+Math.sin(wy*0.05+S.time)*6;wy===camY-H/2/sc?ctx.moveTo(X(xx),Y(wy)):ctx.lineTo(X(xx),Y(wy));}ctx.stroke();}
+  ctx.restore();var lp=Z((wv.a0+wv.a1)/2,wv.half-40);label('🌊 大浪區（浪從西邊來）',X(lp.x),Y(lp.y));}
+ // 航道
+ if(L.lane){var A=L.start,B=L.wps[0],ln=Math.hypot(B.x-A.x,B.y-A.y),nx=-(B.y-A.y)/ln*L.lane,ny=(B.x-A.x)/ln*L.lane;ctx.setLineDash([12,10]);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(X(A.x+nx),Y(A.y+ny));ctx.lineTo(X(B.x+nx),Y(B.y+ny));ctx.moveTo(X(A.x-nx),Y(A.y-ny));ctx.lineTo(X(B.x-nx),Y(B.y-ny));ctx.stroke();ctx.setLineDash([]);}
+ // 陸地
+ if(L.land)L.land.forEach(function(r){var x1=X(r.x1),x2=X(r.x2),y1=Y(r.y2),y2=Y(r.y1);ctx.fillStyle='#d9c48f';ctx.fillRect(x1,y1,x2-x1,y2-y1);ctx.fillStyle='#6fa35a';ctx.fillRect(x1+6*sc,y1+6*sc,Math.max(0,x2-x1-12*sc),Math.max(0,y2-y1-12*sc));ctx.strokeStyle='#8a7a55';ctx.lineWidth=2;ctx.strokeRect(x1,y1,x2-x1,y2-y1);});
+ if(S.i===0)label('東港',X(120),Y(200));
+ if(S.i===4)label('小琉球　白沙尾港',X(-500),Y(-1100));
+ // 碼頭
+ if(L.berth){var b=L.berth;ctx.fillStyle='rgba(255,220,0,.25)';ctx.strokeStyle='#ffd400';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.fillRect(X(b.x1),Y(b.y2),(b.x2-b.x1)*sc,(b.y2-b.y1)*sc);ctx.strokeRect(X(b.x1),Y(b.y2),(b.x2-b.x1)*sc,(b.y2-b.y1)*sc);ctx.setLineDash([]);label('🅿️ 碼頭',X((b.x1+b.x2)/2),Y(b.y1)+16);}
+ // 定置網
+ if(L.nets){ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1.5;ctx.beginPath();L.nets.forEach(function(n,k){k?ctx.lineTo(X(n.x),Y(n.y)):ctx.moveTo(X(n.x),Y(n.y));});ctx.stroke();
+  L.nets.forEach(function(n){ctx.fillStyle='#ff8c1a';ctx.beginPath();ctx.arc(X(n.x),Y(n.y),Math.max(3,n.r*sc*.7),0,7);ctx.fill();});var m=L.nets[10];label('🎣 定置網',X(m.x),Y(m.y)-14);}
+ // 浮標
+ S.gates.forEach(function(gt){[gt.a,gt.b].forEach(function(p){ctx.globalAlpha=gt.done?0.45:1;ctx.fillStyle=p.c==='r'?'#e33':'#2b2';ctx.strokeStyle='#fff';ctx.lineWidth=2;var r=Math.max(6,6*sc);ctx.beginPath();
+  if(p.c==='r'){ctx.moveTo(X(p.x),Y(p.y)-r*1.3);ctx.lineTo(X(p.x)+r,Y(p.y)+r*.8);ctx.lineTo(X(p.x)-r,Y(p.y)+r*.8);}else{ctx.rect(X(p.x)-r*.8,Y(p.y)-r*.8,r*1.6,r*1.6);}ctx.closePath();ctx.fill();ctx.stroke();ctx.globalAlpha=1;});});
+ // 航點
+ if(L.wps)L.wps.forEach(function(w,k){if(k<S.wp)return;var d=Math.hypot(w.x-S.x,w.y-S.y);if(L.fog&&d>L.fog)return;var on=k===S.wp;
+  ctx.strokeStyle=on?'#ffe066':'rgba(255,224,102,.4)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(X(w.x),Y(w.y),55*sc,0,7);ctx.stroke();ctx.fillStyle='#ffd400';ctx.beginPath();ctx.arc(X(w.x),Y(w.y),7,0,7);ctx.fill();label((k+1)+' 號航點',X(w.x),Y(w.y)-18);});
+ // 航跡
+ ctx.fillStyle='rgba(255,255,255,.35)';S.trail.forEach(function(p){ctx.fillRect(X(p.x)-1.5,Y(p.y)-1.5,3,3);});
+ // 向量
+ var bx=X(S.x),by=Y(S.y);
+ arrow(bx,by,S.h,Math.max(50,Math.abs(S.v)*8*sc),'rgba(255,255,255,.9)',2);
+ if(S.sog>0.3)arrow(bx,by,S.cog,Math.max(50,S.sog*8*sc),'#4ff0ff',3,true);
+ // 船
+ ctx.save();ctx.translate(bx,by);ctx.rotate(S.h*D2R);var rs=1+Math.sin(S.roll*D2R)*0.15;ctx.scale(rs,1);var l=BL*sc,w2=BB*sc;
+ ctx.fillStyle='#fff';ctx.strokeStyle='#123';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-l/2);ctx.quadraticCurveTo(w2*.7,-l/4,w2/2,l/2);ctx.lineTo(-w2/2,l/2);ctx.quadraticCurveTo(-w2*.7,-l/4,0,-l/2);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#1c6fb8';ctx.fillRect(-w2*.32,-l*.12,w2*.64,l*.42);ctx.fillStyle='#ffd400';ctx.fillRect(-w2*.2,-l*.08,w2*.4,l*.08);ctx.restore();
+ // 霧
+ if(L.fog){var fr=L.fog*sc,gr=ctx.createRadialGradient(bx,by,fr*0.5,bx,by,fr*1.05);gr.addColorStop(0,'rgba(215,225,232,0)');gr.addColorStop(1,'rgba(215,225,232,.97)');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);}
+ // 畫面外目標
+ var T=target();if(T&&!L.fog){var sx=X(T.x),sy=Y(T.y),m2=40;if(sx<m2||sx>W-m2||sy<140||sy>H-150){var a=Math.atan2(sy-by,sx-bx),ex=Math.max(m2,Math.min(W-m2,bx+Math.cos(a)*1e4)),ey=Math.max(150,Math.min(H-160,by+Math.sin(a)*1e4));
+  var kx=(ex-bx)/Math.cos(a),ky=(ey-by)/Math.sin(a),k=Math.min(Math.abs(kx)||1e9,Math.abs(ky)||1e9);ex=bx+Math.cos(a)*k;ey=by+Math.sin(a)*k;
+  ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.fillStyle='#ffe066';ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-10);ctx.lineTo(-8,10);ctx.closePath();ctx.fill();ctx.restore();}}
+ drawCompass();
+}
+function label(t,x,y){ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(t,x,y);ctx.fillStyle='#fff';ctx.fillText(t,x,y);}
+function arrow(x,y,h,len,col,lw,dash){var v=vdir(h),ex=x+v.x*len,ey=y-v.y*len;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=lw;if(dash)ctx.setLineDash([8,5]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.stroke();ctx.setLineDash([]);
+ var a=Math.atan2(ey-y,ex-x);ctx.beginPath();ctx.moveTo(ex+Math.cos(a)*8,ey+Math.sin(a)*8);ctx.lineTo(ex+Math.cos(a+2.5)*9,ey+Math.sin(a+2.5)*9);ctx.lineTo(ex+Math.cos(a-2.5)*9,ey+Math.sin(a-2.5)*9);ctx.closePath();ctx.fill();}
+function drawCompass(){var r=Math.min(50,Math.max(38,Math.min(W,H)*0.1)),cx=W-r-12,cy=60+r+Math.max(0,parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0);
+ ctx.fillStyle='rgba(0,20,40,.72)';ctx.beginPath();ctx.arc(cx,cy,r+6,0,7);ctx.fill();ctx.strokeStyle='#cde';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();
+ for(var d=0;d<360;d+=30){var v=vdir(d),i1=d%90?r-6:r-10;ctx.beginPath();ctx.moveTo(cx+v.x*i1,cy-v.y*i1);ctx.lineTo(cx+v.x*r,cy-v.y*r);ctx.stroke();}
+ ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';[['N',0,'#ff6b6b'],['E',90,'#fff'],['S',180,'#fff'],['W',270,'#fff']].forEach(function(a){var v=vdir(a[1]);ctx.fillStyle=a[2];ctx.fillText(a[0],cx+v.x*(r-20),cy-v.y*(r-20));});
+ var T=target();if(T){var bb=brg(T.x-S.x,T.y-S.y),v=vdir(bb);ctx.fillStyle='#ffe066';ctx.beginPath();ctx.moveTo(cx+v.x*(r-2),cy-v.y*(r-2));var p=vdir(bb+90);ctx.lineTo(cx+v.x*(r+9)+p.x*7,cy-v.y*(r+9)-p.y*7);ctx.lineTo(cx+v.x*(r+9)-p.x*7,cy-v.y*(r+9)+p.y*7);ctx.closePath();ctx.fill();}
+ var hv=vdir(S.h);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+hv.x*(r-8),cy-hv.y*(r-8));ctx.stroke();
+ if(S.sog>0.3){var cvv=vdir(S.cog);ctx.strokeStyle='#4ff0ff';ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+cvv.x*(r-4),cy-cvv.y*(r-4));ctx.stroke();ctx.setLineDash([]);}
+ ctx.textBaseline='alphabetic';}
+function drawIdle(){var t=performance.now()/1000;ctx.fillStyle='#0f5a8a';ctx.fillRect(0,0,W,H);ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=2;for(var y=20;y<H;y+=36){ctx.beginPath();for(var x=0;x<=W;x+=10){var yy=y+Math.sin(x*0.02+t+y)*5;x?ctx.lineTo(x,yy):ctx.moveTo(x,yy);}ctx.stroke();}}
+
+/* ---------- HUD ---------- */
+function hud(){var L=S.L,kn=Math.abs(S.v)*KN;$('hSpd').textContent=(S.v<-0.1?'-':'')+kn.toFixed(1);$('hHdg').textContent=Math.round(S.h);$('hCog').textContent=S.sog>0.3?Math.round(S.cog):'—';
+ var T=target();if(T){$('hBrg').textContent=Math.round(brg(T.x-S.x,T.y-S.y));$('hDist').textContent=Math.round(Math.hypot(T.x-S.x,T.y-S.y))+' m';}
+ $('hTime').textContent=Math.round(S.time);$('hScore').textContent=Math.round(S.score);
+ $('cLimit').className='chip'+(S.over?' warn':'');
+ if(L.waves){$('hSick').textContent=Math.round(S.sick);$('cSick').className='chip'+(S.sick>70?' warn':'');}
+ if(L.lane)$('hLane').textContent=S.laneAll>0?Math.round(S.laneIn/S.laneAll*100):100;}
+
+var last=performance.now();
+function loop(now){var dt=Math.min(0.05,(now-last)/1000);last=now;
+ if(state==='play'&&S){if(!S.done)step(dt);hud();}
+ if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0;}
+ draw();requestAnimationFrame(loop);}
+menu();requestAnimationFrame(loop);
+document.addEventListener('visibilitychange',function(){if(document.hidden&&state==='play')togglePause();});
+})();
+</script>
+</body>
+</html>
